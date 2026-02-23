@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Trip Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" type="image/png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    @media (max-width: 768px) {
+      .form-grid {
+        margin: auto;
+      }
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #eef2f7
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    .hero {
+      height: 120px;
+      background: linear-gradient(180deg, #0d5bd8, #0b4fb8)
+    }
+
+    .page-container {
+      max-width: 1200px;
+      margin: -100px auto 60px;
+      padding: 0 16px
+    }
+
+    .main-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, .15)
+    }
+
+    @media (max-width: 768px) {
+      .main-card {
+        padding: 16px;
+      }
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .search-group {
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      .page-header {
+        flex-wrap: nowrap;
+      }
+
+      .search-group {
+        width: 450px;
+        margin-left: auto;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .page-header h4 {
+        order: 1;
+        flex: 1;
+        margin-bottom: 0;
+      }
+
+      .search-group {
+        order: 3;
+        width: 100%;
+      }
+    }
+
+    .vessel-card {
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .vessel-card:hover {
+      transform: translateY(-4px)
+    }
+
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .25);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+    }
+
+    .loader {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #1974fd;
+    }
+
+    .waves {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #1e92ff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .waves::before,
+    .waves::after {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -75%);
+    }
+
+    .waves::before {
+      background: #fff;
+      border-radius: 45%;
+      animation: wave 5s linear infinite;
+    }
+
+    .waves::after {
+      background: rgba(255, 255, 255, .5);
+      border-radius: 40%;
+      animation: wave 10s linear infinite;
+    }
+
+    @keyframes wave {
+      to {
+        transform: translate(-50%, -75%) rotate(360deg)
+      }
+    }
+
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #64748b;
+      text-decoration: none;
+      font-size: 11px;
+      padding: 8px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    @media (min-width: 769px) {
+      .nav-link {
+        flex-direction: row;
+        gap: 12px;
+        font-size: 15px;
+        padding: 12px 24px;
+        margin: 4px 16px;
+        font-weight: 500;
+      }
+
+      .nav-link:hover,
+      .nav-link.active {
+        background: #f1f5f9;
+        color: #0d5bd8;
+      }
+
+      .nav-link i,
+      .nav-link svg {
+        font-size: 20px;
+        width: 20px;
+      }
+    }
+
+    .nav-link.active {
+      color: #0d5bd8;
+    }
+
+    .no-data {
+      padding: 10px;
+      color: #999;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    /* --- Modern Line Tabs (Exact UI) --- */
+    .nav-tabs.custom-tabs {
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .nav-tabs.custom-tabs .nav-link {
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #64748b;
+      font-weight: 600;
+      padding: 12px 24px;
+      background: transparent;
+      margin-bottom: -1px;
+      transition: all 0.2s;
+      border-radius: 0;
+    }
+
+    .nav-tabs.custom-tabs .nav-link:hover {
+      color: #0d5bd8;
+      background: rgba(13, 91, 216, 0.05);
+    }
+
+    .nav-tabs.custom-tabs .nav-link.active {
+      background: transparent;
+      color: #269c3e;
+      border-bottom: 2px solid #269c3e;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="hero"></div>
+
+  <!-- View Proof Modal -->
+  <div class="modal fade" id="viewProofModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold">Expense Proof</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center p-0">
+          <img id="proofImage" src="" class="img-fluid"
+            style="width: 100%; height: auto; display: block; padding: 20px;">
+        </div>
+        <div class="modal-footer border-0 d-flex justify-content-end pt-0">
+          <button class="btn btn-success" onclick="downloadProofImage()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+              class="bi bi-download me-2" viewBox="0 0 16 16">
+              <path
+                d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5" />
+              <path
+                d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z" />
+            </svg> Download
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-container">
+    <div class="header_image" style="text-align:center;margin-bottom:24px">
+      <img src="image.png" alt="SuperBoat Logo" height="60">
+    </div>
+    <div class="main-card">
+
+      <section id="listSection">
+
+        <div class="page-header">
+          <h4 class="mb-0">Trip Management</h4>
+
+          <div class="position-relative search-group">
+            <input type="text" id="searchInput" class="form-control ps-5" placeholder="Search Vessel..."
+              oninput="renderList()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+              class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" viewBox="0 0 16 16">
+              <path
+                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="row g-3" id="vesselList"></div>
+        <ul id="pagination" class="pagination justify-content-end mt-3"></ul>
+      </section>
+
+      <!-- History Section (Full Page View) -->
+      <section id="historySection" class="hidden">
+
+        <!-- Header / Breadcrumb -->
+        <div class="page-header border-bottom pb-3 mb-4">
+          <div>
+            <!-- <div class="text-muted small mb-1 text-uppercase fw-bold" style="letter-spacing:0.5px;">Trip Management
+            </div> -->
+            <h4 class="mb-0" style="font-size:13px;">
+              Trip History <span class="text-muted">/</span> <span class="text-primary"
+                id="historyBreadcrumbVessel">Vessel Name</span>
+            </h4>
+          </div>
+          <button class="btn btn-secondary border" onclick="closeHistory()">
+            ← Back
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <label class="form-label small text-muted">Date Filter</label>
+            <input type="text" id="historyDate" class="form-control" placeholder="Select Date"
+              onfocus="(this.type='date')" onblur="(this.value ? this.type='date' : this.type='text')"
+              onchange="renderTripTable()">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small text-muted">Filter Type</label>
+            <select id="historyDateType" class="form-select" onchange="renderTripTable()">
+              <option value="start">By Start Date</option>
+              <option value="end">By End Date</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small text-muted">Search Trips</label>
+            <div class="position-relative">
+              <input type="text" id="historySearch" class="form-control ps-5"
+                placeholder="Search by ID, Captain or Zone..." oninput="renderTripTable()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+                class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" viewBox="0 0 16 16">
+                <path
+                  d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Trip ID</th>
+                <th scope="col">Trip Start</th>
+                <th scope="col">Trip End</th>
+                <th scope="col">Captain</th>
+                <!-- <th scope="col">Shipping Zone</th> -->
+                <th scope="col" style="width: 100px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tripTableBody">
+              <!-- Content populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <ul id="tripPagination" class="pagination justify-content-end mt-3"></ul>
+
+      </section>
+
+      <section id="tripDetailSection" class="hidden">
+
+        <div
+          class="page-header border-bottom pb-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div style="flex: 1; min-width: 200px;">
+            <!-- <div class="text-muted small mb-1 text-uppercase fw-bold" style="letter-spacing:0.5px;">Trip Management
+            </div> -->
+            <h4 class="mb-0 text-break" style="font-size:13px;">
+              Trip History <span class="text-muted">/</span> <span class="text-primary"
+                id="detailVesselName">Vessel</span> <span class="text-muted">/</span> #<span
+                id="detailTripId">---</span>
+            </h4>
+          </div>
+          <button class="btn btn-secondary border" onclick="closeTripDetail()">
+            ← Back
+          </button>
+        </div>
+
+        <!-- Trip Summary Card -->
+        <div class="card mb-4 border-0 shadow-sm" style="background: #f8fafc;">
+          <div class="card-body">
+            <div class="row text-center text-md-start">
+              <div class="col-6 col-md-3 mb-3 mb-md-0">
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size:11px;">Status</small>
+                <span class="badge bg-primary mt-1" id="detailStatus">Completed</span>
+              </div>
+              <div class="col-6 col-md-3 mb-3 mb-md-0">
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size:11px;">Start Date</small>
+                <div class="fw-bold text-dark mt-1" id="detailStart">---</div>
+              </div>
+              <div class="col-6 col-md-3 mb-3 mb-md-0">
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size:11px;">End Date</small>
+                <div class="fw-bold text-dark mt-1" id="detailEnd">---</div>
+              </div>
+              <div class="col-6 col-md-3">
+                <small class="text-muted d-block text-uppercase fw-bold" style="font-size:11px;">Captain</small>
+                <div class="fw-bold text-dark mt-1" id="detailCaptain">---</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <!-- Tabs -->
+        <!-- Tabs -->
+        <ul class="nav nav-tabs custom-tabs mb-0 flex-nowrap" id="tripTab" role="tablist"
+          style="overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active text-nowrap" id="catchment-tab" data-bs-toggle="tab"
+              data-bs-target="#catchment-pane" type="button" role="tab" aria-controls="catchment-pane"
+              aria-selected="true">
+              Catchment
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link text-nowrap" id="expenses-tab" data-bs-toggle="tab" data-bs-target="#expenses-pane"
+              type="button" role="tab" aria-controls="expenses-pane" aria-selected="false">
+              Expenses
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link text-nowrap" id="crew-tab" data-bs-toggle="tab" data-bs-target="#crew-pane"
+              type="button" role="tab" aria-controls="crew-pane" aria-selected="false">
+              Crew Members
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link text-nowrap" id="auction-tab" data-bs-toggle="tab" data-bs-target="#auction-pane"
+              type="button" role="tab" aria-controls="auction-pane" aria-selected="false">
+              Auction Info
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link text-nowrap" id="salary-tab" data-bs-toggle="tab" data-bs-target="#salary-pane"
+              type="button" role="tab" aria-controls="salary-pane" aria-selected="false">
+              Crew Salary
+            </button>
+          </li>
+
+        </ul>
+
+        <!-- Tab Content -->
+        <!-- Tab Content -->
+        <div class="tab-content border-start border-end border-bottom p-2 p-md-4 bg-white shadow-sm"
+          style="border-color: #e2e8f0; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;"
+          id="tripTabContent">
+          <!-- Catchment Tab -->
+          <div class="tab-pane fade show active" id="catchment-pane" role="tabpanel" aria-labelledby="catchment-tab">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Fish</th>
+                    <th>Category</th>
+                    <th>Date Reported</th>
+                    <th class="text-end">Weight (KG)</th>
+                  </tr>
+                </thead>
+                <tbody id="catchmentList">
+                  <!-- Populated by JS -->
+                </tbody>
+                <tfoot class="table-light">
+                  <tr>
+                    <td colspan="3" class="text-end fw-bold">Total Catchment:</td>
+                    <td class="text-end fw-bold text-success" id="totalCatchmentWeight">0.00 KG</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Expenses Tab -->
+          <div class="tab-pane fade" id="expenses-pane" role="tabpanel" aria-labelledby="expenses-tab">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th class="text-end">Amount</th>
+                    <th class="text-center" style="width:60px;">View</th>
+                  </tr>
+                </thead>
+                <tbody id="expenseList">
+                  <!-- Populated by JS -->
+                </tbody>
+                <tfoot class="table-light">
+                  <tr>
+                    <td colspan="3" class="text-end fw-bold">Total Expenses:</td>
+                    <td class="text-end fw-bold text-danger" id="totalExpenseAmount">₹0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+          <!-- Crew Tab -->
+          <div class="tab-pane fade" id="crew-pane" role="tabpanel" aria-labelledby="crew-tab">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col">Image</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Designation</th>
+                  </tr>
+                </thead>
+                <tbody id="crewList">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Auction Tab -->
+          <div class="tab-pane fade" id="auction-pane" role="tabpanel" aria-labelledby="auction-tab">
+            <div id="auctionList" class="p-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Salary Tab -->
+          <div class="tab-pane fade" id="salary-pane" role="tabpanel" aria-labelledby="salary-tab">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Crew Member</th>
+                    <th>Role</th>
+                    <th class="text-end">Share %</th>
+                    <th class="text-end">Amount (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="salaryList">
+                  <!-- Populated by JS -->
+                </tbody>
+                <tfoot class="table-light" id="salaryFooter">
+                  <!-- Populated by JS e.g. Total Distributed -->
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+  </div>
+
+  <div id="pageLoader" class="loader-overlay hidden">
+    <div class="loader">
+      <div class="waves"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const VESSEL_KEY = "VESSELS";
+    const PAGE_LIMIT = 8; // Showing more items per page for trip management selection
+    let currentPage = 1;
+
+    // Debug: Log Keys for User
+    console.log("Active LocalStorage Keys for this Page:", [VESSEL_KEY, "TRIPS_HISTORY", "ASSIGNMENT_LOGS"]);
+
+    // Trip Pagination Config
+    const TRIP_PAGE_LIMIT = 5;
+    let currentTripPage = 1;
+
+    const pageLoader = document.getElementById("pageLoader");
+    function showLoader() { pageLoader.classList.remove("hidden"); }
+    function hideLoader() { pageLoader.classList.add("hidden"); }
+
+    function renderList() {
+      vesselList.innerHTML = "";
+      pagination.innerHTML = "";
+      const list = JSON.parse(localStorage.getItem(VESSEL_KEY)) || [];
+      const search = searchInput.value.toLowerCase().trim();
+
+      const filtered = list.filter(v => v.name.toLowerCase().includes(search));
+
+      const pages = Math.ceil(filtered.length / PAGE_LIMIT);
+      currentPage = Math.min(currentPage, pages || 1);
+      const start = (currentPage - 1) * PAGE_LIMIT;
+      const paginated = filtered.slice(start, start + PAGE_LIMIT);
+
+      if (paginated.length === 0) {
+        vesselList.innerHTML = `<div class="col-12 text-center"><img src="no_data.png" alt="No Data" height="200"><p class="text-muted">No vessels found.</p></div>`;
+      }
+
+      const colors = ['#ffffff', '#e3f2fd', '#e8f5e9', '#ffebee', '#fffde7', '#f3e5f5'];
+      const borders = ['#e2e8f0', '#90caf9', '#a5d6a7', '#ef9a9a', '#fff59d', '#ce93d8'];
+
+      paginated.forEach((v, index) => {
+        const bg = colors[index % colors.length];
+        const bd = borders[index % borders.length];
+
+        vesselList.innerHTML += `
+      <div class="col-6 col-lg-3">
+        <div class="card p-3 vessel-card h-100" style="display:flex; flex-direction:row; align-items:center; gap:12px; background-color: ${bg}; border: 1px solid ${bd};" onclick="manageTrip(${v.id}, '${v.name}')">
+          <div class="card-image" style="width: 50px; height: 50px; flex-shrink: 0;">
+             <img src="${v.image || 'steering.png'}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">
+          </div>
+          <div class="card-body p-0"> 
+            <h6 class="mb-0" style="font-size:15px;">${v.name}</h6>
+            <small class="text-muted" style="font-size:12px;">${v.regNo}</small>
+          </div>
+        </div>
+      </div>`;
+      });
+
+      for (let i = 1; i <= pages; i++) {
+        pagination.innerHTML += `
+          <li class="page-item ${i === currentPage ? 'active' : ''}">
+            <button class="page-link" onclick="goPage(${i})">${i}</button>
+          </li>`;
+      }
+    }
+
+    function goPage(p) {
+      currentPage = p;
+      renderList();
+    }
+
+    function manageTrip(id, name) {
+      console.log(`Manage trip for vessel: ${name} (${id})`);
+      openHistory(id, name);
+    }
+
+    // --- History Section Logic ---
+
+    // Dummy Trip Data (Simulated Database)
+    let dummyTrips = [
+      { id: '12102025-0800', vesselId: 1, start: '2025-10-12 08:00 AM', originalStart: '2025-10-12T08:00:00', end: '2025-10-15 06:00 PM', captain: 'John Doe', zone: 'Deep Sea Zone A' },
+      { id: '20102025-0930', vesselId: 1, start: '2025-10-20 09:30 AM', originalStart: '2025-10-20T09:30:00', end: '2025-10-22 04:15 PM', captain: 'Mike Smith', zone: 'Coastal Region' },
+      { id: '01112025-0700', vesselId: 2, start: '2025-11-01 07:00 AM', originalStart: '2025-11-01T07:00:00', end: '2025-11-05 08:00 PM', captain: 'Sarah Connor', zone: 'Open Ocean' },
+      { id: '10112025-0645', vesselId: 2, start: '2025-11-10 06:45 AM', originalStart: '2025-11-10T06:45:00', end: '-', captain: 'Pending', zone: 'Zone B' },
+    ];
+
+    let currentVesselId = null;
+
+    function openHistory(vesselId, vesselName) {
+      currentVesselId = vesselId;
+      currentTripPage = 1; // Reset to first page
+      document.getElementById('listSection').classList.add('hidden');
+      document.getElementById('historySection').classList.remove('hidden');
+      document.getElementById('historyBreadcrumbVessel').textContent = vesselName;
+      renderTripTable();
+    }
+
+    function closeHistory() {
+      document.getElementById('historySection').classList.add('hidden');
+      document.getElementById('listSection').classList.remove('hidden');
+      currentVesselId = null;
+    }
+
+    function renderTripTable() {
+      const tbody = document.getElementById('tripTableBody');
+      tbody.innerHTML = '';
+
+      // 1. Fetch Assigned Captain for Context (Real Data)
+      const assignmentLogs = JSON.parse(localStorage.getItem("ASSIGNMENT_LOGS")) || [];
+      const activeAssignment = assignmentLogs.find(l => String(l.vesselId) === String(currentVesselId)); // Find ANY log for name, prefer Active
+      // We want the captain active AT THE TIME of the trip, but for the "Current Active Trip" it's the current active captain.
+      const currentActive = assignmentLogs.find(l => String(l.vesselId) === String(currentVesselId) && l.status === 'Active');
+      const activeCaptainName = currentActive ? currentActive.captainName : 'Unknown Captain';
+
+      // Use Single Source of Truth
+      let allTrips = getCombinedTrips(activeCaptainName);
+
+      // 5. Filter for Current Vessel
+      let filtered = allTrips.filter(t => String(t.vesselId) === String(currentVesselId));
+
+      let dateVal = document.getElementById('historyDate').value;
+      if (!dateVal) {
+        // Default to today (LOCAL TIME) if empty
+        const d = new Date();
+        const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        document.getElementById('historyDate').value = today;
+        dateVal = today;
+      }
+      const typeVal = document.getElementById('historyDateType').value; // 'start' or 'end'
+      const searchVal = document.getElementById('historySearch').value.toLowerCase();
+
+      // Apply Filters
+      filtered = filtered.filter(trip => {
+        // Calculate Display ID for search matching
+        const displayId = (!isNaN(trip.id) && String(trip.id).length > 10)
+          ? (() => {
+            const d = new Date(Number(trip.id));
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const hh = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}${mm}${yyyy}-${hh}${min}`;
+          })()
+          : (() => {
+            const match = String(trip.id).match(/^(\d{4})(\d{2})(\d{2})-(\d{4})$/);
+            if (match) {
+              return `${match[3]}${match[2]}${match[1]}-${match[4]}`;
+            }
+            return trip.id;
+          })();
+
+        const safeZone = trip.zone ? trip.zone.toLowerCase() : '';
+        const safeCaptain = trip.captain ? trip.captain.toLowerCase() : '';
+        const safeId = trip.id ? String(trip.id).toLowerCase() : '';
+
+        // Search
+        const matchSearch = safeId.includes(searchVal) ||
+          displayId.toLowerCase().includes(searchVal) ||
+          safeCaptain.includes(searchVal) ||
+          safeZone.includes(searchVal);
+
+        // Date Filter
+        let matchDate = true;
+
+        if (dateVal) {
+          let comparisonDateStr = null;
+
+          // Use original raw ISO if available, otherwise try to use the display string (legacy)
+          if (typeVal === 'start') {
+            comparisonDateStr = trip.originalStart || trip.start;
+          } else {
+            comparisonDateStr = trip.originalEnd || trip.end;
+          }
+
+          if (comparisonDateStr) {
+            // Convert trip timestamp to LOCAL YYYY-MM-DD to match the input
+            const tDate = new Date(comparisonDateStr);
+            if (!isNaN(tDate.getTime())) {
+              const tLocal = tDate.getFullYear() + '-' + String(tDate.getMonth() + 1).padStart(2, '0') + '-' + String(tDate.getDate()).padStart(2, '0');
+              matchDate = (tLocal === dateVal);
+            } else {
+              // Should not happen for Active Trip as we set ISO, but for safety:
+              matchDate = false;
+            }
+          }
+        }
+
+        return matchSearch && matchDate;
+      });
+
+      // --- SORTING: Active First, then Newer Date First ---
+      filtered.sort((a, b) => {
+        if (a.id === 'ACTIVE') return -1;
+        if (b.id === 'ACTIVE') return 1;
+
+        // Robust sort by Date
+        const dateA = new Date(a.originalStart || a.start).getTime();
+        const dateB = new Date(b.originalStart || b.start).getTime();
+
+        return dateB - dateA;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-5"><img src="no_data.png" alt="No Data" height="150"><p class="mt-3 mb-0">No trip history found for this vessel.</p></td></tr>`;
+        document.getElementById('tripPagination').innerHTML = '';
+        return;
+      }
+
+      // Pagination Logic
+      const pages = Math.ceil(filtered.length / TRIP_PAGE_LIMIT);
+      currentTripPage = Math.min(currentTripPage, pages || 1);
+      const start = (currentTripPage - 1) * TRIP_PAGE_LIMIT;
+      const paginatedTrips = filtered.slice(start, start + TRIP_PAGE_LIMIT);
+
+      paginatedTrips.forEach(trip => {
+        tbody.innerHTML += `
+          <tr>
+            <td><span class="fw-bold fw-normal text-muted" style="font-family:monospace; font-size:13px;">#${
+          // Format ID for display only: If it's a timestamp (length > 10 and numeric), format it
+          // Otherwise keep usage of YYYYMMDD-HHMM
+          (!isNaN(trip.id) && String(trip.id).length > 10)
+            ? (() => {
+              const d = new Date(Number(trip.id));
+              const yyyy = d.getFullYear();
+              const mm = String(d.getMonth() + 1).padStart(2, '0');
+              const dd = String(d.getDate()).padStart(2, '0');
+              const hh = String(d.getHours()).padStart(2, '0');
+              const min = String(d.getMinutes()).padStart(2, '0');
+              return `${dd}${mm}${yyyy}-${hh}${min}`;
+            })()
+            : (() => {
+              // Check if it matches YYYYMMDD-HHMM pattern (e.g. 20260130-1801)
+              // We assume YYYY starts with 20
+              const match = String(trip.id).match(/^(\d{4})(\d{2})(\d{2})-(\d{4})$/);
+              if (match) {
+                // Reorder to DDMMYYYY-HHMM: $3$2$1-$4
+                return `${match[3]}${match[2]}${match[1]}-${match[4]}`;
+              }
+              return trip.id;
+            })()
+          }</span></td>
+            <td>${trip.start}</td>
+            <td>${trip.end}</td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                ${trip.captain}
+              </div>
+            </td>
+            <td>
+              <button class="btn btn-sm btn-secondary px-3" onclick="viewTrip('${trip.id}')"> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+  <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+  <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+</svg></button>
+            </td>
+          </tr>
+        `;
+      });
+
+      // Render Pagination Controls
+      const paginationUl = document.getElementById('tripPagination');
+      paginationUl.innerHTML = '';
+      if (pages > 1) {
+        for (let i = 1; i <= pages; i++) {
+          paginationUl.innerHTML += `
+              <li class="page-item ${i === currentTripPage ? 'active' : ''}">
+                <button class="page-link" onclick="goTripPage(${i})">${i}</button>
+              </li>`;
+        }
+      }
+    }
+
+    function goTripPage(p) {
+      currentTripPage = p;
+      renderTripTable();
+    }
+
+    // --- Trip Detail View Logic ---
+
+    function getCombinedTrips(optionalCaptainName) {
+      // Helper to rebuild the list we see in the table, so we can find the clicked trip
+      const assignmentLogs = JSON.parse(localStorage.getItem("ASSIGNMENT_LOGS")) || [];
+      const currentActive = assignmentLogs.find(l => String(l.vesselId) === String(currentVesselId) && l.status === 'Active');
+      const activeCaptainName = optionalCaptainName || (currentActive ? currentActive.captainName : 'Unknown Captain');
+
+      let allTrips = [...dummyTrips];
+
+      const historyLogs = JSON.parse(localStorage.getItem('TRIPS_HISTORY')) || [];
+      const mappedHistory = historyLogs.map(h => ({
+        id: h.id,
+        vesselId: h.vesselId,
+        start: new Date(h.start).toLocaleString(),
+        end: new Date(h.end).toLocaleString(),
+        originalStart: h.start,
+        originalEnd: h.end,
+        captain: activeCaptainName, // Or h.captainId if stored
+        status: 'Completed',
+        crewSnapshot: h.crewSnapshot // Include Snapshot
+      }));
+      allTrips = allTrips.concat(mappedHistory);
+
+      const lsVesselId = localStorage.getItem('assignedVesselId');
+      const lsStart = localStorage.getItem('TRIP_START_TIME');
+      const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+
+      console.log("Active Trip Check:", { lsStart, lsVesselId, currentVesselId, currentTripId });
+
+      // Logic: Show Active Trip if Start Time exists AND (Vessel ID matches OR (Vessel ID is missing and we assume single session context))
+      // But primarily if match.
+      // If Owner is viewing, and they are not logged in as Captain, 'assignedVesselId' might be null.
+      // If 'assignedVesselId' is null, we can't be sure which vessel the trip belongs to.
+      // HOWEVER, for this demo, we often assume single vessel.
+      // Let's relax: If lsVesselId is present, it MUST match. If not present, we might show it (warn?).
+      // Better: strictly match if present.
+
+      const isVesselMatch = (!lsVesselId) || (String(lsVesselId) === String(currentVesselId));
+
+      if (lsStart && isVesselMatch) {
+        // Determine ID
+        const displayId = currentTripId || 'ACTIVE';
+
+        // Avoid duplicates if this ID is somehow already in history (unlikely for active)
+        if (!allTrips.some(t => String(t.id) === String(displayId))) {
+          allTrips.unshift({
+            id: displayId,
+            vesselId: currentVesselId, // Use current vessel context if match inferred
+            start: new Date(lsStart).toLocaleString(),
+            end: 'In Progress',
+            originalStart: lsStart,
+            originalEnd: null,
+            captain: activeCaptainName,
+            zone: 'Current Location',
+            status: 'Active'
+          });
+        }
+      }
+      return allTrips;
+    }
+
+    function viewTrip(tripId) {
+      console.log("VIEW TRIP CLICKED - ID:", tripId);
+
+      const allTrips = getCombinedTrips();
+      const trip = allTrips.find(t => String(t.id) === String(tripId));
+
+      if (!trip) {
+        console.error("Trip not found in local aggregation");
+        return;
+      }
+
+      // --- 1. POPULATE HEADER & SUMMARY ---
+      document.getElementById('historySection').classList.add('hidden');
+      document.getElementById('tripDetailSection').classList.remove('hidden');
+
+      const displayIdFormatted = (!isNaN(trip.id) && String(trip.id).length > 10)
+        ? (() => {
+          const d = new Date(Number(trip.id));
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const dd = String(d.getDate()).padStart(2, '0');
+          const hh = String(d.getHours()).padStart(2, '0');
+          const min = String(d.getMinutes()).padStart(2, '0');
+          return `${yyyy}${mm}${dd}-${hh}${min}`;
+        })()
+        : (() => {
+          const match = String(trip.id).match(/^(\d{4})(\d{2})(\d{2})-(\d{4})$/);
+          if (match) {
+            return `${match[3]}${match[2]}${match[1]}-${match[4]}`;
+          }
+          return trip.id;
+        })();
+
+      document.getElementById('detailTripId').textContent = displayIdFormatted;
+      document.getElementById('detailVesselName').textContent = document.getElementById('historyBreadcrumbVessel').textContent; // Recycle name
+      document.getElementById('detailStart').textContent = trip.start;
+      document.getElementById('detailEnd').textContent = trip.end; // Might need stripping HTML if it's the badge
+
+      // Clean up badge HTML if present for "Active"
+      if (trip.status === 'Active') {
+        document.getElementById('detailEnd').textContent = "In Progress";
+        document.getElementById('detailStatus').className = "badge bg-success mt-1";
+        document.getElementById('detailStatus').textContent = "In Progress";
+      } else {
+        document.getElementById('detailStatus').className = "badge bg-secondary mt-1";
+        document.getElementById('detailStatus').textContent = "Completed";
+      }
+      document.getElementById('detailCaptain').textContent = trip.captain;
+
+      console.log("TRIP DETAILS LOADED:", trip);
+
+      // --- RESET TAB TO CATCHMENT ---
+      const catchmentTabTrigger = document.querySelector('#catchment-tab');
+      const tab = bootstrap.Tab.getOrCreateInstance(catchmentTabTrigger);
+      tab.show();
+
+      // --- 2. FETCH & RENDER DATA MODULES ---
+      // --- 2. FETCH & RENDER DATA MODULES ---
+      renderTripCrew(currentVesselId, trip.id);
+      renderTripExpenses(currentVesselId, trip.id);
+      renderTripCatchment(currentVesselId, trip.id);
+      renderTripAuction(currentVesselId, trip.id);
+      renderTripSalary(currentVesselId, trip.id);
+    }
+
+    function closeTripDetail() {
+      document.getElementById('tripDetailSection').classList.add('hidden');
+      document.getElementById('historySection').classList.remove('hidden');
+    }
+
+    // --- RENDER FUNCTIONS FOR TABS (Console Logging Enforced) ---
+
+    function renderTripCrew(vesselId, tripId) {
+      const assignments = JSON.parse(localStorage.getItem('CREW_ASSIGNMENTS')) || [];
+      const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+
+      // 1. Try to fetch Trip Object directly to check for Snapshot
+      const allTrips = getCombinedTrips();
+      const trip = allTrips.find(t => String(t.id) === String(tripId));
+      let distinctCrew = [];
+
+      console.log("--- RENDER TRIP CREW DEBUG ---");
+      console.log("Target Vessel ID:", vesselId);
+      console.log("Target Trip ID:", tripId);
+      console.log("Total Assignments Found:", assignments.length); // This count is for the fallback logic
+
+      if (trip && trip.crewSnapshot && trip.crewSnapshot.length > 0) {
+        console.log("Using Crew Snapshot from Trip History for Trip:", tripId);
+        distinctCrew = trip.crewSnapshot.map(c => ({
+          crewName: c.crewName || c.name,
+          crewDesignation: c.crewDesignation || c.role || c.designation,
+          crewImage: c.crewImage || c.image
+        }));
+      } else {
+        console.log("No Snapshot found. Using valid assignment fallback.");
+
+        // Fallback: Existing Logic (checking assignments)
+        distinctCrew = assignments.filter(a => {
+          const matchVessel = String(a.vesselId) === String(vesselId);
+          if (!matchVessel) return false;
+
+          // Check for specific trip link
+          if (a.tripId && String(a.tripId) === String(tripId)) return true;
+
+          // If viewing the "Active" trip (or current one), show Active crew
+          if (tripId === 'ACTIVE' || (currentTripId && String(tripId) === String(currentTripId))) {
+            return a.status === 'Active';
+          }
+
+          // For historical trips, if we lack historical crew records, we effectively have a problem.
+
+          // 1. Current Active Crew (fallback for recent trips or glitches)
+          if (a.status === 'Active') return true;
+
+          // 2. Completed Assignments matching Trip End Time (Legacy Fix)
+          if (a.status === 'Completed' && trip && trip.end) {
+            const assignEnd = a.endDate ? new Date(a.endDate).getTime() : 0;
+            const tripEnd = new Date(trip.end).getTime();
+            // Allow 5 minute window for sync discrepancies
+            if (Math.abs(assignEnd - tripEnd) < 300000) {
+              return true;
+            }
+          }
+
+          return false;
+        });
+
+        // Fallback 2: Salary Records (if no crew found from assignments and not an active trip)
+        if (distinctCrew.length === 0 && tripId !== 'ACTIVE' && (!currentTripId || String(tripId) !== String(currentTripId))) {
+          const salaryRecords = JSON.parse(localStorage.getItem('SALARY_MOM')) || [];
+          const salaryRec = salaryRecords.find(r => String(r.tripId) === String(tripId));
+
+          if (salaryRec && salaryRec.crewDetails && salaryRec.crewDetails.length > 0) {
+            console.log("Found Salary Record Crew. Using as primary info for this trip.");
+            // Map Salary Crew to Display Format
+            distinctCrew = salaryRec.crewDetails.map(c => {
+              // Try to lookup image from assignments (Best Effort)
+              const existingProfile = assignments.find(a => a.crewName === c.name);
+              return {
+                crewName: c.name,
+                crewDesignation: c.role,
+                crewImage: existingProfile ? existingProfile.crewImage : ''
+              };
+            });
+          }
+        }
+      }
+
+      console.log("Filtered Crew for Display:", distinctCrew);
+
+      const container = document.getElementById('crewList');
+      container.innerHTML = '';
+
+      if (distinctCrew.length === 0) {
+        container.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-4">No active crew assigned to this vessel.</td></tr>`;
+        return;
+      }
+
+      distinctCrew.forEach(c => {
+        container.innerHTML += `
+               <tr>
+                 <td>
+                    <img src="${c.crewImage || 'https://via.placeholder.com/50'}" class="rounded-circle border" style="width:40px;height:40px;object-fit:cover;">
+                 </td>
+                 <td>
+                    <span class="fw-bold text-dark">${c.crewName}</span>
+                 </td>
+                 <td>
+                    <span class="badge bg-light text-secondary border">${c.crewDesignation}</span>
+                 </td>
+                </tr>
+             `;
+      });
+    }
+
+    function renderTripExpenses(vesselId, tripId) {
+      const allExpenses = JSON.parse(localStorage.getItem('EXPENSES')) || [];
+      let vesselExpenses = [];
+
+      const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+      // If we are viewing the "Active" trip (passed as 'ACTIVE', or passed as the specific ID of the current trip)
+      // we should include expenses labeled 'ACTIVE' OR expenses matching the specific ID.
+      const isViewingActiveTrip = (tripId === 'ACTIVE') || (currentTripId && String(tripId) === String(currentTripId));
+
+      if (isViewingActiveTrip) {
+        // Fallback Logic: Include 'ACTIVE' tag AND specific ID tag AND date range check fallback
+        const lsStart = localStorage.getItem('TRIP_START_TIME');
+        if (lsStart) {
+          const startTime = new Date(lsStart).getTime();
+          vesselExpenses = allExpenses.filter(e => {
+            if (String(e.vesselId) !== String(vesselId)) return false;
+
+            // 1. Explicit Match
+            if (e.tripId === 'ACTIVE') return true;
+            if (currentTripId && String(e.tripId) === String(currentTripId)) return true;
+
+            // 2. Fallback: Date Check (if no tripId present or old data)
+            const eDate = new Date(e.date || e.timestamp || 0).getTime();
+            return eDate >= startTime;
+          });
+        } else {
+          // No start time? Just match tag.
+          vesselExpenses = allExpenses.filter(e =>
+            String(e.vesselId) === String(vesselId) &&
+            (e.tripId === 'ACTIVE' || (currentTripId && String(e.tripId) === String(currentTripId)))
+          );
+        }
+      } else {
+        // Strict ID Logic
+        vesselExpenses = allExpenses.filter(e => String(e.vesselId) === String(vesselId) && String(e.tripId) === String(tripId));
+      }
+
+      console.log("FETCHING EXPENSE DATA (EXPENSES) For Vessel ID:", vesselId);
+      console.log("FILTERED EXPENSE DATA:", vesselExpenses);
+
+      const tbody = document.getElementById('expenseList');
+      tbody.innerHTML = '';
+      let total = 0;
+
+      if (vesselExpenses.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">No expenses recorded for this vessel.</td></tr>`;
+        document.getElementById('totalExpenseAmount').textContent = "₹0.00";
+        return;
+      }
+
+      vesselExpenses.forEach(s => {
+        const cost = Number(s.amount || 0);
+        total += cost;
+        const dateStr = s.id ? new Date(s.id).toLocaleDateString() : '-';
+
+        // Check if image exists
+        const hasImg = s.image && s.image.length > 10;
+        const btnDisabled = hasImg ? '' : 'disabled style="opacity:0.3; cursor:not-allowed;"';
+
+        tbody.innerHTML += `
+                <tr>
+                    <td><span class="badge bg-light text-dark border">${s.category || 'General'}</span></td>
+                    <td>${s.type || '-'}</td>
+                    <td>${dateStr}</td>
+                    <td class="text-end">₹${cost.toFixed(2)}</td>
+                    <td class="text-end">
+                       <button class="btn btn-sm btn-light border" onclick="openExpenseImage('${s.id}')" ${btnDisabled} title="View Proof">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                           <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                           <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+                         </svg>
+                       </button>
+                    </td>
+                </tr>
+            `;
+      });
+      document.getElementById('totalExpenseAmount').textContent = "₹" + total.toFixed(2);
+    }
+
+    function openExpenseImage(expenseId) {
+      const allExpenses = JSON.parse(localStorage.getItem('EXPENSES')) || [];
+      const exp = allExpenses.find(e => String(e.id) === String(expenseId));
+      if (exp && exp.image) {
+        const modalEl = document.getElementById('viewProofModal');
+        const modalImg = document.getElementById('proofImage');
+        modalImg.src = exp.image;
+        const modal = new bootstrap.Modal(modalEl);
+        modal.show();
+      } else {
+        alert("No proof image found for this expense.");
+      }
+    }
+
+    function renderTripCatchment(vesselId, tripId) {
+      const catchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+      let filtered = [];
+
+      if (tripId === 'ACTIVE') {
+        // Legacy/Fallback Logic
+        const lsStart = localStorage.getItem('TRIP_START_TIME');
+        const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+
+        if (currentTripId) {
+          // If we have an ID known (but UI passed 'ACTIVE' for some reason), try ID match first
+          // Actually if UI passed 'ACTIVE', it means getCombinedTrips returned 'ACTIVE'.
+          // Check LS for start time
+        }
+
+        if (lsStart) {
+          const tripStart = new Date(lsStart);
+          filtered = catchments.filter(c => {
+            if (String(c.vesselId) !== String(vesselId)) return false;
+            if (c.tripId === 'ACTIVE') return true;
+
+            // Robust Date Filter (Matches Captain Dashboard)
+            let isCurrentTrip = false;
+            try {
+              const cTimeStr = c.time || "00:00";
+              const cDateTime = new Date(`${c.date}T${cTimeStr}`);
+
+              if (!isNaN(cDateTime.getTime())) {
+                isCurrentTrip = cDateTime >= tripStart;
+              }
+            } catch (e) {
+              console.warn("Date filter error", e);
+            }
+            return isCurrentTrip;
+          });
+        } else {
+          filtered = catchments.filter(c => String(c.vesselId) === String(vesselId) && String(c.tripId) === 'ACTIVE');
+        }
+      } else {
+        // Strict ID Logic
+        filtered = catchments.filter(c => String(c.vesselId) === String(vesselId) && String(c.tripId) === String(tripId));
+      }
+
+      console.log("FETCHING CATCHMENT DATA For Vessel ID:", vesselId, "Trip:", tripId);
+
+      const tbody = document.getElementById('catchmentList');
+      tbody.innerHTML = '';
+      let totalWeight = 0;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">No catchment data for this vessel.</td></tr>`;
+        document.getElementById('totalCatchmentWeight').textContent = "0.00 KG";
+        return;
+      }
+
+      const categories = JSON.parse(localStorage.getItem('CATCHMENT_CATEGORIES')) || [];
+
+      filtered.forEach(c => {
+        const weight = Number(c.unitCaptured || 0);
+        totalWeight += weight;
+
+        const catObj = categories.find(cat => String(cat.id) === String(c.categoryId));
+        const catImg = (catObj && catObj.image) ? catObj.image : 'https://via.placeholder.com/32?text=?';
+        const catName = catObj ? catObj.name : 'Unknown';
+
+        tbody.innerHTML += `
+                <tr>
+                    <td><span class="fw-medium">${c.name}</span></td>
+                    <td>
+                        <img src="${catImg}" alt="${catName}" title="${catName}" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover; border: 1px solid #dee2e6;">
+                    </td>
+                    <td>${c.date || '-'}</td>
+                    <td class="text-end">${weight.toFixed(2)} KG</td>
+                </tr>
+             `;
+      });
+      document.getElementById('totalCatchmentWeight').textContent = totalWeight.toFixed(2) + " KG";
+    }
+
+    function renderTripAuction(vesselId, tripId) {
+      const catchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+      const assignments = JSON.parse(localStorage.getItem('AUCTION_ASSIGNMENTS')) || [];
+
+      let filtered = [];
+      if (tripId === 'ACTIVE') {
+        const lsStart = localStorage.getItem('TRIP_START_TIME');
+        if (lsStart) {
+          const tripStart = new Date(lsStart);
+          filtered = catchments.filter(c => {
+            if (String(c.vesselId) !== String(vesselId)) return false;
+            if (c.tripId === 'ACTIVE') return true;
+
+            let isCurrentTrip = false;
+            try {
+              const cTimeStr = c.time || "00:00";
+              const cDateTime = new Date(`${c.date}T${cTimeStr}`);
+
+              if (!isNaN(cDateTime.getTime())) {
+                isCurrentTrip = cDateTime >= tripStart;
+              }
+            } catch (e) {
+              console.warn("Date filter error", e);
+            }
+            return isCurrentTrip;
+          });
+        } else {
+          filtered = catchments.filter(c => String(c.vesselId) === String(vesselId) && String(c.tripId) === 'ACTIVE');
+        }
+      } else {
+        filtered = catchments.filter(c => String(c.vesselId) === String(vesselId) && String(c.tripId) === String(tripId));
+      }
+
+      const auctioneers = JSON.parse(localStorage.getItem('AUCTIONEERS')) || [];
+
+      const salaryRecords = JSON.parse(localStorage.getItem('SALARY_MOM')) || [];
+      const salaryRecordExists = salaryRecords.some(r => String(r.tripId) === String(tripId));
+      const disabledAttr = salaryRecordExists ? 'disabled' : '';
+
+      // 2. Identify linked Auction Assignments
+      const assignmentIds = [...new Set(filtered.map(c => c.auctionAssignmentId).filter(id => id))];
+
+      // Calculate total weight of assigned items only
+      const assignedItems = filtered.filter(c => c.auctionAssignmentId);
+      const totalAssignedWeight = assignedItems.reduce((sum, i) => sum + Number(i.unitCaptured || 0), 0);
+
+      const pane = document.getElementById('auctionList');
+      pane.innerHTML = '';
+
+      if (assignmentIds.length === 0) {
+        pane.innerHTML = `
+            <div class="text-center py-5">
+                <div class="text-muted mb-2" style="font-size: 24px; opacity: 0.3;">🏷️</div>
+                <h6 class="text-muted fw-bold">No Auction Info</h6>
+                <p class="text-muted small mb-0">This trip has not been assigned to an auctioneer yet.</p>
+            </div>
+         `;
+        return;
+      }
+
+      // Build Table Structure
+      pane.innerHTML = `
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th scope="col" style="width: 15%;">Date & ID</th>
+                <th scope="col" style="width: 20%;">Auctioneer</th>
+                <th scope="col" style="width: 15%;">Contact</th>
+                <th scope="col" style="width: 25%;">Catchment Item</th>
+                <th scope="col" class="text-end" style="width: 15%;">Weight (KG)</th>
+                <th scope="col" class="text-end" style="width: 15%;"> Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${assignmentIds.map(aId => {
+        const assign = assignments.find(a => String(a.id) === String(aId));
+        if (!assign) return '';
+
+        // Find Auctioneer Image
+        // Try to match by ID if available in assignment, otherwise Name
+        let auctioneerImg = 'https://via.placeholder.com/50';
+        let foundAuc = null;
+
+        if (assign.auctioneerId) {
+          foundAuc = auctioneers.find(au => String(au.id) === String(assign.auctioneerId));
+        }
+        if (!foundAuc && assign.auctioneerName) {
+          foundAuc = auctioneers.find(au => au.name === assign.auctioneerName);
+        }
+
+        if (foundAuc && (foundAuc.profileImage || foundAuc.image)) {
+          auctioneerImg = foundAuc.profileImage || foundAuc.image;
+        }
+
+        // Get items for this assignment
+        const relevantItems = filtered.filter(c => c.auctionAssignmentId == aId);
+
+        // Create a row for each item
+        return relevantItems.map(item => `
+                      <tr>
+                          <td>
+                             <div class="small fw-bold text-dark">${new Date(assign.date).toLocaleDateString()}</div>
+                             <div class="small text-muted" style="font-size:11px;">#${aId.toString().slice(-6)}</div>
+                          </td>
+                          <td>
+                              <div class="d-flex align-items-center gap-2">
+                                ${assign.isDirectSale || assign.auctioneerName === 'Direct Sale' ?
+            `<div class="rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center text-warning" style="width:32px;height:32px;border:1px solid #ffca2c;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-shop" viewBox="0 0 16 16">
+                                          <path d="M2.97 1.35A1 1 0 0 1 3.73 1h8.54a1 1 0 0 1 .76.35l2.609 3.044A1.5 1.5 0 0 1 16 5.37v.255a2.375 2.375 0 0 1-4.25 1.458A2.37 2.37 0 0 1 9.875 6.875 2.37 2.37 0 0 1 8 5.75a2.37 2.37 0 0 1-1.875 1.125A2.37 2.37 0 0 1 3.875 6.875 2.37 2.37 0 0 1 1.75 6.625V5.37a1.5 1.5 0 0 1 .35-1.016l2.609-3.044zM4.368 2 2.76 3.96h10.48L11.63 2H4.367zM1.5 7.625v7.25A1.5 1.5 0 0 0 3 16.375h10a1.5 1.5 0 0 0 1.5-1.5v-7.25a3.375 3.375 0 0 0-3.375 3.375 3.375 3.375 0 0 0-3.375-3.375 3.375 3.375 0 0 0-3.375 3.375 3.375 3.375 0 0 0-3.375-3.375z"/>
+                                        </svg>
+                                    </div>`
+            : `<img src="${auctioneerImg}" class="rounded-circle border" style="width:32px;height:32px;object-fit:cover;">`
+          }
+                                <span class="fw-medium text-dark">${assign.auctioneerName}</span>
+                             </div>
+                          </td>
+                          <td class="text-muted small">${assign.auctioneerMobile || '-'}</td>
+                          <td><span class="fw-medium">${item.name}</span></td>
+                          <td class="text-end fw-bold">${Number(item.unitCaptured).toFixed(2)}</td>
+                          <td class="text-end">
+                             <input type="number" class="form-control form-control-sm text-end" 
+                                    style="min-width: 80px;"
+                                    value="${item.assignedAmount || ''}" 
+                                    placeholder="0.00"
+                                    ${disabledAttr}
+                                    onchange="updateAssignedAmount('${item.id}', this.value)">
+                          </td>
+                      </tr>
+                  `).join('');
+      }).join('')}
+            </tbody>
+            <tfoot class="table-light">
+                 <tr>
+                    <td colspan="4" class="fw-bold text-end pe-3">Total Assigned Weight:</td>
+                    <td class="text-end fw-bold text-primary">${totalAssignedWeight.toFixed(2)}</td>
+                    <td></td>
+                 </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderTripSalary(vesselId, tripId) {
+      console.log("FETCHING SALARY DATA For Trip:", tripId);
+
+      const salaryRecords = JSON.parse(localStorage.getItem('SALARY_MOM')) || [];
+      // Find the record for this trip
+      // salaryRecords usually stored as array of objects.
+      // We look for record.tripId === tripId.
+
+      const record = salaryRecords.find(r => String(r.tripId) === String(tripId));
+
+      const tbody = document.getElementById('salaryList');
+      const tfoot = document.getElementById('salaryFooter');
+      tbody.innerHTML = '';
+      tfoot.innerHTML = '';
+
+      if (!record || !record.crewDetails || record.crewDetails.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-5">
+                <img src="https://cdn-icons-png.flaticon.com/512/2953/2953363.png" width="48" height="48" class="mb-3 opacity-25">
+                <p class="mb-0">No salary calculation found for this trip.</p>
+                <small>Go to <b>Salary Calculation</b> module to generate one.</small>
+            </td></tr>`;
+        return;
+      }
+
+      let totalDistributed = 0;
+
+      record.crewDetails.forEach(member => {
+        // member: { name, role, pct, amt }
+        // amt might be string with currency symbol or just number
+        let amtVal = 0;
+        if (typeof member.amt === 'string') {
+          amtVal = parseFloat(member.amt.replace(/[^0-9.-]+/g, ""));
+        } else {
+          amtVal = parseFloat(member.amt);
+        }
+        if (!isNaN(amtVal)) totalDistributed += amtVal;
+
+        tbody.innerHTML += `
+                <tr>
+                    <td><span class="fw-bold text-dark">${member.name}</span></td>
+                    <td><span class="badge bg-light text-secondary border">${member.role}</span></td>
+                    <td class="text-end">${member.pct}%</td>
+                    <td class="text-end fw-bold text-success font-monospace">₹${amtVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                </tr>
+            `;
+      });
+
+      tfoot.innerHTML = `
+            <tr>
+                <td colspan="3" class="text-end fw-bold">Total Distributed:</td>
+                <td class="text-end fw-bold text-success">₹${totalDistributed.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+            </tr>
+            <tr>
+                 <td colspan="3" class="text-end text-muted small">Net Income for Distribution:</td>
+                 <td class="text-end text-muted small">₹${parseFloat(record.netIncome || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+            </tr>
+        `;
+    }
+
+    function downloadProofImage() {
+      const img = document.getElementById("proofImage");
+      if (!img || !img.src) {
+        alert("No image available");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = img.src;
+      a.download = "expense-proof-" + Date.now() + ".jpg";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function updateAssignedAmount(catchmentId, amount) {
+      console.log(`Updating Assigned Amount for Catchment ${catchmentId}: ${amount}`);
+      const catchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+      const index = catchments.findIndex(c => String(c.id) === String(catchmentId));
+
+      if (index !== -1) {
+        catchments[index].assignedAmount = amount;
+        localStorage.setItem('CATCHMENTS', JSON.stringify(catchments));
+
+        // Optional: Visual feedback or toast could be added here
+        // renderTripAuction(currentVesselId, catchments[index].tripId); // Re-render if needed, but input stays focus so maybe not
+      } else {
+        console.error("Catchment not found for update");
+      }
+    }
+
+    renderList();
+
+  </script>
+</body>
+
+</html>

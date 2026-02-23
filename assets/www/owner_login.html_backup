@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Login - SuperBoat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: #eef2f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative Background Elements */
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(13, 91, 216, 0.15);
+            top: -100px;
+            left: -100px;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(11, 79, 184, 0.1);
+            bottom: -50px;
+            right: -50px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.1);
+            border: 1px solid #fff;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand-logo img {
+            height: 70px;
+            margin-bottom: 20px;
+            object-fit: contain;
+        }
+
+        .brand-logo h4 {
+            color: #0f172a;
+            font-weight: 700;
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .brand-logo p {
+            color: #64748b;
+            font-size: 15px;
+            margin-top: 8px;
+        }
+
+        .form-label {
+            color: #334155;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #0f172a;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            background: #fff;
+            border-color: #0d5bd8;
+            box-shadow: 0 0 0 4px rgba(13, 91, 216, 0.1);
+            color: #0f172a;
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #0d5bd8 0%, #0b4fb8 100%);
+            border: none;
+            color: white;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 10px 20px -5px rgba(13, 91, 216, 0.4);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(13, 91, 216, 0.5);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .error-msg {
+            color: #dc3545;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            background: #fef2f2;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #fee2e2;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .back-link a {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s;
+        }
+
+        .back-link a:hover {
+            color: #0d5bd8;
+        }
+
+        /* Input Group styling for icon */
+        .input-group-text {
+            border: 1px solid #e2e8f0;
+            border-right: none;
+            background: #f8fafc;
+            color: #64748b;
+            border-radius: 12px 0 0 12px;
+            padding-left: 16px;
+        }
+
+        .input-group .form-control {
+            border-left: none;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .input-group:focus-within .input-group-text {
+            border-color: #0d5bd8;
+            background: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <div class="login-card">
+        <div class="brand-logo">
+            <img src="image.png" alt="SuperBoat Logo">
+            <h4>Owner Portal</h4>
+            <p>Welcome back! Please login to continue.</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)">
+            <div class="mb-3">
+                <label class="form-label">Password / Access Code</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor"
+                            class="bi bi-key" viewBox="0 0 16 16">
+                            <path
+                                d="M0 8a4 4 0 0 1 7.465-2H14a.5.5 0 0 1 .354.146l1.5 1.5a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0L13 9.207l-.646.647a.5.5 0 0 1-.708 0L11 9.207l-.646.647a.5.5 0 0 1-.708 0L9 9.207l-.646.647A.5.5 0 0 1 8 10h-.535A4 4 0 0 1 0 8zm4-3a3 3 0 1 0 2.712 4.285A.5.5 0 0 1 7.163 9h.63l.853-.854a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.793-.793-1-1h-6.63a.5.5 0 0 1-.451-.285A3 3 0 0 0 4 5z" />
+                            <path d="M4 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" />
+                        </svg>
+                    </span>
+                    <input type="password" id="password" class="form-control" placeholder="Enter access code" required
+                        autocomplete="off">
+                </div>
+                <div class="form-text mt-2 text-end">Default code: admin</div>
+            </div>
+
+            <button type="submit" class="btn-login">Login to Dashboard</button>
+
+            <div id="errorMsg" class="error-msg"></div>
+        </form>
+
+        <div class="back-link">
+
+            <div style="margin-top: 15px; border-top: 1px solid #eee; padding-top: 15px;">
+                <a href="captain_login.html" style="font-size: 13px; color: #0d5bd8;">
+                    Are you a Captain? Login here
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(e) {
+            e.preventDefault();
+            const password = document.getElementById('password').value.trim();
+            const errorEl = document.getElementById('errorMsg');
+
+            errorEl.style.display = 'none';
+
+            // Simple hardcoded check for demo purposes
+            if (password === 'admin' || password === '1234') {
+                localStorage.setItem('userRole', 'Owner');
+                // Clear ad seen flag to show ads again
+                sessionStorage.removeItem("ADS_ALREADY_SHOWN");
+
+                // Show success feedback briefly or redirect
+                window.location.href = 'owner_dashboard.html';
+            } else {
+                showError("Invalid access code. Please try again.");
+            }
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-exclamation-circle-fill me-2" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>${msg}`;
+            el.style.display = 'block';
+        }
+
+        function goBack() {
+            // Clear role and return
+            localStorage.setItem('userRole', 'All');
+            window.location.href = 'vessel.html';
+        }
+    </script>
+</body>
+
+</html>

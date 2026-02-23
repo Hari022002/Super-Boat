@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enquiry Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .form-card {
+            max-width: 500px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand-logo {
+            height: 50px;
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .form-control:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-submit {
+            background: #0d5bd8;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            width: 100%;
+            font-weight: 600;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        .btn-submit:hover {
+            background: #0b4fb8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-card">
+        <div class="page-header">
+            <img src="image.png" alt="SuperBoat" class="brand-logo">
+            <h4 class="fw-bold">Make an Enquiry</h4>
+            <p class="text-muted small" id="adTitleDisplay">Please fill in your details below</p>
+        </div>
+
+        <form onsubmit="submitEnquiry(event)">
+            <input type="hidden" id="adId">
+            <input type="hidden" id="adTitleInput">
+
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="name" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" id="mobile" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Message (Optional)</label>
+                <textarea id="message" class="form-control" rows="></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">Submit Enquiry</button>
+            <button type="button" class="btn btn-link w-100 mt-2 text-decoration-none text-muted"
+                onclick="history.back()">Cancel</button>
+        </form>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="mb-3 text-success">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" fill="currentColor"
+                        class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+                        <path
+                            d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+                    </svg>
+                </div>
+                <h5 class="fw-bold">Enquiry Sent!</h5>
+                <p class="text-muted">Thank you for your interest. We will get back to you soon.</p>
+                <button class="btn btn-primary px-4" onclick="closeSuccess()">Back to Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const adTitle = params.get('adTitle');
+            const adId = params.get('adId');
+
+            if (adTitle) {
+                document.getElementById('adTitleDisplay').innerHTML = `Enquiring about: <strong>${decodeURIComponent(adTitle)}</strong>`;
+                document.getElementById('adTitleInput').value = decodeURIComponent(adTitle);
+            }
+            if (adId) {
+                document.getElementById('adId').value = adId;
+            }
+        });
+
+        function submitEnquiry(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const mobile = document.getElementById('mobile').value;
+            const message = document.getElementById('message').value;
+            const adTitle = document.getElementById('adTitleInput').value || 'General Enquiry';
+            const adId = document.getElementById('adId').value;
+
+            const enquiry = {
+                id: Date.now(),
+                adId: adId,
+                adTitle: adTitle,
+                name: name,
+                email: email,
+                mobile: mobile,
+                message: message,
+                timestamp: Date.now(),
+                status: 'New'
+            };
+
+            const list = JSON.parse(localStorage.getItem('ENQUIRY_DATA')) || [];
+            list.push(enquiry);
+            localStorage.setItem('ENQUIRY_DATA', JSON.stringify(list));
+
+            console.log("Action: Submit Enquiry", JSON.stringify(enquiry, null, 2));
+
+            new bootstrap.Modal(document.getElementById('successModal')).show();
+        }
+
+        function closeSuccess() {
+            // Go back to previous page
+            window.history.back();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,349 @@
+{
+    "project": "SuperBoat",
+    "version": "1.0",
+    "description": "Total node JSON collection for the data schema",
+    "nodes": {
+        "VESSELS": {
+            "label": "Vessels",
+            "type": "entity",
+            "color": "#bfdbfe",
+            "fields": [
+                "id",
+                "name",
+                "regNo",
+                "image",
+                "type",
+                "capacity"
+            ],
+            "relationships": [
+                {
+                    "target": "TRIPS_HISTORY",
+                    "interaction": "has trips"
+                },
+                {
+                    "target": "EXPENSES",
+                    "interaction": "incurs"
+                },
+                {
+                    "target": "CATCHMENTS",
+                    "interaction": "catches"
+                },
+                {
+                    "target": "CREW_ASSIGNMENTS",
+                    "interaction": "staffs"
+                },
+                {
+                    "target": "ASSIGNMENT_LOGS",
+                    "interaction": "captains"
+                }
+            ]
+        },
+        "TRIPS_HISTORY": {
+            "label": "Trips",
+            "type": "txn",
+            "color": "#bbf7d0",
+            "fields": [
+                "id",
+                "vesselId",
+                "captain",
+                "start",
+                "end",
+                "originalStart",
+                "originalEnd",
+                "zone"
+            ],
+            "relationships": [
+                {
+                    "target": "EXPENSES",
+                    "interaction": "billed to"
+                },
+                {
+                    "target": "CATCHMENTS",
+                    "interaction": "logged in"
+                },
+                {
+                    "target": "SALARY_MOM",
+                    "interaction": "paid for"
+                }
+            ]
+        },
+        "EXPENSES": {
+            "label": "Expenses",
+            "type": "txn",
+            "color": "#bbf7d0",
+            "fields": [
+                "id",
+                "vesselId",
+                "tripId",
+                "category",
+                "type",
+                "amount",
+                "date",
+                "image",
+                "timestamp"
+            ],
+            "relationships": []
+        },
+        "CATCHMENTS": {
+            "label": "Catchments",
+            "type": "txn",
+            "color": "#bbf7d0",
+            "fields": [
+                "id",
+                "vesselId",
+                "tripId",
+                "categoryId",
+                "name",
+                "unitCaptured",
+                "date",
+                "time",
+                "auctionAssignmentId",
+                "assignedAmount"
+            ],
+            "relationships": []
+        },
+        "CREW_ASSIGNMENTS": {
+            "label": "Crew Assign",
+            "type": "log",
+            "color": "#e2e8f0",
+            "fields": [
+                "id",
+                "vesselId",
+                "crewName",
+                "crewImage",
+                "role",
+                "status",
+                "tripId"
+            ],
+            "relationships": []
+        },
+        "ASSIGNMENT_LOGS": {
+            "label": "Captain Logs",
+            "type": "log",
+            "color": "#e2e8f0",
+            "fields": [
+                "id",
+                "vesselId",
+                "captainName",
+                "assignedDate",
+                "status"
+            ],
+            "relationships": []
+        },
+        "AUCTIONEERS": {
+            "label": "Auctioneers",
+            "type": "entity",
+            "color": "#bfdbfe",
+            "fields": [
+                "id",
+                "name",
+                "mobile",
+                "location",
+                "image"
+            ],
+            "relationships": [
+                {
+                    "target": "AUCTION_ASSIGNMENTS",
+                    "interaction": "bids on"
+                }
+            ]
+        },
+        "AUCTION_ASSIGNMENTS": {
+            "label": "Auctions",
+            "type": "txn",
+            "color": "#bbf7d0",
+            "fields": [
+                "id",
+                "auctioneerId",
+                "auctioneerName",
+                "date",
+                "status"
+            ],
+            "relationships": [
+                {
+                    "target": "CATCHMENTS",
+                    "interaction": "buys"
+                }
+            ]
+        },
+        "CATCHMENT_CATEGORIES": {
+            "label": "Cat. Categories",
+            "type": "entity",
+            "color": "#bfdbfe",
+            "fields": [
+                "id",
+                "name",
+                "image"
+            ],
+            "relationships": [
+                {
+                    "target": "CATCHMENTS",
+                    "interaction": "categorizes"
+                },
+                {
+                    "target": "SPARES",
+                    "interaction": "parts for"
+                }
+            ]
+        },
+        "SALARY_MOM": {
+            "label": "Salaries",
+            "type": "txn",
+            "color": "#fef08a",
+            "fields": [
+                "id",
+                "tripId",
+                "netIncome",
+                "crewDetails",
+                "date"
+            ],
+            "relationships": []
+        },
+        "ADS_DATA": {
+            "label": "Ads",
+            "type": "content",
+            "color": "#ddd6fe",
+            "fields": [
+                "id",
+                "title",
+                "link",
+                "image",
+                "timestamp",
+                "status"
+            ],
+            "relationships": []
+        },
+        "NEWS_BLOGS": {
+            "label": "News",
+            "type": "content",
+            "color": "#ddd6fe",
+            "fields": [
+                "id",
+                "title",
+                "content",
+                "image",
+                "date",
+                "timestamp"
+            ],
+            "relationships": []
+        },
+        "SPARES": {
+            "label": "Spares",
+            "type": "resource",
+            "color": "#fed7aa",
+            "fields": [
+                "id",
+                "categoryId",
+                "name",
+                "engineMake",
+                "engineModel",
+                "gearboxMake",
+                "gearboxModel",
+                "desc",
+                "image",
+                "catalog"
+            ],
+            "relationships": []
+        },
+        "PFZ_CUSTOM_ZONES": {
+            "label": "PFZ Zones",
+            "type": "geo",
+            "color": "#fecaca",
+            "fields": [
+                "loc",
+                "dir",
+                "dist",
+                "depth",
+                "lat",
+                "lon",
+                "latDec",
+                "lonDec"
+            ],
+            "relationships": []
+        },
+        "ENQUIRY_DATA": {
+            "label": "Enquiries",
+            "type": "content",
+            "color": "#ddd6fe",
+            "fields": [
+                "id",
+                "name",
+                "mobile",
+                "message",
+                "date"
+            ],
+            "relationships": []
+        },
+        "CATCHMENT_UNIT_TYPES": {
+            "label": "Unit Types",
+            "type": "resource",
+            "color": "#fed7aa",
+            "fields": [
+                "types"
+            ],
+            "relationships": [
+                {
+                    "target": "CATCHMENTS",
+                    "interaction": "units"
+                }
+            ]
+        },
+        "CREW": {
+            "label": "Crew",
+            "type": "entity",
+            "color": "#bfdbfe",
+            "fields": [
+                "id",
+                "name",
+                "mobile",
+                "role",
+                "image",
+                "status"
+            ],
+            "relationships": [
+                {
+                    "target": "CREW_ASSIGNMENTS",
+                    "interaction": "is assigned"
+                }
+            ]
+        }
+    },
+    "foreign_keys": {
+        "vesselId": {
+            "target": "VESSELS",
+            "description": "Links to Vessel Used"
+        },
+        "tripId": {
+            "target": "TRIPS_HISTORY",
+            "description": "Links to Specific Trip"
+        },
+        "categoryId": {
+            "target": "CATCHMENT_CATEGORIES",
+            "description": "Links to Category"
+        },
+        "category": {
+            "target": "CATCHMENT_CATEGORIES",
+            "description": "Links to Category"
+        },
+        "auctionAssignmentId": {
+            "target": "AUCTION_ASSIGNMENTS",
+            "description": "Links to Auction Batch"
+        },
+        "auctioneerId": {
+            "target": "AUCTIONEERS",
+            "description": "Links to Auctioneer Profile"
+        },
+        "captainId": {
+            "target": "ASSIGNMENT_LOGS",
+            "description": "Links to Captain Profile"
+        },
+        "adId": {
+            "target": "ADS_DATA",
+            "description": "Links to Advertisement"
+        },
+        "crewId": {
+            "target": "CREW",
+            "description": "Links to Crew Profile"
+        }
+    }
+}

@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captain </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .dashboard-container {
+            padding: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 20px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 30px rgba(14, 165, 233, 0.2);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            height: 100%;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border-color: #cbd5e1;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 24px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .icon-blue {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .icon-green {
+            background: #f0fdf4;
+            color: #22c55e;
+        }
+
+        .icon-orange {
+            background: #fff7ed;
+            color: #f97316;
+        }
+
+        .quick-action-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            color: #0f172a;
+            text-decoration: none;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .quick-action-card:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        /* --- Toggle Switch CSS --- */
+        /* From Uiverse.io by rraushan1205 */
+        .switch {
+            font-size: 17px;
+            position: relative;
+            display: inline-block;
+            width: 1.2em;
+            height: 3.3em;
+        }
+
+        /* Hide default HTML checkbox */
+        .switch .chk {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        /* The slider */
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgb(230, 0, 0);
+            transition: .4s;
+            border-radius: 5px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: .5em;
+            width: 2.4em;
+            border-radius: 5px;
+            left: -0.6em;
+            top: 0.2em;
+            background-color: rgb(68, 66, 66);
+            box-shadow: 0 6px 7px rgba(0, 0, 0, 0.3);
+            transition: .4s;
+        }
+
+        .slider:before,
+        .slider:after {
+            content: "";
+            display: block;
+        }
+
+        .slider:after {
+            background: linear-gradient(transparent 50%, rgba(255, 255, 255, 0.15) 0) 0 50% / 50% 100%,
+                repeating-linear-gradient(90deg, rgb(78, 78, 78) 0, rgb(141, 135, 135), rgb(97, 96, 96) 20%, rgb(97, 95, 95) 20%, rgb(99, 99, 99) 40%) 0 50% / 50% 100%,
+                radial-gradient(circle at 50% 50%, rgb(95, 94, 94) 25%, transparent 26%);
+            background-repeat: no-repeat;
+            border: 0.25em solid transparent;
+            border-left: 0.4em solid #464646;
+            border-right: 0 solid transparent;
+            transition: border-left-color 0.1s 0.3s ease-out, transform 0.3s ease-out;
+            transform: translateX(-22.5%) rotate(90deg);
+            transform-origin: 25% 50%;
+            position: relative;
+            top: 0.5em;
+            left: 0.55em;
+            width: 2em;
+            height: 1em;
+            box-sizing: border-box;
+        }
+
+        .chk:checked+.slider {
+            background-color: limegreen;
+        }
+
+        .chk:focus+.slider {
+            box-shadow: 0 0 1px limegreen;
+        }
+
+        .chk:checked+.slider:before {
+            transform: translateY(2.3em);
+        }
+
+        .chk:checked+.slider:after {
+            transform: rotateZ(90deg) rotateY(180deg) translateY(0.45em) translateX(-1.4em);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header Image -->
+    <!-- <div style="text-align:center; padding-top: 20px; padding-bottom: 10px;"><img src="image.png"
+                alt="SuperBoat Logo" height="60"></div>-->
+
+    <!-- Action Confirmation Modal -->
+    <div class="modal fade" id="tripActionModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static"
+        data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-3 text-warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" fill="currentColor"
+                            class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                        </svg>
+                    </div>
+                    <h4 class="fw-bold mb-2">Confirmation Required</h4>
+                    <p id="tripActionModalBody" class="text-muted mb-4 fs-5">Are you sure you want to change the trip
+                        status?</p>
+
+                    <div class="d-flex justify-content-center gap-2 w-100">
+                        <button type="button" class="btn btn-light border py-2 px-4 w-50 fw-semibold"
+                            data-bs-dismiss="modal" id="btnCancelAction">Cancel</button>
+                        <button type="button" class="btn btn-primary py-2 px-4 w-50 fw-bold" id="btnConfirmAction">Yes,
+                            Proceed</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assignment Modal (New Module) -->
+    <div class="modal fade" id="assignmentModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Assign Catchment to Auctioneer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        onclick="resetAssignmentFlow()"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small mb-3">Please assign the recorded catchments to an auctioneer before
+                        ending the trip.</p>
+
+                    <!-- Catchment Table -->
+                    <div class="table-responsive border rounded-3 mb-3" style="max-height: 300px; overflow-y: auto;">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th style="width: 40px;" class="text-center">
+                                        <input type="checkbox" class="form-check-input" id="checkAllCatchments"
+                                            onchange="toggleAllCatchments(this)">
+                                    </th>
+                                    <th>Fish Catchment</th>
+                                    <th class="text-end">Unit Captured (KG)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assignmentTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="assignmentError" class="alert alert-danger py-2 small hidden mb-3"></div>
+
+                    <!-- Destination Select -->
+                    <div class="form-group mb-3">
+                        <label class="fw-bold small text-muted mb-2">Destination</label>
+                        <select id="destinationSelect" class="form-select" onchange="toggleDestinationFlow()">
+                            <option value="auctioneer">Auctioneer</option>
+                            <option value="warehouse">Warehouse</option>
+                        </select>
+                    </div>
+
+                    <!-- Auctioneer Select -->
+                    <div class="form-group mb-4" id="auctioneerSelectGroup">
+                        <label class="fw-bold small text-muted mb-2">Select Auctioneer</label>
+                        <select id="auctioneerSelect" class="form-select">
+                            <option value="">-- Choose Auctioneer --</option>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <!-- We don't allow cancelling the flow easily if we want to enforce assignment, but for UX lets let them cancel the 'End Trip' process -->
+                        <button type="button" class="btn btn-light border"
+                            onclick="cancelAssignmentAndTrip()">Cancel</button>
+                        <button type="button" class="btn btn-primary px-4 fw-bold"
+                            onclick="proceedAssignment()">Proceed</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="dashboard-container">
+        <div class="welcome-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="fw-bold mb-1">Captain Dashboard</h2>
+                <p class="opacity-90 mb-0">Manage your vessel operations</p>
+            </div>
+
+            <!-- Trip Control Section Moved Here -->
+            <div id="tripControlSection" style="display: none;">
+                <div class="d-flex align-items-center gap-3 bg-white p-2 px-4 rounded-4 shadow-sm">
+                    <div class="text-end lh-sm">
+                        <div class="fw-bold" id="tripStatusLabel">Trip End</div>
+                        <div class="small fw-bold" id="tripStatusText" style="font-size: 0.75rem;">Ready</div>
+                    </div>
+                    <!-- Toggle Switch -->
+                    <label class="switch mb-0">
+                        <input class="chk" type="checkbox" id="tripToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <!-- Assigned Vessel Section -->
+        <div id="assignedVesselSection" style="display: none;" class="mb-4">
+            <div class="card border-0 shadow-sm" style="background: white; border-radius: 16px; overflow: hidden;">
+                <div class="row g-0">
+                    <div class="col-md-3 position-relative"><img id="vesselImg"
+                            src="https://via.placeholder.com/400x300?text=Vessel"
+                            style="width:100%; height:100%; object-fit:cover; min-height: 200px;"></div>
+                    <div class="col-md-9">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h3 class="fw-bold text-dark mb-1" id="vesselName">Loading...</h3>
+                                    <div class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-medium"
+                                        id="vesselReg">REG: --- </div>
+                                </div>
+                                <!-- <div class="text-end"><small class="text-muted d-block text-uppercase fw-bold"
+                                        style="font-size: 11px; letter-spacing: 0.5px;">Status</small><span
+                                        class="badge bg-success rounded-pill">Active</span></div> -->
+                            </div>
+                            <hr class="my-4 opacity-10">
+                            <div class="row g-4">
+                                <div class="col-6 col-sm-3"><small
+                                        class="text-muted d-block text-uppercase fw-bold mb-1"
+                                        style="font-size: 10px; letter-spacing: 0.5px;">Engine</small>
+                                    <div class="fw-semibold text-dark" id="vesselEngine">--</div>
+                                </div>
+                                <div class="col-6 col-sm-3"><small
+                                        class="text-muted d-block text-uppercase fw-bold mb-1"
+                                        style="font-size: 10px; letter-spacing: 0.5px;">Gearbox</small>
+                                    <div class="fw-semibold text-dark" id="vesselGearbox">--</div>
+                                </div>
+                                <div class="col-6 col-sm-3"><small
+                                        class="text-muted d-block text-uppercase fw-bold mb-1"
+                                        style="font-size: 10px; letter-spacing: 0.5px;">Hours</small>
+                                    <div class="fw-semibold text-dark" id="vesselHours">0 hrs</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Trip Control Section -->
+
+        <!-- Stats Grid -->
+        <div class="row g-4 mb-5">
+            <div class="col-12 col-md-4">
+                <div class="stat-card" onclick="window.location.href='captain_catchment.html'" style="cursor: pointer;">
+                    <div class="stat-icon icon-blue"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            fill="currentColor" class="bi bi-basket-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M5.071 1.243a.5.5 0 0 1 .858.514L3.383 6h9.234L10.07 1.757a.5.5 0 1 1 .858-.514L13.783 6H15.5a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H15v5a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9H.5a.5.5 0 0 1-.5-.5v-2A.5.5 0 0 1 .5 6h1.717L5.07 1.243zM3.5 10.5a.5.5 0 1 0-1 0v3a.5.5 0 1 0 1 0v-3zm2.5 0a.5.5 0 1 0-1 0v3a.5.5 0 1 0 1 0v-3zm2.5 0a.5.5 0 1 0-1 0v3a.5.5 0 1 0 1 0v-3zm2.5 0a.5.5 0 1 0-1 0v3a.5.5 0 1 0 1 0v-3zm2.5 0a.5.5 0 1 0-1 0v3a.5.5 0 1 0 1 0v-3z" />
+                        </svg></div>
+                    <div>
+                        <div class="stat-value" id="catchmentCount">0</div>
+                        <div class="stat-label">Catchment Records</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="stat-card" onclick="window.location.href='captain_spare.html'" style="cursor: pointer;">
+                    <div class="stat-icon icon-green"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            fill="currentColor" class="bi bi-gear-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.86z" />
+                        </svg></div>
+                    <div>
+                        <div class="stat-value" id="spareCount">0</div>
+                        <div class="stat-label">Spares Available</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="stat-card" onclick="window.location.href='captain_news.html'" style="cursor: pointer;">
+                    <div class="stat-icon icon-orange"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            fill="currentColor" class="bi bi-newspaper" viewBox="0 0 16 16">
+                            <path
+                                d="M0 2.5A1.5 1.5 0 0 1 1.5 1h11A1.5 1.5 0 0 1 14 2.5v10.528c0 .3-.05.654-.238.972h.738a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 1 1 0v9a1.5 1.5 0 0 1-1.5 1.5H1.497A1.497 1.497 0 0 1 0 13.5zM12 14c.37 0 .654-.211.853-.441.092-.106.147-.279.147-.531V2.5a.5.5 0 0 0-.5-.5h-11a.5.5 0 0 0-.5.5v11c0 .278.223.5.497.5z" />
+                            <path
+                                d="M2 3h10v2H2zm0 3h4v3H2zm0 4h4v1H2zm0 2h4v1H2zm5-6h2v1H7zm3 0h2v1h-2zM7 8h2v1H7zm3 0h2v1h-2zm-3 2h2v1H7zm3 0h2v1h-2zm-3 2h2v1H7zm3 0h2v1h-2z" />
+                        </svg></div>
+                    <div>
+                        <div class="stat-value" id="newsCount">0</div>
+                        <div class="stat-label">News Updates</div>
+                    </div>
+                </div>
+            </div>
+            <!-- <div class="col-12 col-md-4">
+                <div class="stat-card" onclick="window.location.href='salary_calculation.html'"
+                    style="cursor: pointer;">
+                    <div class="stat-icon icon-purple"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                            fill="currentColor" class="bi bi-wallet2" viewBox="0 0 16 16">
+                            <path
+                                d="M12.136.326A1.5 1.5 0 0 1 14 1.78V3h.5A1.5 1.5 0 0 1 16 4.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-9a1.5 1.5 0 0 1 1.432-1.499L12.136.326zM5.562 3H13V1.78a.5.5 0 0 0-.621-.484zM1.5 4a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5z" />
+                        </svg></div>
+                    <div>
+                        <div class="stat-value">Salary</div>
+                        <div class="stat-label">My Earnings</div>
+                    </div>
+                </div>
+            </div> -->
+        </div>
+        <!-- Quick Links -->
+        <!-- <h5 class="fw-bold mb-3">Quick Navigation</h5>
+                                <div class="row g-3">
+                                    <div class="col-6 col-md-3"><a href="captain_catchment.html"
+                                            class="quick-action-card">
+                                            <div class="fw-semibold">Catchment</div>
+                                            <div class="small text-muted mt-1">Record catches</div>
+                                        </a></div>
+                                    <div class="col-6 col-md-3"><a href="captain_spare.html" class="quick-action-card">
+                                            <div class="fw-semibold">Spares</div>
+                                            <div class="small text-muted mt-1">Request parts</div>
+                                        </a></div>
+                                    <div class="col-6 col-md-3"><a href="captain_news.html" class="quick-action-card">
+                                            <div class="fw-semibold">News & Blogs</div>
+                                            <div class="small text-muted mt-1">Stay updated</div>
+                                        </a></div>
+                                </div>-->
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => {
+            const assignedVesselId = localStorage.getItem('assignedVesselId');
+
+            if (assignedVesselId) {
+                const vessels = JSON.parse(localStorage.getItem('VESSELS')) || [];
+                const vessel = vessels.find(v => v.id == assignedVesselId);
+
+                if (vessel) {
+                    document.getElementById('assignedVesselSection').style.display = 'block';
+                    document.getElementById('tripControlSection').style.display = 'block'; // Show trip controls
+                    document.getElementById('vesselName').innerText = vessel.name;
+
+                    document.getElementById('vesselReg').innerText = `REG: ${vessel.regNo}`;
+                    document.getElementById('vesselEngine').innerText = vessel.engineMake;
+                    document.getElementById('vesselGearbox').innerText = vessel.gearboxMake;
+
+                    document.getElementById('vesselHours').innerText = `${vessel.hoursUsed} hrs`;
+
+                    if (vessel.image) {
+                        document.getElementById('vesselImg').src = vessel.image;
+                    }
+                }
+            }
+
+            // --- Trip Control Logic ---
+            const tripToggle = document.getElementById('tripToggle');
+            const tripStatusLabel = document.getElementById('tripStatusLabel');
+            const tripStatusText = document.getElementById('tripStatusText');
+
+            // Modal Elements
+            const confirmModalElement = document.getElementById('tripActionModal');
+            let confirmModal = null;
+            if (confirmModalElement && typeof bootstrap !== 'undefined') {
+                try {
+                    confirmModal = new bootstrap.Modal(confirmModalElement);
+                } catch (e) {
+                    console.error("Bootstrap Modal init failed", e);
+                }
+            }
+            const btnConfirmAction = document.getElementById('btnConfirmAction');
+            const modalBody = document.getElementById('tripActionModalBody');
+
+            let pendingAction = null; // 'START' or 'END'
+
+            function updateToggleState() {
+                const startTime = localStorage.getItem('TRIP_START_TIME');
+                const endTime = localStorage.getItem('TRIP_END_TIME');
+
+                let isTripActive = false;
+                if (startTime && !endTime) {
+                    isTripActive = true;
+                } else if (startTime && endTime) {
+                    if (new Date(startTime) > new Date(endTime)) {
+                        isTripActive = true;
+                    }
+                }
+
+                if (isTripActive) {
+                    if (tripToggle) tripToggle.checked = true;
+                    if (tripStatusLabel) {
+                        tripStatusLabel.textContent = "Live Trip";
+                        tripStatusLabel.className = "fw-bold text-success";
+                    }
+                    if (tripStatusText) {
+                        tripStatusText.textContent = "Trip is currently in progress";
+                        tripStatusText.className = "text-success fw-bold small";
+                    }
+                } else {
+                    if (tripToggle) tripToggle.checked = false;
+                    if (tripStatusLabel) {
+                        tripStatusLabel.textContent = "Offline";
+                        tripStatusLabel.className = "fw-bold text-muted";
+                    }
+                    if (tripStatusText) {
+                        tripStatusText.textContent = "Ready to Start";
+                        tripStatusText.className = "text-primary fw-bold small";
+                    }
+                }
+            }
+
+            function executeTripStart() {
+                const now = new Date();
+                const assignedVesselId = localStorage.getItem('assignedVesselId');
+                const tripId = (() => {
+                    const d = now;
+                    const yyyy = d.getFullYear();
+                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                    const dd = String(d.getDate()).padStart(2, '0');
+                    const hh = String(d.getHours()).padStart(2, '0');
+                    const min = String(d.getMinutes()).padStart(2, '0');
+                    return `${dd}${mm}${yyyy}-${hh}${min}`;
+                })();
+
+                const tripData = {
+                    action: "TRIP_STARTED",
+                    vesselId: assignedVesselId,
+                    tripId: tripId,
+                    timestamp: now.toISOString(),
+                    localLikeTime: now.toLocaleString()
+                };
+
+                // Store in LocalStorage
+                localStorage.setItem('TRIP_START_TIME', now.toISOString());
+                localStorage.setItem('CURRENT_TRIP_ID', tripId); // Unique ID for this session
+                localStorage.removeItem('TRIP_END_TIME');
+
+                console.log("TRIP STARTED:", tripData);
+                updateToggleState();
+                if (confirmModal) confirmModal.hide();
+            }
+
+            function executeTripEnd() {
+                const now = new Date();
+                const assignedVesselId = localStorage.getItem('assignedVesselId');
+                const startTime = localStorage.getItem('TRIP_START_TIME');
+                const existingTripId = localStorage.getItem('CURRENT_TRIP_ID');
+
+                // --- DEFINE CREW ASSIGNMENTS FIRST ---
+                const crewAssignments = JSON.parse(localStorage.getItem('CREW_ASSIGNMENTS')) || [];
+
+                const tripData = {
+                    action: "TRIP_ENDED",
+                    vesselId: assignedVesselId,
+                    timestamp: now.toISOString(),
+                    localTime: now.toLocaleString()
+                };
+
+                // --- CAPTURE CREW SNAPSHOT ---
+                // Capture active crew before marking them completed
+                const activeCrewSnapshot = crewAssignments
+                    .filter(a => String(a.vesselId) === String(assignedVesselId) && a.status === 'Active')
+                    .map(a => ({
+                        crewId: a.crewId,
+                        crewName: a.crewName,
+                        crewDesignation: a.crewDesignation || a.role, // Handle legacy 'role' key if present
+                        crewImage: a.crewImage,
+                        crewMobile: a.crewMobile // Optional, if available
+                    }));
+
+                // --- UPDATE CREW STATUS (End Trip = Unassign Crew) ---
+                let crewUpdated = false;
+                const assignedIdForCrew = String(assignedVesselId);
+
+                crewAssignments.forEach(assign => {
+                    if (String(assign.vesselId) === assignedIdForCrew && assign.status === 'Active') {
+                        assign.status = 'Completed';
+                        assign.endDate = now.toISOString();
+                        crewUpdated = true;
+                    }
+                });
+
+                if (crewUpdated) {
+                    localStorage.setItem('CREW_ASSIGNMENTS', JSON.stringify(crewAssignments));
+                    console.log("Active crew marked as Completed for vessel:", assignedVesselId);
+                }
+
+                // --- SAVE TO PERMANENT HISTORY ---
+                const tripsHistory = JSON.parse(localStorage.getItem('TRIPS_HISTORY')) || [];
+
+                // Use existing ID if available (New Flow), otherwise generate new (Legacy Flow)
+                const finalTripId = existingTripId || Date.now().toString();
+
+                const newTripRecord = {
+                    id: finalTripId,
+                    vesselId: assignedVesselId,
+                    start: startTime || new Date().toISOString(),
+                    end: now.toISOString(),
+                    status: 'Completed',
+                    captainId: localStorage.getItem('assignedCaptId') || 'Unknown',
+                    crewSnapshot: activeCrewSnapshot // Persist the crew list for this trip
+                };
+
+                tripsHistory.push(newTripRecord);
+                localStorage.setItem('TRIPS_HISTORY', JSON.stringify(tripsHistory));
+
+                console.log("TRIP SAVED TO HISTORY:", newTripRecord);
+
+                // --- LINK DATA TO THIS TRIP ID ---
+                // If we had an existing ID, items are likely already linked. 
+                // But lets double check for any 'ACTIVE' items just in case (e.g. legacy items created before ID was set?)
+                // If NO existing ID, we MUST link everything now.
+
+                // 1. Link Catchments
+                const catchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+                let catchUpdated = 0;
+                catchments.forEach(c => {
+                    if (String(c.vesselId) === String(assignedVesselId)) {
+                        // CASE A: Legacy/Orphaned item -> Assign to Final ID
+                        if (c.tripId === 'ACTIVE' || !c.tripId) {
+                            c.tripId = finalTripId;
+                            catchUpdated++;
+                        }
+                        // CASE B: Already has Final ID? Good.
+                    }
+                });
+                if (catchUpdated > 0) localStorage.setItem('CATCHMENTS', JSON.stringify(catchments));
+
+                // 2. Link Expenses
+                const expenses = JSON.parse(localStorage.getItem('EXPENSES')) || [];
+                let expUpdated = 0;
+                expenses.forEach(e => {
+                    if (String(e.vesselId) === String(assignedVesselId)) {
+                        if (e.tripId === 'ACTIVE' || !e.tripId) {
+                            e.tripId = finalTripId;
+                            expUpdated++;
+                        }
+                    }
+                });
+                if (expUpdated > 0) localStorage.setItem('EXPENSES', JSON.stringify(expenses));
+
+                // 3. Link Auction Assignments
+                const auctionAssigns = JSON.parse(localStorage.getItem('AUCTION_ASSIGNMENTS')) || [];
+                let aucUpdated = 0;
+                auctionAssigns.forEach(a => {
+                    if (String(a.vesselId) === String(assignedVesselId)) {
+                        if (a.tripId === 'TRIP_END_BATCH' || !a.tripId) {
+                            a.tripId = finalTripId;
+                            aucUpdated++;
+                        }
+                        // If it has existingTripId, it is fine.
+                    }
+                });
+                if (aucUpdated > 0) localStorage.setItem('AUCTION_ASSIGNMENTS', JSON.stringify(auctionAssigns));
+
+
+                // --- RESET ACTIVE STATE ---
+                localStorage.removeItem('TRIP_START_TIME');
+                localStorage.removeItem('CURRENT_TRIP_ID'); // Clear ID
+                localStorage.removeItem('TRIP_END_TIME');
+
+                console.log("TRIP ENDED:", tripData);
+                updateToggleState();
+                if (confirmModal) confirmModal.hide();
+            }
+
+            // Unconditional Initial State & Listeners
+            updateToggleState();
+
+            if (tripToggle) {
+                tripToggle.addEventListener('click', (e) => {
+                    // Logic Correction: Inside the click handler, 'checked' is the NEW state (e.g. True if we clicked to Start).
+                    const userWantsToStart = tripToggle.checked;
+                    e.preventDefault(); // This reverts the visual check, but we captured the intent above.
+
+                    const actionName = userWantsToStart ? 'START' : 'END';
+
+                    // Fallback if modal broken
+                    if (!confirmModal) {
+                        const msg = actionName === 'START' ? "Start new trip?" : "End current trip?";
+                        if (confirm(msg)) {
+                            if (actionName === 'START') executeTripStart();
+                            else executeTripEnd();
+                        }
+                        return;
+                    }
+
+                    // Modal Flow
+                    pendingAction = actionName;
+                    if (modalBody) {
+                        if (actionName === 'START') {
+                            // --- SHOW CREW LIST FOR CONFIRMATION ---
+                            const assignedVesselId = localStorage.getItem('assignedVesselId');
+                            const assignments = JSON.parse(localStorage.getItem('CREW_ASSIGNMENTS')) || [];
+                            const allCrew = JSON.parse(localStorage.getItem('CREW')) || [];
+
+                            // Filter active crew for this vessel
+                            const activeCrew = assignments
+                                .filter(a => String(a.vesselId) === String(assignedVesselId) && a.status === 'Active')
+                                .map(a => {
+                                    const crewMember = allCrew.find(c => String(c.id) === String(a.crewId));
+                                    return crewMember ? { ...crewMember, role: a.role || crewMember.designation } : null;
+                                })
+                                .filter(c => c !== null);
+
+                            let crewHtml = '';
+                            if (activeCrew.length > 0) {
+                                crewHtml = '<div class="text-start bg-light p-3 rounded-3 mb-3 border"><h6 class="fw-bold mb-2">Trip Crew List:</h6><ul class="mb-0 ps-3 small text-muted">';
+                                activeCrew.forEach(c => {
+                                    crewHtml += `<li><strong>${c.name}</strong> - ${c.role || 'Crew'}</li>`;
+                                });
+                                crewHtml += '</ul></div>';
+                            } else {
+                                crewHtml = '<div class="alert alert-warning small py-2 mb-3">No crew members assigned! Are you sure?</div>';
+                            }
+
+                            modalBody.innerHTML = `
+                                <h5 class="fw-bold text-dark mb-2">Start New Trip?</h5>
+                                <p class="text-muted mb-3">Please verify the crew list below before proceeding.</p>
+                                ${crewHtml}
+                                <p class="text-muted small">This will begin tracking for your voyage.</p>
+                            `;
+                        } else {
+                            modalBody.innerHTML = `
+                                <h5 class="fw-bold text-dark mb-2">End Current Trip?</h5>
+                                <p class="text-muted mb-3">This will finalize the current trip log and unassign the crew.</p>
+                            `;
+                        }
+                    }
+                    confirmModal.show();
+                });
+            }
+
+            if (btnConfirmAction) {
+                btnConfirmAction.addEventListener('click', () => {
+                    if (pendingAction === 'START') {
+                        executeTripStart();
+                    } else if (pendingAction === 'END') {
+                        // MODIFIED: Instead of ending directly, start the Assignment Flow (Ending Mode)
+                        if (confirmModal) confirmModal.hide();
+                        initAssignmentFlow(true);
+                    }
+                });
+            }
+
+
+            // Load Counts
+            // Load Counts
+            const allCatchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+
+            // Logic: Show ONLY Active Trip Data
+            // "Show data only until the trip ends" -> If no active trip, show 0.
+            const activeTripStart = localStorage.getItem('TRIP_START_TIME');
+            const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+            let catchment = [];
+
+            if (activeTripStart) {
+                const tripStartDate = new Date(activeTripStart);
+
+                catchment = allCatchments.filter(c => {
+                    // 1. Must match Assigned Vessel
+                    if (String(c.vesselId) !== String(assignedVesselId)) return false;
+
+                    // 2. Must be part of the Active Trip
+                    // Check by ID if available (Best)
+                    if (currentTripId && String(c.tripId) === String(currentTripId)) return true;
+                    if (c.tripId === 'ACTIVE') return true;
+
+                    // Check by Time (Fallback)
+                    // If item has no specific trip ID yet, check if it falls within the current live window
+                    if (c.date) {
+                        const cTime = c.time || "00:00";
+                        const cDateObj = new Date(`${c.date}T${cTime}`);
+                        if (!isNaN(cDateObj.getTime()) && cDateObj >= tripStartDate) {
+                            return true;
+                        }
+                    }
+                    return false;
+                });
+            } else {
+                // Trip Not Active -> Show 0 (Reset)
+                catchment = [];
+            }
+
+            console.log("CAPTAIN DASHBOARD - CATCHMENTS (Active Trip Only):", catchment);
+            // console.log("ALL CATCHMENTS:", allCatchments);
+
+            const totalKg = catchment.reduce((acc, curr) => acc + Number(curr.unitCaptured || 0), 0);
+
+            // Display
+            document.getElementById('catchmentCount').innerText = `${catchment.length} / ${totalKg.toFixed(1)} kg`;
+
+            const allSpares = JSON.parse(localStorage.getItem('SPARES')) || [];
+            // Match logic from captain_spare.html: Show all spares (excluding internal auto-generated ones), 
+            // as spares are not currently linked to specific vessels in the add form.
+            const spares = allSpares.filter(s => s.source !== 'auto-vessel');
+            console.log("CAPTAIN DASHBOARD - SPARES (Filtered):", spares);
+            document.getElementById('spareCount').innerText = spares.length;
+
+            const news = JSON.parse(localStorage.getItem('NEWS_BLOGS')) || [];
+            console.log("CAPTAIN DASHBOARD - NEWS:", news);
+            document.getElementById('newsCount').innerText = news.length;
+
+            // --- ASSIGNMENT MODULE LOGIC ---
+
+            const assignmentModalEl = document.getElementById('assignmentModal');
+            let assignmentModal = null;
+            if (assignmentModalEl && typeof bootstrap !== 'undefined') {
+                assignmentModal = new bootstrap.Modal(assignmentModalEl);
+            }
+
+
+            // Global store for the current assignment session
+            let currentUnassigned = [];
+            let isEndingTripProcess = false;
+
+            window.initAssignmentFlow = function (ending = false) {
+                isEndingTripProcess = ending;
+                // Since button is gone, we are always in "End Trip" mode effectively, or forced assignment.
+                const modalTitle = assignmentModalEl.querySelector('.modal-title');
+                const modalParams = assignmentModalEl.querySelector('.modal-body p');
+
+                if (modalTitle) modalTitle.textContent = "End Trip: Assign Catchment";
+                if (modalParams) modalParams.textContent = "Please assign the catchments from this trip to an auctioneer to proceed.";
+
+                // 1. Check for unassigned catchments for this vessel & CURRENT TRIP
+                const vesselId = localStorage.getItem('assignedVesselId');
+                const tripStartTimeStr = localStorage.getItem('TRIP_START_TIME');
+                const allRawCatchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+
+                if (!vesselId) {
+                    console.error("No assigned vessel found.");
+                    return;
+                }
+
+                const tripStart = tripStartTimeStr ? new Date(tripStartTimeStr) : null;
+
+                // Filter: Belong to Vessel AND No Auctioneer Assigned AND caught AFTER trip start
+                // Filter: Belong to Vessel AND No Auctioneer Assigned AND caught AFTER trip start
+                currentUnassigned = allRawCatchments.filter(c => {
+                    const isVessel = String(c.vesselId) === String(vesselId);
+                    // Considered unassigned if NO Auctioneer AND NOT sent to Warehouse
+                    const isUnassigned = !c.auctioneerId && !c.isWarehouse;
+
+                    let isRelevantToTrip = false;
+                    const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+
+                    // 1. Explicit Trip Match
+                    if (currentTripId && String(c.tripId) === String(currentTripId)) {
+                        isRelevantToTrip = true;
+                    }
+                    // 2. Active Tag Match
+                    else if (c.tripId === 'ACTIVE') {
+                        isRelevantToTrip = true;
+                    }
+                    // 3. Time Match (Fallback if no ID)
+                    else if (tripStart) {
+                        try {
+                            const cTimeStr = c.time || "00:00";
+                            const cDateTime = new Date(`${c.date}T${cTimeStr}`);
+                            if (!isNaN(cDateTime.getTime()) && cDateTime >= tripStart) {
+                                isRelevantToTrip = true;
+                            }
+                        } catch (e) { console.warn(e); }
+                    }
+
+                    // 4. Orphan Match (No Trip ID set yet? Include it so it gets assigned)
+                    if (!c.tripId) isRelevantToTrip = true;
+
+                    return isVessel && isUnassigned && isRelevantToTrip;
+                });
+
+                console.log(`Unassigned Catchments for Vessel ${vesselId} (Current Trip):`, currentUnassigned);
+
+                if (currentUnassigned.length === 0) {
+                    if (isEndingTripProcess) {
+                        // No catchments to assign, proceed directly to End Trip
+                        executeTripEnd();
+                    } else {
+                        alert("All recorded catchments are already assigned.");
+                    }
+                    return;
+                }
+
+                // 2. Open Modal
+                populateAssignmentModal();
+                if (assignmentModal) assignmentModal.show();
+            };
+
+            window.populateAssignmentModal = function () {
+                const tbody = document.getElementById('assignmentTableBody');
+                tbody.innerHTML = '';
+                document.getElementById('checkAllCatchments').checked = false;
+                document.getElementById('assignmentError').classList.add('hidden');
+
+                if (currentUnassigned.length === 0) {
+                    // Should not happen if called correctly, but handle gracefully
+                    tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No unassigned catchments found.</td></tr>';
+                    return;
+                }
+
+                currentUnassigned.forEach(c => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="text-center">
+                                <input type="checkbox" class="form-check-input catchment-check" value="${c.id}">
+                            </td>
+                            <td>
+                                <div class="fw-medium text-dark">${c.name}</div>
+                                <div class="small text-muted">${c.date || ''}</div>
+                            </td>
+                            <td class="text-end fw-bold text-success">${c.unitCaptured} KG</td>
+                        </tr>
+                    `;
+                });
+
+                // Populate Auctioneers
+                const auctioneers = JSON.parse(localStorage.getItem('AUCTIONEERS')) || [];
+                const select = document.getElementById('auctioneerSelect');
+                select.innerHTML = '<option value="">-- Choose Auctioneer --</option>';
+
+                auctioneers.forEach(a => {
+                    select.innerHTML += `<option value="${a.id}">${a.name}</option>`;
+                });
+
+                // Reset Destination Select to Auctioneer by default
+                const destSelect = document.getElementById('destinationSelect');
+                if (destSelect) destSelect.value = 'auctioneer';
+                toggleDestinationFlow();
+            };
+
+            window.toggleDestinationFlow = function () {
+                const dest = document.getElementById('destinationSelect').value;
+                const aucGroup = document.getElementById('auctioneerSelectGroup');
+                if (dest === 'warehouse') {
+                    aucGroup.style.display = 'none';
+                } else {
+                    aucGroup.style.display = 'block';
+                }
+            };
+
+            window.toggleAllCatchments = function (source) {
+                const checkboxes = document.querySelectorAll('.catchment-check');
+                checkboxes.forEach(cb => cb.checked = source.checked);
+            };
+
+            window.proceedAssignment = function () {
+                const errorEl = document.getElementById('assignmentError');
+                errorEl.classList.add('hidden');
+
+                // 1. Get Selected Catchments
+                const checkboxes = document.querySelectorAll('.catchment-check:checked');
+                const selectedIds = Array.from(checkboxes).map(cb => cb.value);
+
+                if (selectedIds.length === 0) {
+                    errorEl.textContent = "Please select at least one catchment.";
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+
+                // 2. Get Destination & Validate
+                const destination = document.getElementById('destinationSelect').value;
+                const auctioneerId = document.getElementById('auctioneerSelect').value;
+
+                if (destination === 'auctioneer' && !auctioneerId) {
+                    errorEl.textContent = "Please select an auctioneer.";
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+
+                // 3. Save Assignments
+                const allCatchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+                // Create Assignment Record
+                const assignmentId = Date.now();
+                let updatedCount = 0;
+
+                if (destination === 'warehouse') {
+                    // WAREHOUSE LOGIC
+                    allCatchments.forEach(c => {
+                        if (selectedIds.includes(String(c.id))) {
+                            c.isWarehouse = true;
+                            c.status = 'Warehouse'; // Tag for owner
+                            c.tripId = c.tripId || localStorage.getItem('CURRENT_TRIP_ID') || 'TRIP_END_BATCH';
+                            updatedCount++;
+                        }
+                    });
+                } else {
+                    // AUCTIONEER LOGIC
+                    const auctioneers = JSON.parse(localStorage.getItem('AUCTIONEERS')) || [];
+                    const auctioneerObj = auctioneers.find(a => String(a.id) === String(auctioneerId));
+
+                    const newAssignment = {
+                        id: assignmentId,
+                        vesselId: localStorage.getItem('assignedVesselId'),
+                        tripId: "TRIP_END_BATCH",
+                        auctioneerId: auctioneerId,
+                        auctioneerName: auctioneerObj ? auctioneerObj.name : 'Unknown',
+                        auctioneerMobile: auctioneerObj ? auctioneerObj.mobile : '',
+                        catchmentIds: selectedIds,
+                        date: new Date().toISOString()
+                    };
+
+                    const assignments = JSON.parse(localStorage.getItem('AUCTION_ASSIGNMENTS')) || [];
+                    assignments.push(newAssignment);
+                    localStorage.setItem('AUCTION_ASSIGNMENTS', JSON.stringify(assignments));
+
+                    allCatchments.forEach(c => {
+                        if (selectedIds.includes(String(c.id))) {
+                            c.auctioneerId = auctioneerId;
+                            c.auctionAssignmentId = assignmentId;
+                            c.isAuctioned = true;
+                            c.assignedDate = new Date().toISOString();
+                            updatedCount++;
+                        }
+                    });
+                }
+
+                localStorage.setItem('CATCHMENTS', JSON.stringify(allCatchments));
+                console.log(`Processed ${updatedCount} catchments. Destination: ${destination}`);
+
+                // 4. Check for Remaining Unassigned (Recursion Logic)
+                const vesselId = localStorage.getItem('assignedVesselId');
+                // Re-fetch fresh list
+                const freshList = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+                // Logic: Check for items belonging to this vessel that DON'T have an auctioneerId yet AND are not sent to warehouse
+                // Note: We used freshList to be sure, but allCatchments is also updated.
+                currentUnassigned = freshList.filter(c => String(c.vesselId) === String(vesselId) && !c.auctioneerId && !c.isWarehouse);
+
+                if (currentUnassigned.length > 0) {
+                    // Still items left? Refresh modal prompt
+                    populateAssignmentModal();
+                } else {
+                    // All Done!
+                    if (assignmentModal) assignmentModal.hide();
+
+                    if (isEndingTripProcess) {
+                        executeTripEnd();
+                        setTimeout(() => {
+                            window.location.href = 'captain_dashboard.html';
+                        }, 500);
+                    } else {
+                        alert("Assignment successful!");
+                        window.location.href = 'captain_dashboard.html';
+                    }
+                }
+            };
+
+            window.cancelAssignmentAndTrip = function () {
+                // User cancelled the assignment -> Cancel the Trip End process too
+                if (assignmentModal) assignmentModal.hide();
+                // Reset toggle visually if needed, though page state handles it on reload
+                // Just do nothing, trip remains Active.
+                updateToggleState(); // Ensure toggle snaps back to On
+            };
+
+            window.resetAssignmentFlow = function () {
+                updateToggleState();
+            };
+
+            // --- DEBUG: LOG ALL DATA ---
+            console.group("--- SUPERBOAT GLOBAL DATA DEBUG ---");
+            const keys = ['VESSELS', 'CATCHMENTS', 'TRIPS_HISTORY', 'CURRENT_TRIP_ID', 'TRIP_START_TIME', 'AUCTIONEERS', 'AUCTION_ASSIGNMENTS', 'CREW', 'CREW_ASSIGNMENTS', 'SPARES', 'NEWS_BLOGS'];
+            keys.forEach(key => {
+                const raw = localStorage.getItem(key);
+                try {
+                    console.log(`${key}:`, raw ? JSON.parse(raw) : "null (or empty)");
+                } catch (e) {
+                    console.log(`${key}:`, raw);
+                }
+            });
+            console.groupEnd();
+
+        });
+    </script>
+</body>
+
+</html>

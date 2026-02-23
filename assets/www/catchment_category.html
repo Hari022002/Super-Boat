@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Fish Category</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" href="favicon.ico" type="image/png">
+
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #eef2f7;
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        .hero {
+            height: 146px;
+            background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: -120px auto 60px;
+            padding: 0 16px;
+        }
+
+        .table thead {
+            background-color: #ced4dc;
+            color: #000000;
+        }
+
+        .table thead th {
+            background-color: #ced4dc;
+            color: #000000;
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+        }
+
+        .card-box {
+            background: #fff;
+            border-radius: 18px;
+            padding: 15px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, .15);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid #ccd6e0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0d5bd8;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .pagination .page-link {
+            border-radius: 50%;
+            margin: 0 2px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-group {
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .page-header {
+                flex-wrap: nowrap;
+            }
+
+            .search-group {
+                width: 450px;
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .page-header h3 {
+                order: 1;
+                flex: 1;
+                margin-bottom: 0;
+            }
+
+            .add-btn {
+                order: 2;
+            }
+
+            .search-group {
+                order: 3;
+                width: 100%;
+            }
+        }
+
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .25);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            display: none;
+        }
+
+        .loader-overlay:not(.hidden) {
+            display: flex;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #1974fd;
+        }
+
+        .waves {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #1e92ff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .waves::before,
+        .waves::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -75%);
+        }
+
+        .waves::before {
+            background: #fff;
+            border-radius: 45%;
+            animation: wave 5s linear infinite;
+        }
+
+        .waves::after {
+            background: rgba(255, 255, 255, .5);
+            border-radius: 40%;
+            animation: wave 10s linear infinite;
+        }
+
+        @keyframes wave {
+            to {
+                transform: translate(-50%, -75%) rotate(360deg)
+            }
+        }
+
+        @media (max-width: 576px) {
+            .search-group {
+                max-width: 100% !important;
+            }
+        }
+
+        .table-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .upload-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8fafc;
+            transition: border-color 0.2s;
+        }
+
+        .upload-box:hover {
+            border-color: #0d5bd8;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid #e5e7eb;
+            margin-top: 10px;
+        }
+
+        .upload-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .upload-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #334155;
+        }
+
+        .upload-sub {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .upload-types {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .form-group.full {
+            grid-column: span 1;
+            margin-top: 15px;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group input.error {
+            border-bottom: 2px solid #dc3545 !important;
+        }
+
+        @media (max-width: 576px) {
+            .add-btn {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="mb-3 text-danger">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                            class="bi bi-trash3" viewBox="0 0 16 16">
+                            <path
+                                d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5ZM11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H2.506a.58.58 0 0 0-.01 0H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1h-.995a.59.59 0 0 0-.01 0H11Zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5h9.916Zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47ZM8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5Z" />
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Are you sure?</h5>
+                    <p class="text-muted mb-4">You want to delete this item?</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="mb-3 text-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                            class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Success!</h5>
+                    <p class="text-muted mb-4" id="successMessage">Operation completed successfully.</p>
+                    <div class="d-flex justify-content-center">
+                        <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero"></div>
+
+    <div class="page-container">
+        <div class="header_image" style="text-align:center;margin-bottom:24px">
+            <img src="image.png" alt="SuperBoat Logo" height="60">
+        </div>
+        <section id="listSection" class="card-box">
+
+            <div class="page-header">
+                <h3 class="mb-0">Fish Category</h3>
+                <div class="position-relative search-group">
+                    <input type="text" id="searchInput" class="form-control ps-5" placeholder="Search..."
+                        oninput="renderList()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+                        class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3"
+                        viewBox="0 0 16 16">
+                        <path
+                            d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                    </svg>
+                </div>
+                <button class="btn btn-primary add-btn" onclick="openAdd()">+Add</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle table-hover">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Name</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTable"></tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-end mt-3">
+                <ul class="pagination mb-0" id="pagination"></ul>
+            </div>
+
+        </section>
+
+        <div class="modal fade" id="imageModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title" id="modalTitle"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center p-4">
+                        <img id="modalImage" src="" class="img-fluid rounded shadow-sm" style="max-height: 350px;">
+                        <p id="noImageText" class="text-muted mt-2 hidden">No Image Available</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <section id="addSection" class="card-box hidden">
+            <div class="section-header">
+                <h4>Add Fish Category</h4>
+                <button class="btn btn-secondary" onclick="openList()">← Back</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label text-muted small">Name <span class="text-danger">*</span></label>
+                <input id="addInput" placeholder="Enter category name" style="margin-bottom:0;"
+                    oninput="this.classList.remove('error'); this.nextElementSibling.style.display='none'">
+                <div class="error-message">This field is mandatory</div>
+            </div>
+
+            <div class="form-group full">
+                <label>Image <span class="text-danger">*</span></label>
+                <div class="upload-box" id="addUploadBox" onclick="addFile.click()">
+                    <input type="file" id="addFile" hidden accept="image/*"
+                        onchange="handleImageUpload(this, 'addPreview', 'addUploadContent'); clearError(document.getElementById('addUploadBox'))">
+                    <div class="upload-content" id="addUploadContent">
+                        <div class="upload-icon">☁️</div>
+                        <p class="upload-title">Upload your attachments</p>
+                        <p class="upload-sub">Drag and drop your files here</p>
+                        <p class="upload-types">PNG · JPG · JPEG</p>
+                    </div>
+                    <img id="addPreview" class="avatar" style="display:none;margin:auto;" />
+                </div>
+                <div class="error-message" id="addImageError">Please upload an image</div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-danger" onclick="openList()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveItem()">Save</button>
+            </div>
+        </section>
+
+        <section id="editSection" class="card-box hidden">
+            <div class="section-header">
+                <h4>Edit Fish Category</h4>
+                <button class="btn btn-secondary" onclick="openList()">← Back</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label text-muted small">Name <span class="text-danger">*</span></label>
+                <input type="text" id="editName" placeholder="Enter name" oninput="clearError(this)">
+                <div class="error-message">This field is mandatory</div>
+            </div>
+
+            <div class="form-group full">
+                <label>Image <span class="text-danger">*</span></label>
+                <div class="upload-box" id="editUploadBox" onclick="editFile.click()">
+                    <input type="file" id="editFile" hidden accept="image/*"
+                        onchange="handleImageUpload(this, 'editPreview', 'editUploadContent'); clearError(document.getElementById('editUploadBox'))">
+                    <div class="upload-content" id="editUploadContent">
+                        <div class="upload-icon">☁️</div>
+                        <p class="upload-title">Upload your attachments</p>
+                        <p class="upload-sub">Drag and drop your files here</p>
+                        <p class="upload-types">PNG · JPG · JPEG</p>
+                    </div>
+                    <img id="editPreview" class="avatar" style="display:none;margin:auto;" />
+                </div>
+                <div class="error-message" id="editImageError">Please upload an image</div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-danger" onclick="openList()">Cancel</button>
+                <button class="btn btn-primary" onclick="updateItem()">Update</button>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="pageLoader" class="loader-overlay hidden">
+        <div class="loader">
+            <div class="waves"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+    <script>
+        const KEY = "CATCHMENT_CATEGORIES";
+        let editId = null;
+        let deleteTargetId = null;
+        let currentPage = 1;
+        const perPage = 5;
+
+        let currentAddImage = "";
+        let currentEditImage = "";
+
+        const pageLoader = document.getElementById("pageLoader");
+        const showLoader = () => pageLoader.classList.remove("hidden");
+        const hideLoader = () => pageLoader.classList.add("hidden");
+
+        function clearError(input) {
+            if (input.classList.contains('upload-box')) {
+                input.style.borderColor = "#cbd5e1";
+                const err = input.nextElementSibling;
+                if (err && err.classList.contains('error-message')) err.style.display = 'none';
+            } else {
+                input.classList.remove('error');
+                const err = input.nextElementSibling;
+                if (err && err.classList.contains('error-message')) err.style.display = 'none';
+            }
+        }
+
+        function validateField(input) {
+            if (!input.value.trim()) {
+                input.classList.add('error');
+                const err = input.nextElementSibling;
+                if (err && err.classList.contains('error-message')) err.style.display = 'block';
+                return false;
+            }
+            return true;
+        }
+
+        function openList() {
+            showLoader();
+            setTimeout(() => {
+                listSection.classList.remove("hidden");
+                addSection.classList.add("hidden");
+                editSection.classList.add("hidden");
+                renderList();
+                hideLoader();
+            }, 400);
+        }
+
+        function openAdd() {
+            showLoader();
+            setTimeout(() => {
+                addInput.value = "";
+                addFile.value = "";
+                addPreview.src = "";
+                addPreview.style.display = "none";
+                const addContent = document.getElementById('addUploadContent');
+                if (addContent) addContent.style.display = "block";
+                currentAddImage = "";
+
+                // Clear validation
+                clearError(addInput);
+                clearError(document.getElementById('addUploadBox'));
+
+                listSection.classList.add("hidden");
+                addSection.classList.remove("hidden");
+                editSection.classList.add("hidden");
+                hideLoader();
+            }, 400);
+        }
+
+        function handleImageUpload(input, previewId, contentId) {
+            const file = input.files[0];
+            if (!file) return;
+
+            showLoader();
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const result = e.target.result;
+                const imgEl = document.getElementById(previewId);
+                const contentEl = contentId ? document.getElementById(contentId) : null;
+
+                imgEl.src = result;
+                imgEl.style.display = "block";
+                if (contentEl) contentEl.style.display = "none";
+
+                if (previewId === 'addPreview') currentAddImage = result;
+                if (previewId === 'editPreview') currentEditImage = result;
+
+                hideLoader();
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function viewItem(id) {
+            showLoader();
+            setTimeout(() => {
+                const data = JSON.parse(localStorage.getItem(KEY)) || [];
+                const item = data.find(c => c.id === id);
+                console.log("VIEW ITEM ID:", id);
+                console.log("ITEM DATA:", item);
+                if (!item) { hideLoader(); return; }
+
+                document.getElementById('modalTitle').innerText = item.name;
+                const imgEl = document.getElementById('modalImage');
+                const noImgEl = document.getElementById('noImageText');
+
+                if (item.image) {
+                    imgEl.src = item.image;
+                    imgEl.classList.remove('hidden');
+                    noImgEl.classList.add('hidden');
+                } else {
+                    imgEl.classList.add('hidden');
+                    noImgEl.classList.remove('hidden');
+                }
+
+                const modalEl = document.getElementById('imageModal');
+                let myModal = bootstrap.Modal.getInstance(modalEl);
+                if (!myModal) {
+                    myModal = new bootstrap.Modal(modalEl);
+                }
+                myModal.show();
+                hideLoader();
+            }, 300);
+        }
+
+        function saveItem() {
+            // Validation
+            let valid = true;
+            if (!validateField(addInput)) valid = false;
+
+            if (!currentAddImage) {
+                document.getElementById('addUploadBox').style.borderColor = "#dc3545";
+                document.getElementById('addImageError').style.display = 'block';
+                valid = false;
+            } else {
+                document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
+                document.getElementById('addImageError').style.display = 'none';
+            }
+
+            if (!valid) return;
+
+            showLoader();
+            setTimeout(() => {
+                const name = addInput.value.trim();
+                const data = JSON.parse(localStorage.getItem(KEY)) || [];
+                const newItem = {
+                    id: Date.now(),
+                    name: name,
+                    image: currentAddImage
+                };
+
+                data.push(newItem);
+                localStorage.setItem(KEY, JSON.stringify(data));
+                console.log("SAVE SUCCESS:", newItem);
+                console.log("NEW DATA:", data);
+                openList();
+                hideLoader();
+                showSuccessModal("Category added successfully!");
+            }, 500);
+        }
+
+        function editItem(id) {
+            showLoader();
+            setTimeout(() => {
+                const data = JSON.parse(localStorage.getItem(KEY)) || [];
+                const item = data.find(c => c.id === id);
+                if (!item) { hideLoader(); return; }
+
+                editId = id;
+                editName.value = item.name;
+
+                currentEditImage = item.image || "";
+                if (!item) {
+                    hideLoader();
+                    alert("Item not found");
+                    return;
+                }
+
+                console.log("Edit Data:", item);
+                // Clear validation
+                clearError(editName);
+                clearError(document.getElementById('editUploadBox'));
+
+                const editContent = document.getElementById('editUploadContent');
+                if (currentEditImage) {
+                    editPreview.src = currentEditImage;
+                    editPreview.style.display = "block";
+                    if (editContent) editContent.style.display = "none";
+                } else {
+                    editPreview.src = "";
+                    editPreview.style.display = "none";
+                    if (editContent) editContent.style.display = "block";
+                }
+                editFile.value = "";
+
+                listSection.classList.add("hidden");
+                editSection.classList.remove("hidden");
+                hideLoader();
+            }, 400);
+        }
+
+        function updateItem() {
+            let valid = true;
+            if (!validateField(editName)) valid = false;
+
+            // Image in edit is mandatory if no previous image? Or always?
+            // "add that mandatory validation" -> Assume image is required.
+            if (!currentEditImage) {
+                document.getElementById('editUploadBox').style.borderColor = "#dc3545";
+                document.getElementById('editImageError').style.display = 'block';
+                valid = false;
+            } else {
+                document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
+                document.getElementById('editImageError').style.display = 'none';
+            }
+
+            if (!valid) return;
+
+            showLoader();
+            setTimeout(() => {
+                const data = JSON.parse(localStorage.getItem(KEY)) || [];
+                const idx = data.findIndex(c => c.id === editId);
+                if (idx !== -1) {
+                    data[idx].name = editName.value.trim();
+                    data[idx].image = currentEditImage;
+                    localStorage.setItem(KEY, JSON.stringify(data));
+                    console.log("Updated Data:", data[idx]);
+
+                }
+                else {
+                    console.error("Update failed: Item not found");
+                }
+                openList();
+                hideLoader();
+                showSuccessModal("Category updated successfully!");
+            }, 500);
+        }
+
+        function deleteItem(id) {
+            deleteTargetId = id;
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+
+        function confirmDelete() {
+            if (!deleteTargetId) return;
+            const modalEl = document.getElementById('deleteModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+
+            showLoader();
+            setTimeout(() => {
+                let data = JSON.parse(localStorage.getItem(KEY)) || [];
+                data = data.filter(c => c.id !== deleteTargetId);
+                localStorage.setItem(KEY, JSON.stringify(data));
+
+                deleteTargetId = null;
+                renderList();
+                hideLoader();
+            }, 500);
+        }
+
+        function showSuccessModal(msg) {
+            document.getElementById('successMessage').innerText = msg;
+            const m = new bootstrap.Modal(document.getElementById('successModal'));
+            m.show();
+        }
+
+        function goPage(p) {
+            currentPage = p;
+            renderList(false); // Do not reset page on simple navigation
+        }
+
+        function renderList(resetPage = true) {
+            const search = searchInput.value.toLowerCase();
+            let data = JSON.parse(localStorage.getItem(KEY)) || [];
+            data = data.filter(c => c.name.toLowerCase().includes(search));
+
+            // Only reset to page 1 if searching/filtering, not if paginating
+            if (resetPage) currentPage = 1;
+
+            console.log("ALL CATEGORIES:", data);
+            const pages = Math.ceil(data.length / perPage);
+
+            // Boundary check
+            if (currentPage > pages) currentPage = pages || 1;
+            if (currentPage < 1) currentPage = 1;
+
+            const start = (currentPage - 1) * perPage;
+
+            dataTable.innerHTML = "";
+            const slice = data.slice(start, start + perPage);
+
+            if (slice.length === 0) {
+                dataTable.innerHTML = `<tr><td colspan="3" class="text-center text-muted"><img src="no_data.png" alt="No Data" height="200"></td></tr>`;
+            }
+
+            slice.forEach((c, i) => {
+
+                dataTable.innerHTML += `
+      <tr>
+        <td>${start + i + 1}</td>
+        <td>${c.name}</td>
+        <td class="text-center" style="width: 140px;">
+          <button class="btn btn-sm btn-secondary me-1" onclick="viewItem(${c.id})" title="View Image">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+              <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+              <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+            </svg>
+          </button>
+          <button class="btn btn-sm btn-primary me-1" onclick="editItem(${c.id})" title="Edit">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+              <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+              <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+            </svg>
+          </button>
+          <button class="btn btn-sm btn-danger" onclick="deleteItem(${c.id})" title="Delete">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+              <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+              <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+            </svg>
+          </button>
+        </td>
+      </tr>`;
+            });
+
+            pagination.innerHTML = "";
+            for (let i = 1; i <= pages; i++) {
+                pagination.innerHTML += `
+      <li class="page-item ${i === currentPage ? "active" : ""}">
+        <button class="page-link" onclick="goPage(${i})">${i}</button>
+      </li>`;
+            }
+        }
+
+        openList();
+    </script>
+
+</body>
+
+</html>

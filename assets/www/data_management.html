@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Data Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="favicon.ico" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        #networkMap {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-container">
+        <div class="text-center mb-5">
+            <img src="image.png" alt="SuperBoat Logo" height="60" class="mb-3">
+            <h3>Project Data Connection</h3>
+            <p class="text-muted">Manage your application's dataset (LocalStorage).</p>
+        </div>
+
+        <!-- Relationship Map Section -->
+        <div class="card p-4">
+            <h5 class="mb-3">Data Schema & Connectivity</h5>
+            <p class="small text-muted mb-3">Click on any node to see its data parameters and how they link to other
+                files.</p>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div id="networkMap"
+                        style="height: 500px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                    </div>
+                    <div class="mt-2 text-center">
+                        <small class="text-muted"><span style="color:#0d5bd8">●</span> Key Entities &nbsp; <span
+                                style="color:#22c55e">●</span> Transactions &nbsp; <span style="color:#64748b">●</span>
+                            Logs</small>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div id="nodeDetails" class="h-100 p-3 bg-light rounded border"
+                        style="max-height: 500px; overflow-y: auto;">
+                        <div class="text-center text-muted py-5">
+                            <img src="https://cdn-icons-png.flaticon.com/512/2621/2621040.png" width="48" height="48"
+                                class="mb-3 opacity-25">
+                            <p class="mb-0 small fw-bold">Select a node</p>
+                            <span class="small opacity-75">Click a data point to see its links</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Section -->
+        <div class="card p-4">
+            <h5 class="mb-3">Export Data</h5>
+            <p class="small text-muted mb-4">Download the entire local dataset as a JSON file. You can use this for
+                backups or analysis.</p>
+
+            <div class="d-flex align-items-center justify-content-between bg-light p-3 rounded mb-3">
+                <div>
+                    <strong>Total Records:</strong> <span id="totalRecords">0</span> items across <span
+                        id="totalKeys">0</span> keys.
+                </div>
+                <button class="btn btn-primary" onclick="exportData()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-download me-2" viewBox="0 0 16 16">
+                        <path
+                            d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5" />
+                        <path
+                            d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z" />
+                    </svg>
+                    Download JSON
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-borderless mb-0">
+                    <thead>
+                        <tr class="text-muted small text-uppercase">
+                            <th>Data Key</th>
+                            <th class="text-end">Approx Size</th>
+                            <th class="text-end">Items</th>
+                        </tr>
+                    </thead>
+                    <tbody id="keysTable">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Import Section -->
+        <div class="card p-4">
+            <h5 class="mb-3">Import Data</h5>
+            <p class="small text-muted mb-3">Restore dataset from a JSON file. <strong>Warning:</strong> This will
+                overwrite existing data.</p>
+
+            <div class="input-group">
+                <input type="file" class="form-control" id="importFile" accept=".json">
+                <button class="btn btn-warning" type="button" onclick="importData()">Restore Data</button>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="owner_dashboard.html" class="text-decoration-none text-muted">← Back to Dashboard</a>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const KNOWN_KEYS = [
+            'VESSELS',
+            'TRIPS_HISTORY',
+            'ASSIGNMENT_LOGS',
+            'CREW_ASSIGNMENTS',
+            'EXPENSES',
+            'CATCHMENTS',
+            'CATCHMENT_CATEGORIES',
+            'AUCTION_ASSIGNMENTS',
+            'AUCTIONEERS',
+            'SALARY_MOM',
+            'userRole',
+            'TRIP_START_TIME',
+            'CURRENT_TRIP_ID',
+            'assignedVesselId',
+            'ADS_DATA',
+            'NEWS_BLOGS',
+            'SPARES',
+            'PFZ_CUSTOM_ZONES',
+            'ENQUIRY_DATA',
+            'CATCHMENT_UNIT_TYPES',
+            'CREW'
+        ];
+
+        // Define Foreign Key Relationships
+        const SCHEMA_LINKS = {
+            'vesselId': { target: 'VESSELS', label: 'Links to Vessel Used' },
+            'tripId': { target: 'TRIPS_HISTORY', label: 'Links to Specific Trip' },
+            'categoryId': { target: 'CATCHMENT_CATEGORIES', label: 'Links to Category' },
+            'category': { target: 'CATCHMENT_CATEGORIES', label: 'Links to Category' },
+            'auctionAssignmentId': { target: 'AUCTION_ASSIGNMENTS', label: 'Links to Auction Batch' },
+            'auctioneerId': { target: 'AUCTIONEERS', label: 'Links to Auctioneer Profile' },
+            'captainId': { target: 'ASSIGNMENT_LOGS', label: 'Links to Captain Profile' },
+            'adId': { target: 'ADS_DATA', label: 'Links to Advertisement' },
+            'crewId': { target: 'CREW', label: 'Links to Crew Profile' }
+        };
+
+        // Full Schema Definition (Documentation of expected fields)
+        const FULL_SCHEMA_DEF = {
+            'VESSELS': ['id', 'name', 'regNo', 'image', 'type', 'capacity'],
+            'TRIPS_HISTORY': ['id', 'vesselId', 'captain', 'start', 'end', 'originalStart', 'originalEnd', 'zone'],
+            'EXPENSES': ['id', 'vesselId', 'tripId', 'category', 'type', 'amount', 'date', 'image', 'timestamp'],
+            'CATCHMENTS': ['id', 'vesselId', 'tripId', 'categoryId', 'name', 'unitCaptured', 'date', 'time', 'auctionAssignmentId', 'assignedAmount'],
+            'CREW_ASSIGNMENTS': ['id', 'vesselId', 'crewName', 'crewImage', 'role', 'status', 'tripId'],
+            'ASSIGNMENT_LOGS': ['id', 'vesselId', 'captainName', 'assignedDate', 'status'],
+            'AUCTIONEERS': ['id', 'name', 'mobile', 'location', 'image'],
+            'AUCTION_ASSIGNMENTS': ['id', 'auctioneerId', 'auctioneerName', 'date', 'status'],
+            'CATCHMENT_CATEGORIES': ['id', 'name', 'image'],
+            'SALARY_MOM': ['id', 'tripId', 'netIncome', 'crewDetails', 'date'],
+            'ADS_DATA': ['id', 'title', 'link', 'image', 'timestamp', 'status'],
+            'NEWS_BLOGS': ['id', 'title', 'content', 'image', 'date', 'timestamp'],
+            'SPARES': ['id', 'categoryId', 'name', 'engineMake', 'engineModel', 'gearboxMake', 'gearboxModel', 'desc', 'image', 'catalog'],
+            'PFZ_CUSTOM_ZONES': ['loc', 'dir', 'dist', 'depth', 'lat', 'lon', 'latDec', 'lonDec'],
+            'ENQUIRY_DATA': ['id', 'name', 'mobile', 'message', 'date'],
+            'CATCHMENT_UNIT_TYPES': ['types'], // Array of strings
+            'CREW': ['id', 'name', 'mobile', 'role', 'image', 'status']
+        };
+
+        function init() {
+            const keysTable = document.getElementById('keysTable');
+            keysTable.innerHTML = '';
+
+            let totalItems = 0;
+            let usedKeys = 0;
+
+            const allKeys = new Set([...KNOWN_KEYS, ...Object.keys(localStorage)]);
+
+            allKeys.forEach(key => {
+                const val = localStorage.getItem(key);
+                if (val) {
+                    usedKeys++;
+                    let size = (val.length / 1024).toFixed(2) + ' KB';
+                    let count = '-';
+
+                    try {
+                        const parsed = JSON.parse(val);
+                        if (Array.isArray(parsed)) {
+                            count = parsed.length;
+                            totalItems += parsed.length;
+                        } else {
+                            count = '1 (Object)';
+                            totalItems++;
+                        }
+                    } catch (e) {
+                        count = '1 (String)';
+                        totalItems++;
+                    }
+
+                    keysTable.innerHTML += `
+                         <tr>
+                           <td><span class="key-badge">${key}</span></td>
+                           <td class="text-end text-muted small">${size}</td>
+                           <td class="text-end fw-bold font-monospace">${count}</td>
+                         </tr>
+                      `;
+                }
+            });
+
+            document.getElementById('totalRecords').textContent = totalItems;
+            document.getElementById('totalKeys').textContent = usedKeys;
+
+            renderRelationshipMap();
+        }
+
+        function renderRelationshipMap() {
+            const nodes = [];
+            const edges = [];
+            const addedNodes = new Set();
+
+            const schemas = [
+                // Core Entities
+                { id: 'VESSELS', label: 'Vessels', color: '#bfdbfe', type: 'entity' },
+                { id: 'AUCTIONEERS', label: 'Auctioneers', color: '#bfdbfe', type: 'entity' },
+                { id: 'CATCHMENT_CATEGORIES', label: 'Cat. Categories', color: '#bfdbfe', type: 'entity' },
+
+                // Transactions
+                { id: 'TRIPS_HISTORY', label: 'Trips', color: '#bbf7d0', type: 'txn' },
+                { id: 'EXPENSES', label: 'Expenses', color: '#bbf7d0', type: 'txn' },
+                { id: 'CATCHMENTS', label: 'Catchments', color: '#bbf7d0', type: 'txn' },
+                { id: 'AUCTION_ASSIGNMENTS', label: 'Auctions', color: '#bbf7d0', type: 'txn' },
+                { id: 'SALARY_MOM', label: 'Salaries', color: '#fef08a', type: 'txn' },
+
+                // Logs & Staff
+                { id: 'CREW_ASSIGNMENTS', label: 'Crew Assign', color: '#e2e8f0', type: 'log' },
+                { id: 'ASSIGNMENT_LOGS', label: 'Captain Logs', color: '#e2e8f0', type: 'log' },
+                { id: 'CREW', label: 'Crew', color: '#bfdbfe', type: 'entity' },
+
+                // Inventory & Resources
+                { id: 'SPARES', label: 'Spares', color: '#fed7aa', type: 'resource' },
+                { id: 'CATCHMENT_UNIT_TYPES', label: 'Unit Types', color: '#fed7aa', type: 'resource' },
+
+                // Content & Marketing
+                { id: 'ADS_DATA', label: 'Ads', color: '#ddd6fe', type: 'content' },
+                { id: 'NEWS_BLOGS', label: 'News', color: '#ddd6fe', type: 'content' },
+                { id: 'ENQUIRY_DATA', label: 'Enquiries', color: '#ddd6fe', type: 'content' },
+                { id: 'PFZ_CUSTOM_ZONES', label: 'PFZ Zones', color: '#fecaca', type: 'geo' }
+            ];
+
+            schemas.forEach(s => {
+                const data = JSON.parse(localStorage.getItem(s.id)) || [];
+                const count = Array.isArray(data) ? data.length : (data ? 1 : 0);
+
+                nodes.push({
+                    id: s.id,
+                    label: `${s.label}\n(${count})`,
+                    value: Math.max(count, 5),
+                    color: { background: s.color, border: '#64748b' },
+                    shape: 'dot',
+                    font: { size: 14, multi: true },
+                    customData: s
+                });
+                addedNodes.add(s.id);
+            });
+
+            function addEdge(from, to, label) {
+                if (addedNodes.has(from) && addedNodes.has(to)) {
+                    edges.push({ from, to, label: label, arrows: 'to', color: { color: '#cbd5e1' } });
+                }
+            }
+
+            // Core Relationships
+            addEdge('VESSELS', 'TRIPS_HISTORY', 'has trips');
+            addEdge('VESSELS', 'EXPENSES', 'incurs');
+            addEdge('VESSELS', 'CATCHMENTS', 'catches');
+            addEdge('VESSELS', 'CREW_ASSIGNMENTS', 'staffs');
+            addEdge('CREW', 'CREW_ASSIGNMENTS', 'is assigned');
+            addEdge('VESSELS', 'ASSIGNMENT_LOGS', 'captains');
+
+            addEdge('TRIPS_HISTORY', 'EXPENSES', 'billed to');
+            addEdge('TRIPS_HISTORY', 'CATCHMENTS', 'logged in');
+            addEdge('TRIPS_HISTORY', 'SALARY_MOM', 'paid for');
+
+            addEdge('CATCHMENT_CATEGORIES', 'CATCHMENTS', 'categorizes');
+
+            addEdge('AUCTIONEERS', 'AUCTION_ASSIGNMENTS', 'bids on');
+            addEdge('AUCTION_ASSIGNMENTS', 'CATCHMENTS', 'buys');
+
+            // Resource Links
+            addEdge('CATCHMENT_CATEGORIES', 'SPARES', 'parts for'); // Loose link via categoryId if applicable, or logic
+            addEdge('CATCHMENT_UNIT_TYPES', 'CATCHMENTS', 'units'); // config
+
+            const container = document.getElementById('networkMap');
+            const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) };
+            const options = {
+                physics: {
+                    stabilization: false,
+                    barnesHut: { gravitationalConstant: -2000, springConstant: 0.04, springLength: 150 }
+                },
+                interaction: { hover: true }
+            };
+            const network = new vis.Network(container, data, options);
+
+            // Click Event Listener
+            network.on("click", function (params) {
+                if (params.nodes.length > 0) {
+                    const nodeId = params.nodes[0];
+                    showNodeDetails(nodeId, nodes.find(n => n.id === nodeId));
+                }
+            });
+        }
+
+        function showNodeDetails(key, nodeInfo) {
+            const raw = localStorage.getItem(key);
+            const container = document.getElementById('nodeDetails');
+
+            let data = [];
+            let fields = [];
+
+            // 1. Get Actual Data
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) data = parsed;
+                    else if (typeof parsed === 'object') data = [parsed];
+                } catch (e) {
+                    console.error("Parse error", e);
+                }
+            }
+
+            // 2. Merge with Schema Definition
+            // We want to show ALL known fields for this type, even if current data doesn't have them
+            const knownSchema = FULL_SCHEMA_DEF[key] || [];
+            const actualFields = data.length > 0 ? Object.keys(data[0]) : [];
+
+            // Union of unique fields
+            fields = [...new Set([...knownSchema, ...actualFields])];
+
+            if (fields.length === 0) {
+                container.innerHTML = `<div class="text-center p-3 text-muted">No schema information for ${key}</div>`;
+                return;
+            }
+
+            const sample = data.length > 0 ? data[0] : {};
+
+            let fieldsHtml = fields.map(field => {
+                const link = SCHEMA_LINKS[field];
+                let badge = '';
+                let rowClass = '';
+                let sampleVal = sample[field];
+
+                // Highlight Logic
+                if (link) {
+                    badge = `<div class="mt-1"><span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" style="font-size:10px;">🔗 ${link.label}</span> <span class="text-muted small">➝ ${link.target}</span></div>`;
+                    rowClass = 'table-primary bg-opacity-10'; // Highlight row
+                } else if (field === 'id') {
+                    badge = `<div class="mt-1"><span class="badge bg-secondary bg-opacity-10 text-secondary border" style="font-size:10px;">🔑 Primary Key</span></div>`;
+                }
+
+                // Format sample value
+                if (sampleVal === undefined) sampleVal = '<span class="text-muted opacity-50 fst-italic">null</span>';
+                else {
+                    if (typeof sampleVal === 'object' && sampleVal !== null) sampleVal = '{...}';
+                    if (String(sampleVal).length > 20) sampleVal = String(sampleVal).substring(0, 17) + '...';
+                }
+
+                return `
+                    <tr class="${rowClass}">
+                        <td class="py-2">
+                            <div class="fw-bold small text-dark font-monospace">${field}</div>
+                            ${badge}
+                        </td>
+                        <td class="py-2 text-end text-muted small font-monospace">${sampleVal}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <h6 class="mb-0 fw-bold text-primary">${nodeInfo.label.replace('\n', ' ')}</h6>
+                    <span class="badge bg-light text-dark border">${data.length} Records</span>
+                </div>
+                <div class="mb-2 small text-muted text-uppercase fw-bold">Full Parameter Schema</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr><th>Parameter</th><th class="text-end">Sample Values</th></tr>
+                        </thead>
+                        <tbody>
+                            ${fieldsHtml}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function exportData() {
+            const exportObj = {};
+            Object.keys(localStorage).forEach(key => {
+                exportObj[key] = localStorage.getItem(key); // Keep raw string to preserve format
+            });
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportObj, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "superboat_dataset_" + Date.now() + ".json");
+            document.body.appendChild(downloadAnchorNode); // required for firefox
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert('Please select a file first.');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to overwrite all current data with this dataset? This action cannot be undone.')) {
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+
+                    // Clear and Restore
+                    localStorage.clear();
+
+                    Object.keys(importedData).forEach(key => {
+                        localStorage.setItem(key, importedData[key]);
+                    });
+
+                    alert('Data restored successfully!');
+                    init(); // Refresh UI
+                } catch (err) {
+                    console.error(err);
+                    alert('Error parsing JSON file. Please ensure it is a valid export file.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Initialize on load
+        init();
+
+    </script>
+</body>
+
+</html>

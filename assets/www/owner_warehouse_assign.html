@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warehouse Assignments</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .hero {
+            height: 120px;
+            background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: -100px auto 60px;
+            padding: 0 16px;
+        }
+
+        .main-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, .15);
+        }
+
+        .vessel-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .vessel-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border-color: #cbd5e1;
+        }
+
+        .vessel-img {
+            height: 180px;
+            width: 100%;
+            object-fit: cover;
+            background: #f1f5f9;
+        }
+
+        .stat-badge {
+            background: #eff6ff;
+            color: #3b82f6;
+            padding: 6px 12px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero"></div>
+
+    <div class="page-container">
+        <div style="text-align:center;margin-bottom:24px">
+            <img src="image.png" alt="SuperBoat Logo" height="60">
+        </div>
+
+        <div class="main-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Warehouse Assignments</h2>
+                    <p class="text-muted mb-0">Assign warehouse catchments to auctioneers</p>
+                </div>
+            </div>
+
+            <div id="vesselGrid" class="row g-4">
+                <!-- Populated by JS -->
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <!-- End Main Card -->
+    </div> <!-- End Page Container -->
+
+    <!-- Assignment Modal -->
+    <div class="modal fade" id="assignmentModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Assign to Auctioneer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small mb-3">Select the catchments from the warehouse storage to assign to an
+                        auctioneer.</p>
+
+                    <!-- Catchment Table -->
+                    <div class="table-responsive border rounded-3 mb-3" style="max-height: 300px; overflow-y: auto;">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th style="width: 40px;" class="text-center">
+                                        <input type="checkbox" class="form-check-input" id="checkAllCatchments"
+                                            onchange="toggleAllCatchments(this)">
+                                    </th>
+                                    <th>Fish Catchment</th>
+                                    <th class="text-end">Unit Captured (KG)</th>
+                                    <th class="text-end" style="width: 120px;">Amount (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assignmentTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="assignmentError" class="alert alert-danger py-2 small hidden mb-3" style="display:none;">
+                    </div>
+
+                    <!-- Direct Sale Toggle -->
+                    <div class="form-check mb-3 bg-light p-2 rounded border">
+                        <input class="form-check-input ms-1" type="checkbox" id="directSaleToggle"
+                            onchange="toggleDirectSale()">
+                        <label class="form-check-label fw-bold small ms-2" for="directSaleToggle">
+                            Direct Sale (No Auctioneer)
+                        </label>
+                        <div class="text-muted smaller ms-4" style="font-size: 11px;">
+                            Enable this to close items directly by entering a sale value.
+                        </div>
+                    </div>
+
+                    <!-- Auctioneer Select -->
+                    <div class="form-group mb-4" id="auctioneerSelectGroup">
+                        <label class="fw-bold small text-muted mb-2">Select Auctioneer</label>
+                        <select id="auctioneerSelect" class="form-select">
+                            <option value="">-- Choose Auctioneer --</option>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary px-4 fw-bold" onclick="proceedAssignment()">Assign
+                            / Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadVesselsWithWarehouseItems();
+
+            // --- DEBUG: LOG ALL DATA ---
+            console.group("--- SUPERBOAT GLOBAL DATA DEBUG (OWNER VIEW) ---");
+            const keys = ['VESSELS', 'CATCHMENTS', 'TRIPS_HISTORY', 'CURRENT_TRIP_ID', 'AUCTIONEERS', 'AUCTION_ASSIGNMENTS'];
+            keys.forEach(key => {
+                const raw = localStorage.getItem(key);
+                try {
+                    console.log(`${key}:`, raw ? JSON.parse(raw) : "null (or empty)");
+                } catch (e) {
+                    console.log(`${key}:`, raw);
+                }
+            });
+            console.groupEnd();
+        });
+
+        let currentVesselId = null;
+        let warehouseItems = [];
+
+        function loadVesselsWithWarehouseItems() {
+            const grid = document.getElementById('vesselGrid');
+            const catchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+            const vessels = JSON.parse(localStorage.getItem('VESSELS')) || [];
+
+            // Filter catchments: isWarehouse = true AND !auctioneerId
+            const wItems = catchments.filter(c => (c.isWarehouse === true || c.status === 'Warehouse') && !c.auctioneerId);
+            warehouseItems = wItems;
+
+            if (wItems.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <div class="text-muted opacity-50 mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-box-seam" viewBox="0 0 16 16">
+                                <path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2l-2.218-.887zm3.564 1.426L5.596 5 8 5.961 14.154 3.5l-2.404-.961zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923l6.5 2.6zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185-2.874a.5.5 0 0 1-.629-.928V6.838L1 4.239v7.923l6.5 2.6z"/>
+                            </svg>
+                        </div>
+                        <h5 class="fw-bold text-muted">No items in warehouse</h5>
+                        <p class="small text-muted">All catchments have been assigned.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group by Vessel
+            const vesselGroups = {}; // vesselId -> [items]
+            wItems.forEach(item => {
+                if (!vesselGroups[item.vesselId]) vesselGroups[item.vesselId] = [];
+                vesselGroups[item.vesselId].push(item);
+            });
+
+            grid.innerHTML = '';
+
+            Object.keys(vesselGroups).forEach(vId => {
+                const items = vesselGroups[vId];
+                const vessel = vessels.find(v => String(v.id) === String(vId)) || { name: 'Unknown Vessel', regNo: '---', image: '' };
+                const totalKg = items.reduce((acc, c) => acc + Number(c.unitCaptured || 0), 0);
+
+                grid.innerHTML += `
+                    <div class="col-md-4 col-sm-6">
+                        <div class="vessel-card" onclick="openAssignmentModal('${vId}')">
+                            <img src="${vessel.image || 'https://via.placeholder.com/400x200?text=No+Image'}" class="vessel-img" alt="Vessel">
+                            <div class="p-3">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="fw-bold text-dark mb-0">${vessel.name}</h5>
+                                </div>
+                                <div class="small text-muted mb-3">REG: ${vessel.regNo}</div>
+                                <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded-3">
+                                    <div class="small text-muted fw-bold">Pending Items</div>
+                                    <div class="stat-badge">${items.length} Items / ${totalKg.toFixed(1)} KG</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        let assignmentModalInstance = null;
+
+        function openAssignmentModal(vesselId) {
+            currentVesselId = vesselId;
+            const modalEl = document.getElementById('assignmentModal');
+            assignmentModalInstance = new bootstrap.Modal(modalEl);
+
+            const tbody = document.getElementById('assignmentTableBody');
+            tbody.innerHTML = '';
+            document.getElementById('checkAllCatchments').checked = false;
+            document.getElementById('assignmentError').style.display = 'none';
+            // Reset Toggle
+            document.getElementById('directSaleToggle').checked = false;
+            toggleDirectSale(); // Reset state
+
+            // Filter items for this vessel
+            const items = warehouseItems.filter(i => String(i.vesselId) === String(vesselId));
+
+            if (items.length === 0) {
+                // Should not happen if grid logic is correct
+                loadVesselsWithWarehouseItems(); // Refresh
+                return;
+            }
+
+            items.forEach(c => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input catchment-check" value="${c.id}">
+                        </td>
+                        <td>
+                            <div class="fw-medium text-dark">${c.name}</div>
+                            <div class="small text-muted">${c.date || ''}</div>
+                        </td>
+                        <td class="text-end fw-bold text-success">${c.unitCaptured} KG</td>
+                        <td class="text-end">
+                             <input type="number" class="form-control form-control-sm direct-amount" 
+                                    id="amount_${c.id}"
+                                    placeholder="0" disabled>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Populate Auctioneers
+            const auctioneers = JSON.parse(localStorage.getItem('AUCTIONEERS')) || [];
+            const select = document.getElementById('auctioneerSelect');
+            select.innerHTML = '<option value="">-- Choose Auctioneer --</option>';
+            auctioneers.forEach(a => {
+                select.innerHTML += `<option value="${a.id}">${a.name}</option>`;
+            });
+
+            assignmentModalInstance.show();
+        }
+
+        function toggleAllCatchments(source) {
+            const checkboxes = document.querySelectorAll('.catchment-check');
+            checkboxes.forEach(cb => cb.checked = source.checked);
+        }
+
+        function toggleDirectSale() {
+            const isDirect = document.getElementById('directSaleToggle').checked;
+            const selectGroup = document.getElementById('auctioneerSelectGroup');
+            const inputs = document.querySelectorAll('.direct-amount');
+
+            if (isDirect) {
+                selectGroup.style.display = 'none';
+                inputs.forEach(inp => inp.disabled = false);
+            } else {
+                selectGroup.style.display = 'block';
+                inputs.forEach(inp => inp.disabled = true);
+            }
+        }
+
+        function proceedAssignment() {
+            const errorEl = document.getElementById('assignmentError');
+            errorEl.style.display = 'none';
+
+            // 1. Get Selected Catchments
+            const checkboxes = document.querySelectorAll('.catchment-check:checked');
+            const selectedIds = Array.from(checkboxes).map(cb => cb.value);
+
+            if (selectedIds.length === 0) {
+                errorEl.textContent = "Please select at least one catchment.";
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            const isDirect = document.getElementById('directSaleToggle').checked;
+            let auctioneerId = null;
+            let auctioneerName = 'Unknown';
+            let auctioneerMobile = '';
+            const allCatchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+            const assignmentId = Date.now();
+            let amountsMap = {}; // id -> amount
+
+            if (isDirect) {
+                // Direct Sale Logic
+                let validAmounts = true;
+                selectedIds.forEach(id => {
+                    const val = document.getElementById(`amount_${id}`).value;
+                    if (!val || Number(val) < 0) {
+                        // validAmounts = false; // Optionally enforce validation
+                    }
+                    amountsMap[id] = val ? Number(val) : 0;
+                });
+
+                auctioneerId = 'DIRECT';
+                auctioneerName = 'Direct Sale';
+                auctioneerMobile = '-';
+            } else {
+                // Auctioneer Logic
+                auctioneerId = document.getElementById('auctioneerSelect').value;
+                if (!auctioneerId) {
+                    errorEl.textContent = "Please select an auctioneer.";
+                    errorEl.style.display = 'block';
+                    return;
+                }
+                const auctioneers = JSON.parse(localStorage.getItem('AUCTIONEERS')) || [];
+                const auctioneerObj = auctioneers.find(a => String(a.id) === String(auctioneerId));
+                auctioneerName = auctioneerObj ? auctioneerObj.name : 'Unknown';
+                auctioneerMobile = auctioneerObj ? auctioneerObj.mobile : '';
+            }
+
+            // 3. Save Assignments
+            const newAssignment = {
+                id: assignmentId,
+                vesselId: currentVesselId,
+                tripId: "WAREHOUSE_ASSIGN",
+                auctioneerId: auctioneerId,
+                auctioneerName: auctioneerName,
+                auctioneerMobile: auctioneerMobile,
+                catchmentIds: selectedIds,
+                date: new Date().toISOString(),
+                isFromWarehouse: true,
+                isDirectSale: isDirect
+            };
+
+            const assignments = JSON.parse(localStorage.getItem('AUCTION_ASSIGNMENTS')) || [];
+            assignments.push(newAssignment);
+            localStorage.setItem('AUCTION_ASSIGNMENTS', JSON.stringify(assignments));
+
+            console.log("Action: Warehouse Assignment", newAssignment);
+
+            let updatedCount = 0;
+            allCatchments.forEach(c => {
+                if (selectedIds.includes(String(c.id))) {
+                    c.auctioneerId = auctioneerId;
+                    c.auctionAssignmentId = assignmentId;
+                    c.isAuctioned = true;
+                    // c.isWarehouse remains true to show history? Or removed? 
+                    // Let's keep isWarehouse=true but now auctioneerId is set, so it won't show in the pending list.
+                    c.assignedDate = new Date().toISOString();
+
+                    if (isDirect && amountsMap[c.id] !== undefined) {
+                        c.assignedAmount = amountsMap[c.id];
+                    }
+
+                    updatedCount++;
+                }
+            });
+
+            console.log("Action: Update Catchments with Auctioneer/Direct", {
+                updatedIds: selectedIds,
+                auctioneerId: auctioneerId,
+                count: updatedCount,
+                directAmounts: amountsMap
+            });
+
+            localStorage.setItem('CATCHMENTS', JSON.stringify(allCatchments));
+
+            // Success
+            assignmentModalInstance.hide();
+            loadVesselsWithWarehouseItems(); // Refresh grid
+        }
+    </script>
+</body>
+
+</html>

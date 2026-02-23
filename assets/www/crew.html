@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Crew</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui;
+      background: #eef2f7;
+      margin: 0;
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    .hero {
+      height: 120px;
+      background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+    }
+
+    .page-container {
+      max-width: 1200px;
+      margin: -100px auto 60px;
+      padding: 0 16px;
+    }
+
+    .main-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, .15);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .search-group {
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      .page-header {
+        flex-wrap: nowrap;
+      }
+
+      .search-group {
+        width: 450px;
+        margin-left: auto;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .page-header h4 {
+        order: 1;
+        flex: 1;
+        margin-bottom: 0;
+      }
+
+      .add-btn {
+        order: 2;
+      }
+
+      .search-group {
+        order: 3;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .page-header {
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      table th,
+      table td {
+        font-size: 13px;
+        white-space: nowrap;
+      }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column
+    }
+
+    .form-group.full {
+      grid-column: span 2
+    }
+
+    .form-group label {
+      font-size: 14px;
+      color: #6c757d;
+      margin-bottom: 6px;
+    }
+
+    .table thead th {
+      background-color: #ced4dc;
+      color: #000000;
+      border: none;
+      padding: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      border: 1px solid #ccd6e0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #0d5bd8;
+    }
+
+    .crew-card {
+      border-radius: 14px;
+      padding: 14px;
+      transition: .25s;
+    }
+
+    .crew-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, .12);
+    }
+
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #e5e7eb;
+    }
+
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .25);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .loader {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #1974fd;
+    }
+
+    .waves {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #1e92ff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .waves::before,
+    .waves::after {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -75%);
+    }
+
+    .waves::before {
+      background: #fff;
+      border-radius: 45%;
+      animation: wave 5s linear infinite;
+    }
+
+    .waves::after {
+      background: rgba(255, 255, 255, .5);
+      border-radius: 40%;
+      animation: wave 10s linear infinite;
+    }
+
+    @keyframes wave {
+      to {
+        transform: translate(-50%, -75%) rotate(360deg)
+      }
+    }
+
+
+
+    @media(max-width:768px) {
+      .form-grid {
+        grid-template-columns: 1fr
+      }
+
+      .form-group.full {
+        grid-column: span 1
+      }
+
+      .main-card {
+        padding: 24px 16px
+      }
+    }
+
+    @media (min-width: 577px) {
+      .table-responsive {
+        overflow-x: hidden;
+      }
+
+      .crew-table {
+        width: 100%;
+        min-width: unset;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .crew-table th,
+      .crew-table td {
+        white-space: nowrap;
+        font-size: 13px;
+      }
+
+      .crew-table th:first-child,
+      .crew-table td:first-child {
+        width: 50px;
+        text-align: center;
+      }
+
+      .crew-table th:last-child,
+      .crew-table td:last-child {
+        width: 90px;
+        text-align: center;
+      }
+    }
+
+    @media (min-width: 577px) {
+      .table-responsive {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+      }
+
+      .table-responsive::-webkit-scrollbar {
+        height: 4px;
+      }
+
+      .table-responsive::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .table-responsive::-webkit-scrollbar-thumb {
+        background-color: rgba(0, 0, 0, 0.25);
+        border-radius: 10px;
+      }
+
+      .table-responsive::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(0, 0, 0, 0.4);
+      }
+    }
+
+
+
+    .error-message {
+      display: none;
+      color: #dc3545;
+      font-size: 14px;
+      margin-top: 5px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-group input.error,
+    .form-group select.error,
+    .form-group textarea.error {
+      border-bottom: 2px solid #dc3545 !important;
+    }
+
+    .upload-box.error {
+      border-color: #dc3545 !important;
+    }
+
+    /* Search Dropdown Styles */
+    .dropdown-wrapper {
+      position: relative;
+    }
+
+    .dropdown-search {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #ccd6e0;
+      padding: 10px 6px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    .dropdown-search:focus {
+      outline: none;
+      border-bottom-color: #0d5bd8;
+    }
+
+    .dropdown-search.error {
+      border-bottom: 2px solid #dc3545 !important;
+    }
+
+    .dropdown-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #ccd6e0;
+      border-top: none;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 0 0 8px 8px;
+    }
+
+    .dropdown-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #f0f0f0;
+      transition: background 0.2s;
+    }
+
+    .dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-item:hover {
+      background: #f0f7ff;
+      color: #0d5bd8;
+    }
+
+    .no-data {
+      padding: 10px;
+      color: #999;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    /* Modal Detail Styles */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .detail-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    .detail-box.full {
+      grid-column: span 2;
+    }
+
+    .detail-title {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+      font-size: 15px;
+      color: #0f172a;
+      font-weight: 500;
+      word-break: break-word;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="hero"></div>
+
+  <div class="page-container">
+    <div class="header_image" style="text-align:center;margin-bottom:24px">
+      <img src="image.png" alt="SuperBoat Logo" height="60">
+    </div>
+    <div class="main-card">
+
+      <section id="listSection">
+        <div class="page-header">
+          <h4 class="mb-0">Crew</h4>
+          <div class="position-relative search-group">
+            <input type="text" id="searchInput" class="form-control ps-5" placeholder="Search..."
+              oninput="renderList()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+              class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" viewBox="0 0 16 16">
+              <path
+                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+            </svg>
+          </div>
+          <button class="btn btn-primary add-btn" onclick="openAdd()">+ Add</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle table-hover">
+            <thead class="table-light">
+              <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Mobile</th>
+                <th style="text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="crewTableBody"></tbody>
+          </table>
+        </div>
+
+        <ul id="crewPagination" class="pagination justify-content-end mt-3"></ul>
+
+      </section>
+
+      <section id="addSection" class="hidden">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h4 class="mb-0">Add Crew</h4>
+          <button type="button" class="btn btn-secondary" onclick="openList()">← Back</button>
+        </div>
+        <form onsubmit="saveCrew(event)" novalidate>
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>Name <span class="text-danger">*</span></label>
+              <input id="name" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Designation <span class="text-danger">*</span></label>
+              <div class="dropdown-wrapper">
+                <input type="text" id="designationSearch" class="dropdown-search" placeholder="Select Designation"
+                  autocomplete="off" required oninput="clearError(this)">
+                <input type="hidden" id="designation">
+                <div id="designationList" class="dropdown-list"></div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Date of Birth <span class="text-danger">*</span></label>
+              <input id="dob" type="date" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Mobile <span class="text-danger">*</span></label>
+              <input id="mobile" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Emergency Contact <span class="text-danger">*</span></label>
+              <input id="emergency" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+
+            <div class="form-group">
+              <label>Pincode <span class="text-danger">*</span></label>
+              <div class="position-relative">
+                <input id="pincode" required oninput="handlePinInput(this, 'add')" class="form-control"
+                  placeholder="Enter 6-digit Pincode" maxlength="6">
+                <div id="pinLoader_add" class="position-absolute top-50 end-0 translate-middle-y me-2 hidden">
+                  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                </div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                Please enter a valid Pincode
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Country</label>
+              <input id="country" class="form-control" value="India" disabled>
+            </div>
+
+            <div class="form-group">
+              <label>State <span class="text-danger">*</span></label>
+              <input id="state" class="form-control" required oninput="clearError(this)" disabled>
+              <div class="error-message">This field is mandatory</div>
+            </div>
+
+            <div class="form-group">
+              <label>City <span class="text-danger">*</span></label>
+              <input id="city" class="form-control" required oninput="clearError(this)" disabled>
+              <div class="error-message">This field is mandatory</div>
+            </div>
+
+            <div class="form-group full"><label>Identification Mark</label><textarea id="mark"></textarea></div>
+
+            <div class="form-group full">
+              <label>Image <span class="text-danger">*</span></label>
+              <div class="upload-box" id="addUploadBox" onclick="imgInput.click()">
+                <input type="file" id="imgInput" hidden accept="image/*"
+                  onchange="previewImage(event); clearError(document.getElementById('addUploadBox'))">
+                <div class="upload-content" id="uploadContent">
+                  <div class="upload-icon">☁️</div>
+                  <p class="upload-title">Upload your attachments</p>
+                  <p class="upload-sub">Drag and drop your files here</p>
+                  <p class="upload-types">PNG · JPG · JPEG</p>
+                </div>
+                <img id="imgPreview" class="avatar" style="display:none;margin:auto;" />
+              </div>
+              <div class="error-message" id="addImageError">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                Please upload an image
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label>ID Proof (Aadhar/Voter ID) <span class="text-danger">*</span></label>
+              <div class="upload-box" id="addIdProofBox" onclick="idProofInput.click()">
+                <input type="file" id="idProofInput" hidden accept="image/*"
+                  onchange="previewIdProof(event); clearError(document.getElementById('addIdProofBox'))">
+                <div class="upload-content" id="idProofContent">
+                  <div class="upload-icon">🆔</div>
+                  <p class="upload-title">Upload ID Proof</p>
+                  <p class="upload-sub">Drag and drop your ID proof here</p>
+                  <p class="upload-types">PNG · JPG · JPEG</p>
+                </div>
+                <img id="idProofPreview" class="avatar"
+                  style="display:none;margin:auto;border-radius:8px;width:100%;height:150px;object-fit:contain;" />
+              </div>
+              <div class="error-message" id="addIdProofError">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                Please upload ID proof
+              </div>
+            </div>
+
+          </div>
+
+          <div class="text-end mt-4">
+            <button type="button" class="btn btn-danger" onclick="openList()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="modal fade" id="viewCrewModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+
+            <div class="modal-header">
+              <h5 class="modal-title">Crew Details</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+              <!-- Image Section -->
+              <div class="mb-3">
+                <img id="vImage" src="" alt="Crew Image" style="
+                      width:100%;
+                      height:220px;
+                      object-fit:fill;
+                      border-radius:16px;
+                      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+                    ">
+              </div>
+
+              <!-- Name Section -->
+              <div class="text-center mb-4">
+                <h4 id="vName" class="fw-bold text-dark m-0"></h4>
+              </div>
+
+              <!-- Details Card -->
+              <div class="card border border-light-subtle shadow-sm mb-4 bg-light bg-opacity-10">
+                <div class="card-body py-2">
+                  <div class="d-flex justify-content-center align-items-center">
+                    <!-- Designation -->
+                    <div class="flex-fill text-center px-2">
+                      <div
+                        class="d-flex align-items-center justify-content-center gap-1 small text-muted fw-bold text-uppercase mb-1"
+                        style="font-size: 10px; letter-spacing: 0.5px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor"
+                          class="bi bi-person-badge" viewBox="0 0 16 16">
+                          <path d="M6.5 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                          <path
+                            d="M4.5 0A2.5 2.5 0 0 0 2 2.5V14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2.5A2.5 2.5 0 0 0 11.5 0zM3 2.5A1.5 1.5 0 0 1 4.5 1h7A1.5 1.5 0 0 1 13 2.5v10.795a4.2 4.2 0 0 0-.776-.492C11.392 12.387 10.063 12 8 12s-3.392.387-4.224.803a4.2 4.2 0 0 0-.776.492z" />
+                        </svg>
+                        Designation
+                      </div>
+                      <div class="fw-bold text-dark" id="vDesignation" style="font-size: 13px;"></div>
+                    </div>
+
+                    <!-- Vertical Line -->
+                    <div class="vr bg-secondary opacity-25" style="height: 24px; width: 1px;"></div>
+
+                    <!-- Mobile -->
+                    <div class="flex-fill text-center px-2">
+                      <div
+                        class="d-flex align-items-center justify-content-center gap-1 small text-muted fw-bold text-uppercase mb-1"
+                        style="font-size: 10px; letter-spacing: 0.5px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor"
+                          class="bi bi-telephone" viewBox="0 0 16 16">
+                          <path
+                            d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.568 17.568 0 0 0 4.168 6.608 17.569 17.569 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.678.678 0 0 0-.58-.122l-2.19.547a1.745 1.745 0 0 1-1.657-.459L5.482 8.062a1.745 1.745 0 0 1-.46-1.657l.548-2.19a.678.678 0 0 0-.122-.58L3.654 1.328zM1.884.511a1.745 1.745 0 0 1 2.612.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.678.678 0 0 0 .178.643l2.457 2.457a.678.678 0 0 0 .644.178l2.189-.547a1.745 1.745 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.634 18.634 0 0 1-7.01-4.42 18.634 18.634 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877L1.885.511z" />
+                        </svg>
+                        Mobile
+                      </div>
+                      <div class="fw-bold text-dark" id="vMobile" style="font-size: 13px;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Salary History Section -->
+              <div class="mt-4 pt-3 border-top">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="fw-bold mb-0 small text-muted text-uppercase">Salary History</h6>
+                  <div class="position-relative">
+                    <input type="text" id="salarySearch" class="form-control form-control-sm ps-4"
+                      style="width: 140px; font-size: 12px; height: 28px;" placeholder="Search Trip..."
+                      onkeyup="filterSalaryHistory()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="#adb5bd"
+                      class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-2" viewBox="0 0 16 16">
+                      <path
+                        d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="table-responsive" style="max-height: 200px; overflow-y: auto; font-size: 13px;">
+                  <table class="table table-sm table-hover align-middle mb-0 border">
+                    <thead class="table-light sticky-top">
+                      <tr>
+                        <th style="width: 30%">Trip Date</th>
+                        <th style="width: 25%">Role</th>
+                        <th style="width: 15%" class="text-center">Share</th>
+                        <th class="text-end">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody id="vSalaryHistory">
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <section id="editSection" class="hidden">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h4 class="mb-0">Edit Crew</h4>
+          <button type="button" class="btn btn-secondary" onclick="openList()">← Back</button>
+        </div>
+
+        <form onsubmit="updateCrew(event)" novalidate>
+          <input type="hidden" id="editId">
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Name <span class="text-danger">*</span></label>
+              <input id="eName" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Designation <span class="text-danger">*</span></label>
+              <div class="dropdown-wrapper">
+                <input type="text" id="eDesignationSearch" class="dropdown-search" placeholder="Select Designation"
+                  autocomplete="off" required oninput="clearError(this)">
+                <input type="hidden" id="eDesignation">
+                <div id="eDesignationList" class="dropdown-list"></div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Date of Birth <span class="text-danger">*</span></label>
+              <input id="eDob" type="date" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Mobile <span class="text-danger">*</span></label>
+              <input id="eMobile" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Emergency Contact <span class="text-danger">*</span></label>
+              <input id="eEmergency" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+
+            <div class="form-group">
+              <label>Pincode <span class="text-danger">*</span></label>
+              <div class="position-relative">
+                <input id="ePincode" class="form-control" required oninput="handlePinInput(this, 'edit')"
+                  placeholder="Enter 6-digit Pincode" maxlength="6">
+                <div id="pinLoader_edit" class="position-absolute top-50 end-0 translate-middle-y me-2 hidden">
+                  <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                </div>
+              </div>
+              <div class="error-message">Please enter a valid Pincode</div>
+            </div>
+
+            <div class="form-group">
+              <label>Country</label>
+              <input id="eCountry" class="form-control" value="India" disabled>
+            </div>
+
+            <div class="form-group">
+              <label>State <span class="text-danger">*</span></label>
+              <input id="eState" class="form-control" required oninput="clearError(this)" disabled>
+              <div class="error-message">This field is mandatory</div>
+            </div>
+
+            <div class="form-group">
+              <label>City <span class="text-danger">*</span></label>
+              <input id="eCity" class="form-control" required oninput="clearError(this)" disabled>
+              <div class="error-message">This field is mandatory</div>
+            </div>
+
+            <div class="form-group full">
+              <label>Identification</label>
+              <textarea id="eMark"></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label>Image <span class="text-danger">*</span></label>
+              <div class="upload-box" id="editUploadBox" onclick="editImg.click()">
+                <input type="file" id="editImg" hidden accept="image/*"
+                  onchange="previewEdit(event); clearError(document.getElementById('editUploadBox'))">
+                <div id="editPreview"></div>
+              </div>
+              <div class="error-message" id="editImageError">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                Please upload an image
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label>ID Proof (Aadhar/Voter ID) <span class="text-danger">*</span></label>
+              <div class="upload-box" id="editIdProofBox" onclick="editIdProofInput.click()">
+                <input type="file" id="editIdProofInput" hidden accept="image/*"
+                  onchange="previewEditIdProof(event); clearError(document.getElementById('editIdProofBox'))">
+                <div id="editIdProofPreview"></div>
+              </div>
+              <div class="error-message" id="editIdProofError">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                Please upload ID proof
+              </div>
+            </div>
+          </div>
+
+          <div class="text-end mt-4">
+            <button type="button" class="btn btn-danger" onclick="openList()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Update</button>
+          </div>
+        </form>
+      </section>
+
+    </div>
+  </div>
+
+  <div id="pageLoader" class="loader-overlay hidden">
+    <div class="loader">
+      <div class="waves"></div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-center p-4">
+        <div class="modal-body">
+          <div class="mb-3 text-danger">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-trash3"
+              viewBox="0 0 16 16">
+              <path
+                d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5ZM11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H2.506a.58.58 0 0 0-.01 0H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1h-.995a.59.59 0 0 0-.01 0H11Zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5h9.916Zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47ZM8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5Z" />
+            </svg>
+          </div>
+          <h5 class="mb-2">Are you sure?</h5>
+          <p class="text-muted mb-4">You want to delete this crew member?</p>
+          <div class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-center p-4">
+        <div class="modal-body">
+          <div class="mb-3 text-success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+              class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+              <path
+                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+            </svg>
+          </div>
+          <h5 class="mb-2">Success!</h5>
+          <p class="text-muted mb-4" id="successMessage">Operation completed successfully.</p>
+          <div class="d-flex justify-content-center">
+            <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="nav.js"></script>
+
+  <script>
+    const KEY = "CREW";
+    const PAGE_LIMIT = 5;
+    let currentPage = 1;
+
+    let addImageData = "";
+    let addIdProofData = "";
+    let editImageData = "";
+    let editIdProofData = "";
+    let deleteTargetId = null;
+
+    const loader = document.getElementById("pageLoader");
+
+    const showLoader = () => loader.classList.remove("hidden");
+    const hideLoader = () => loader.classList.add("hidden");
+
+    let statesCache = [];
+    let citiesCache = {};
+
+    const designationOptions = [
+      "Captain", "Level 1", "Level 2", "Level 3", "Mechanic"
+    ];
+
+    function clearError(input) {
+      console.log("clearError called", input);
+      if (!input) return;
+      if (input.classList.contains('upload-box')) {
+        input.style.borderColor = "#cbd5e1";
+        const err = input.nextElementSibling;
+        if (err && err.classList.contains('error-message')) err.style.display = 'none';
+      } else {
+        input.classList.remove('error');
+        // Handle dropdown search inputs inside wrappers
+        if (input.classList.contains('dropdown-search')) {
+          const wrapper = input.closest('.form-group');
+          if (wrapper) {
+            const err = wrapper.querySelector('.error-message');
+            if (err) err.style.display = 'none';
+          }
+        } else {
+          const err = input.nextElementSibling;
+          if (err && err.classList.contains('error-message')) err.style.display = 'none';
+        }
+      }
+    }
+
+    function validateField(input) {
+      console.log("validateField called", input);
+      const val = input.value.trim();
+      if (!val) {
+        input.classList.add('error');
+        let err;
+        if (input.classList.contains('dropdown-search')) {
+          err = input.parentElement.nextElementSibling;
+        } else {
+          err = input.nextElementSibling;
+        }
+        if (err && err.classList.contains('error-message')) err.style.display = 'flex';
+        return false;
+      }
+      return true;
+    }
+
+    async function handlePinInput(input, mode) {
+      console.log("handlePinInput called", input, mode);
+      clearError(input);
+      const val = input.value.trim();
+
+      const isAdd = mode === 'add';
+      // Safely access elements
+      const cEl = isAdd ? document.getElementById('country') : document.getElementById('eCountry');
+      const sEl = isAdd ? document.getElementById('state') : document.getElementById('eState');
+      const ciEl = isAdd ? document.getElementById('city') : document.getElementById('eCity');
+
+      if (val.length !== 6) {
+        if (sEl) sEl.value = "";
+        if (ciEl) ciEl.value = "";
+        // Optional: Reset country if desired, but "India" is default/disabled
+        // if (cEl) cEl.value = "India"; 
+        return;
+      }
+
+      const loaderId = mode === 'add' ? 'pinLoader_add' : 'pinLoader_edit';
+      const loaderEl = document.getElementById(loaderId);
+      if (loaderEl) loaderEl.classList.remove('hidden');
+
+      try {
+        const res = await fetch(`https://api.postalpincode.in/pincode/${val}`);
+        const data = await res.json();
+
+        if (loaderEl) loaderEl.classList.add('hidden');
+
+        if (data[0].Status === "Success") {
+          const detail = data[0].PostOffice[0];
+          const countryVal = detail.Country;
+          const stateVal = detail.State;
+          const cityVal = detail.District;
+
+          if (cEl) cEl.value = countryVal;
+          if (sEl) sEl.value = stateVal;
+          if (ciEl) ciEl.value = cityVal;
+
+          if (sEl) clearError(sEl);
+          if (ciEl) clearError(ciEl);
+
+        } else {
+          // alert("Invalid Pincode or No Data Found");
+          input.classList.add('error');
+          // Optional: Show specific error message
+        }
+
+      } catch (err) {
+        console.error(err);
+        if (loaderEl) loaderEl.classList.add('hidden');
+      }
+    }
+    function withLoader(action, delay = 300) {
+      console.log("withLoader called");
+      showLoader();
+      setTimeout(() => {
+        action();
+        hideLoader();
+      }, delay);
+    }
+
+    function openAdd() {
+      console.log("openAdd called");
+      withLoader(() => {
+        const form = document.querySelector("#addSection form");
+        form.reset();
+        form.querySelectorAll('.error').forEach(e => e.classList.remove('error'));
+        form.querySelectorAll('.error-message').forEach(e => e.style.display = 'none');
+        document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
+        document.getElementById('addIdProofBox').style.borderColor = "#cbd5e1";
+
+        designation.value = "";
+        designationSearch.value = "";
+
+        addImageData = "";
+        imgPreview.src = "";
+        imgPreview.style.display = "none";
+        document.getElementById("uploadContent").style.display = "block";
+
+        addIdProofData = "";
+        idProofPreview.src = "";
+        idProofPreview.style.display = "none";
+        document.getElementById("idProofContent").style.display = "block";
+
+        listSection.classList.add("hidden");
+        editSection.classList.add("hidden");
+        addSection.classList.remove("hidden");
+      });
+    }
+
+
+    function openList() {
+      console.log("openList called");
+      withLoader(() => {
+        currentPage = 1;
+        addSection.classList.add("hidden");
+        editSection.classList.add("hidden");
+        listSection.classList.remove("hidden");
+        renderList();
+      });
+    }
+
+
+    function saveCrew(e) {
+      console.log("saveCrew called");
+      e.preventDefault();
+
+      let valid = true;
+      const nameIn = document.getElementById("name");
+      if (!validateField(nameIn)) valid = false;
+      if (!validateField(designationSearch)) valid = false;
+      if (!validateField(dob)) valid = false;
+      if (!validateField(mobile)) valid = false;
+      if (!validateField(emergency)) valid = false;
+      if (!validateField(state)) valid = false;
+      if (!validateField(city)) valid = false;
+      if (!validateField(pincode)) valid = false;
+
+      if (designationSearch.value && !designation.value) {
+        designation.value = designationSearch.value;
+      }
+      if (!designation.value) { designationSearch.classList.add('error'); valid = false; }
+
+      if (!addImageData) {
+        document.getElementById('addUploadBox').style.borderColor = "#dc3545";
+        document.getElementById('addImageError').style.display = 'flex';
+        valid = false;
+      } else {
+        document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
+        document.getElementById('addImageError').style.display = 'none';
+      }
+
+      if (!addIdProofData) {
+        document.getElementById('addIdProofBox').style.borderColor = "#dc3545";
+        document.getElementById('addIdProofError').style.display = 'flex';
+        valid = false;
+      } else {
+        document.getElementById('addIdProofBox').style.borderColor = "#cbd5e1";
+        document.getElementById('addIdProofError').style.display = 'none';
+      }
+
+      if (!valid) return;
+
+      showLoader();
+
+      setTimeout(() => {
+        const list = JSON.parse(localStorage.getItem(KEY)) || [];
+
+        const newCrew = {
+          id: Date.now(),
+          name: nameIn.value,
+          designation: designation.value,
+          dob: dob.value,
+          mobile: mobile.value,
+          emergency: emergency.value,
+          country: "India",
+          state: state.value,
+          city: city.value,
+          pincode: pincode.value,
+          mark: mark.value,
+          image: addImageData || "",
+          idProof: addIdProofData || ""
+        };
+
+        console.log("ADDING CREW →", newCrew);
+
+        list.push(newCrew);
+
+        localStorage.setItem(KEY, JSON.stringify(list));
+        console.log("CREW STORAGE AFTER ADD →", list);
+
+        addImageData = "";
+        addIdProofData = "";
+        hideLoader();
+        openList();
+        showSuccessModal("Crew member added successfully!");
+      }, 500);
+    }
+
+    function renderList() {
+      console.log("renderList called");
+      const tbody = crewTableBody;
+      const pagination = crewPagination;
+
+      tbody.innerHTML = "";
+      pagination.innerHTML = "";
+
+      const list = JSON.parse(localStorage.getItem(KEY) || "[]");
+      console.log("ALL CREW:", list);
+
+      const searchValue = (searchInput?.value || "").trim().toLowerCase();
+
+      const filtered = list.filter(c => {
+        const name = (c.name || "").toLowerCase();
+        const mobile = (c.mobile || "");
+        return name.includes(searchValue) || mobile.includes(searchValue);
+      });
+
+      // console.log("FILTERED CREW:", filtered);
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="text-center text-muted"><img src="no_data.png" alt="SuperBoat Logo" height="200"> </td>
+      </tr>`;
+        return;
+      }
+
+      const pages = Math.ceil(filtered.length / PAGE_LIMIT);
+      const start = (currentPage - 1) * PAGE_LIMIT;
+      const pageData = filtered.slice(start, start + PAGE_LIMIT);
+
+      pageData.forEach((c, i) => {
+        tbody.innerHTML += `
+      <tr>
+        <td>${start + i + 1}</td>
+        <td>${c.name}</td>
+        <td>${c.designation}</td>
+        <td>${c.mobile}</td>
+        <td class="text-center" style="width: 140px;">
+            <div class="d-flex justify-content-center gap-2">
+           <button class="btn btn-sm btn-secondary"
+    onclick="viewCrew(${c.id})">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+  <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+  <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+</svg>
+  </button>
+
+          <button class="btn btn-sm btn-primary"
+            onclick="editCrew(${c.id})">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                  fill="currentColor" class="bi bi-pencil-square"
+                  viewBox="0 0 16 16">
+                  <path
+                    d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
+                  <path fill-rule="evenodd"
+                    d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" />
+                </svg>          </button>
+
+          <button class="btn btn-sm btn-danger"
+            onclick="deleteCrew(${c.id})">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                  fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+                  <path
+                    d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                  <path
+                    d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                </svg>          </button>
+            </div>
+        </td>
+      </tr>`;
+      });
+
+      for (let i = 1; i <= pages; i++) {
+        pagination.innerHTML += `
+      <li class="page-item ${i === currentPage ? "active" : ""}">
+        <button class="page-link"
+          onclick="currentPage=${i};renderList()">
+          ${i}
+        </button>
+      </li>`;
+      }
+    }
+
+    function viewCrew(id) {
+      console.log("viewCrew called with id:", id);
+      showLoader();
+      setTimeout(() => {
+        const list = JSON.parse(localStorage.getItem(KEY)) || [];
+        const c = list.find(x => x.id === id);
+
+        if (!c) {
+          console.warn("VIEW CREW → Crew not found for ID:", id);
+          hideLoader();
+          return;
+        }
+
+        console.log("VIEW CREW DATA →", c);
+
+        document.getElementById("vName").innerText = c.name || "-";
+        document.getElementById("vDesignation").innerText = c.designation || "-";
+        document.getElementById("vMobile").innerText = c.mobile || "-";
+
+        // Reset Search
+        const searchInput = document.getElementById('salarySearch');
+        if (searchInput) searchInput.value = "";
+
+
+
+        const img = document.getElementById("vImage");
+        img.src = c.image
+          ? c.image
+          : "https://via.placeholder.com/120?text=No+Image";
+
+        // --- RENDER SALARY HISTORY ---
+        const salaryBody = document.getElementById('vSalaryHistory');
+        salaryBody.innerHTML = '';
+
+        const salaryRecords = JSON.parse(localStorage.getItem('SALARY_MOM')) || [];
+        // Filter records where this crew member appears
+        // Matching by NAME for now as ID isn't in MOM details
+        const crewSalaries = salaryRecords.filter(r => {
+          if (!r.crewDetails) return false;
+          return r.crewDetails.some(member => member.name === c.name);
+        });
+
+        console.log("VIEW CREW - Salary Records:", salaryRecords);
+        console.log("VIEW CREW - Crew Salaries:", crewSalaries);
+
+        // Sort by date desc
+        crewSalaries.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        if (crewSalaries.length === 0) {
+          salaryBody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-3">No salary records found</td></tr>`;
+        } else {
+          const trips = JSON.parse(localStorage.getItem('TRIPS_HISTORY')) || [];
+
+          crewSalaries.forEach(r => {
+            const memberDetail = r.crewDetails.find(m => m.name === c.name);
+            if (!memberDetail) return;
+
+            // Trip Info
+            let tripDate = new Date(r.date).toLocaleDateString();
+
+            // Try to find trip start date if available
+            const tripObj = trips.find(t => String(t.id) === String(r.tripId));
+            if (tripObj && tripObj.start) {
+              tripDate = new Date(tripObj.start).toLocaleDateString();
+            }
+
+            // Amount Formatting
+            let amtDisplay = memberDetail.amt;
+            if (!String(amtDisplay).includes('₹')) {
+              amtDisplay = '₹' + parseFloat(amtDisplay || 0).toLocaleString();
+            }
+
+            salaryBody.innerHTML += `
+                    <tr>
+                        <td>
+                            <div class="fw-medium text-dark">${tripDate}</div>
+                            <div class="text-muted" style="font-size:10px;">#${String(r.tripId).slice(-6)}</div>
+                        </td>
+                        <td>${memberDetail.role || '-'}</td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border">${memberDetail.pct}%</span>
+                        </td>
+                        <td class="text-end fw-bold text-success">${amtDisplay}</td>
+                    </tr>
+                `;
+          });
+        }
+
+        hideLoader();
+        new bootstrap.Modal(
+          document.getElementById("viewCrewModal")
+        ).show();
+      }, 500);
+    }
+
+
+    function editCrew(id) {
+      console.log("editCrew called with id:", id);
+      showLoader();
+      setTimeout(() => {
+        const form = document.querySelector("#editSection form");
+        form.querySelectorAll('.error').forEach(e => e.classList.remove('error'));
+        form.querySelectorAll('.error-message').forEach(e => e.style.display = 'none');
+        document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
+        document.getElementById('editIdProofBox').style.borderColor = "#cbd5e1";
+
+        let list = JSON.parse(localStorage.getItem(KEY)) || [];
+        const c = list.find(x => x.id === id);
+
+        if (!c) {
+          console.warn("EDIT CREW → Crew not found for ID:", id);
+          hideLoader();
+          return;
+        }
+
+        console.log("EDIT CREW DATA →", c);
+
+        editId.value = c.id;
+        eName.value = c.name;
+
+        eDesignation.value = c.designation;
+        eDesignationSearch.value = c.designation;
+
+        eDob.value = c.dob;
+        eMobile.value = c.mobile;
+        eEmergency.value = c.emergency;
+        ePincode.value = c.pincode;
+        eMark.value = c.mark || "";
+        eCountry.value = c.country || "India";
+        eState.value = c.state;
+        eCity.value = c.city;
+
+        editImageData = c.image || "";
+        editPreview.innerHTML = editImageData
+          ? `<img src="${editImageData}" class="avatar">`
+          : "";
+
+        editIdProofData = c.idProof || "";
+        editIdProofPreview.innerHTML = editIdProofData
+          ? `<img src="${editIdProofData}" class="avatar" style="width:100%;height:150px;object-fit:contain;border-radius:8px;">`
+          : "";
+
+        listSection.classList.add("hidden");
+        addSection.classList.add("hidden");
+        editSection.classList.remove("hidden");
+
+        hideLoader();
+      }, 500);
+    }
+
+
+
+    function updateCrew(e) {
+      console.log("updateCrew called");
+      e.preventDefault();
+
+      let valid = true;
+      if (!validateField(eName)) valid = false;
+      if (!validateField(eDesignationSearch)) valid = false;
+      if (!validateField(eDob)) valid = false;
+      if (!validateField(eMobile)) valid = false;
+      if (!validateField(eEmergency)) valid = false;
+      if (!validateField(eState)) valid = false;
+      if (!validateField(eCity)) valid = false;
+      if (!validateField(ePincode)) valid = false;
+
+      if (eDesignationSearch.value && !eDesignation.value) {
+        eDesignation.value = eDesignationSearch.value;
+      }
+      if (!eDesignation.value) { eDesignationSearch.classList.add('error'); valid = false; }
+
+      if (!editImageData) {
+        document.getElementById('editUploadBox').style.borderColor = "#dc3545";
+        document.getElementById('editImageError').style.display = 'flex';
+        valid = false;
+      } else {
+        document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
+        document.getElementById('editImageError').style.display = 'none';
+      }
+
+      if (!editIdProofData) {
+        document.getElementById('editIdProofBox').style.borderColor = "#dc3545";
+        document.getElementById('editIdProofError').style.display = 'flex';
+        valid = false;
+      } else {
+        document.getElementById('editIdProofBox').style.borderColor = "#cbd5e1";
+        document.getElementById('editIdProofError').style.display = 'none';
+      }
+
+      if (!valid) return;
+
+      showLoader();
+
+      setTimeout(() => {
+        let list = JSON.parse(localStorage.getItem(KEY)) || [];
+        const i = list.findIndex(x => x.id == editId.value);
+
+        if (i === -1) {
+          console.warn("UPDATE CREW → Crew not found for ID:", editId.value);
+          hideLoader();
+          return;
+        }
+
+        const updatedCrew = {
+          ...list[i],
+          name: eName.value,
+          designation: eDesignation.value,
+          dob: eDob.value,
+          mobile: eMobile.value,
+          emergency: eEmergency.value,
+          state: eState.value,
+          city: eCity.value,
+          pincode: ePincode.value,
+          mark: eMark.value,
+          image: editImageData,
+          idProof: editIdProofData
+        };
+
+        console.log("UPDATING CREW →", updatedCrew);
+
+        list[i] = updatedCrew;
+
+        localStorage.setItem(KEY, JSON.stringify(list));
+        console.log("CREW STORAGE AFTER UPDATE →", list);
+
+        editImageData = "";
+        editIdProofData = "";
+        hideLoader();
+        openList();
+        showSuccessModal("Crew member updated successfully!");
+      }, 500);
+    }
+
+    function deleteCrew(id) {
+      console.log("deleteCrew called with id:", id);
+      deleteTargetId = id;
+      const confirmModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+      confirmModal.show();
+    }
+
+    function showSuccessModal(msg) {
+      console.log("showSuccessModal called with msg:", msg);
+      document.getElementById('successMessage').innerText = msg;
+      const m = new bootstrap.Modal(document.getElementById('successModal'));
+      m.show();
+    }
+
+    function confirmDelete() {
+      console.log("confirmDelete called");
+      if (!deleteTargetId) return;
+      const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+      if (modal) modal.hide();
+
+      const viewModal = document.getElementById('viewCrewModal');
+      if (viewModal) {
+        const vModal = bootstrap.Modal.getInstance(viewModal);
+        if (vModal) vModal.hide();
+      }
+
+      showLoader();
+      setTimeout(() => {
+        let list = JSON.parse(localStorage.getItem(KEY)) || [];
+        list = list.filter(x => x.id !== deleteTargetId);
+        localStorage.setItem(KEY, JSON.stringify(list));
+
+        renderList();
+        hideLoader();
+        deleteTargetId = null;
+      }, 500);
+    }
+
+    function previewImage(e) {
+      console.log("previewImage called");
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        addImageData = r.result;
+        imgPreview.src = addImageData;
+        imgPreview.style.display = "block";
+        document.getElementById("uploadContent").style.display = "none";
+      };
+      r.readAsDataURL(f);
+    }
+
+    function previewIdProof(e) {
+      console.log("previewIdProof called");
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        addIdProofData = r.result;
+        idProofPreview.src = addIdProofData;
+        idProofPreview.style.display = "block";
+        document.getElementById("idProofContent").style.display = "none";
+      };
+      r.readAsDataURL(f);
+    }
+
+    function previewEdit(e) {
+      console.log("previewEdit called");
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        editImageData = r.result;
+        editPreview.innerHTML = `<img src="${editImageData}" class="avatar">`;
+      };
+      r.readAsDataURL(f);
+    }
+
+    function previewEditIdProof(e) {
+      console.log("previewEditIdProof called");
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        editIdProofData = r.result;
+        editIdProofPreview.innerHTML = `<img src="${editIdProofData}" class="avatar" style="width:100%;height:150px;object-fit:contain;border-radius:8px;">`;
+      };
+      r.readAsDataURL(f);
+    }
+
+    function setupDropdownEvents(baseId, options) {
+      console.log("setupDropdownEvents called for:", baseId);
+      const searchInput = document.getElementById(baseId + "Search");
+      const hiddenInput = document.getElementById(baseId);
+      const listDiv = document.getElementById(baseId + "List");
+
+      searchInput.addEventListener("focus", () => {
+        renderListItems(listDiv, options, "", baseId);
+      });
+
+      searchInput.addEventListener("click", () => {
+        renderListItems(listDiv, options, "", baseId);
+      });
+
+      searchInput.addEventListener("input", () => {
+        renderListItems(listDiv, options, searchInput.value, baseId);
+      });
+
+      searchInput.addEventListener("blur", () => {
+        setTimeout(() => {
+          listDiv.style.display = "none";
+        }, 200);
+      });
+
+      listDiv.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+
+        const itemDiv = e.target.closest(".dropdown-item");
+        if (itemDiv) {
+          const value = itemDiv.getAttribute("data-value");
+
+          searchInput.value = value;
+          hiddenInput.value = value;
+          listDiv.style.display = "none";
+
+          // Clear error if any
+          clearError(searchInput);
+        }
+      });
+    }
+
+    function renderListItems(listDiv, options, query, baseId) {
+      console.log("renderListItems called", { baseId, query });
+      listDiv.innerHTML = "";
+      const q = query.toLowerCase();
+
+      const filtered = options.filter(opt => opt.toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        listDiv.innerHTML = '<div class="no-data">No results found</div>';
+      } else {
+        filtered.forEach(opt => {
+          const div = document.createElement("div");
+          div.className = "dropdown-item";
+          div.setAttribute("data-value", opt);
+          div.innerText = opt;
+          listDiv.appendChild(div);
+        });
+      }
+      listDiv.style.display = "block";
+    }
+
+    function filterSalaryHistory() {
+      console.log("filterSalaryHistory called");
+      const input = document.getElementById('salarySearch');
+      const filter = input.value.toLowerCase();
+      const tbody = document.getElementById('vSalaryHistory');
+      const rows = tbody.getElementsByTagName('tr');
+
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      console.log("DOMContentLoaded called");
+
+      renderList();
+      setupDropdownEvents("designation", designationOptions);
+      setupDropdownEvents("eDesignation", designationOptions);
+    });
+  </script>
+
+</body>
+
+</html>

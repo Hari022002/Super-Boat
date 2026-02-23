@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Vessel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" type="image/png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    @media (max-width: 768px) {
+      .form-grid {
+        margin: auto;
+      }
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #eef2f7
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    .hero {
+      height: 120px;
+      background: linear-gradient(180deg, #0d5bd8, #0b4fb8)
+    }
+
+    .page-container {
+      max-width: 1200px;
+      margin: -100px auto 60px;
+      padding: 0 16px
+    }
+
+    .main-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, .15)
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .search-group {
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      .page-header {
+        flex-wrap: nowrap;
+      }
+
+      .search-group {
+        width: 450px;
+        margin-left: auto;
+      }
+    }
+
+    @media (max-width: 767.98px) {
+      .page-header h4 {
+        order: 1;
+        flex: 1;
+        margin-bottom: 0;
+      }
+
+      .add-btn {
+        order: 2;
+      }
+
+      .search-group {
+        order: 3;
+        width: 100%;
+      }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column
+    }
+
+    .form-group.full {
+      grid-column: span 2
+    }
+
+    label {
+      font-size: 14px;
+      color: #6c757d
+    }
+
+    input,
+    select {
+      border: 1px solid #ccd6e0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+      width: 100%;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #0d5bd8;
+    }
+
+    .preview {
+      height: 180px;
+      border: 1px dashed #ccd6e0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .vessel-card {
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .vessel-card:hover {
+      transform: translateY(-4px)
+    }
+
+    .fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #0d5bd8;
+      color: #fff;
+      font-size: 32px;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(13, 91, 216, .4);
+      z-index: 2500;
+    }
+
+    #addSection:not(.hidden)~.fab {
+      display: none
+    }
+
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .25);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+    }
+
+    .loader {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #1974fd;
+    }
+
+    .waves {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #1e92ff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .waves::before,
+    .waves::after {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -75%);
+    }
+
+    .waves::before {
+      background: #fff;
+      border-radius: 45%;
+      animation: wave 5s linear infinite;
+    }
+
+    .waves::after {
+      background: rgba(255, 255, 255, .5);
+      border-radius: 40%;
+      animation: wave 10s linear infinite;
+    }
+
+    @keyframes wave {
+      to {
+        transform: translate(-50%, -75%) rotate(360deg)
+      }
+    }
+
+    @media(max-width:768px) {
+      .form-grid {
+        grid-template-columns: 1fr
+      }
+
+      .form-group.full {
+        grid-column: span 1
+      }
+
+      .form-actions {
+        position: sticky;
+        bottom: 0;
+        background: #fff;
+        padding: 12px 0;
+      }
+    }
+
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #64748b;
+      text-decoration: none;
+      font-size: 11px;
+      padding: 8px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    @media (min-width: 769px) {
+      .nav-link {
+        flex-direction: row;
+        gap: 12px;
+        font-size: 15px;
+        padding: 12px 24px;
+        margin: 4px 16px;
+        font-weight: 500;
+      }
+
+      .nav-link:hover,
+      .nav-link.active {
+        background: #f1f5f9;
+        color: #0d5bd8;
+      }
+
+      .nav-link i,
+      .nav-link svg {
+        font-size: 20px;
+        width: 20px;
+      }
+    }
+
+    .nav-link.active {
+      color: #0d5bd8;
+    }
+
+    .vessel-modal {
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .vessel-img-wrap {
+      position: relative;
+    }
+
+    .vessel-img-wrap img {
+      padding: 15px;
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+    }
+
+    .vessel-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #ffffff;
+      border-radius: 50%;
+      padding: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .2);
+    }
+
+    .vessel-body {
+      padding: 20px;
+    }
+
+    .vessel-body h4 {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .vessel-reg {
+      color: #6c757d;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .detail-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    .detail-box.full {
+      grid-column: span 3;
+    }
+
+    .detail-title {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-value {
+      font-size: 15px;
+      color: #0f172a;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    @media(max-width:768px) {
+      .vessel-specs {
+        grid-template-columns: 1fr;
+      }
+
+      .vessel-img-wrap img {
+        height: 220px;
+      }
+
+      .page-header {
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+
+    .form-group.full {
+      width: 100%;
+    }
+
+    .upload-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      min-height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .upload-box:hover {
+      border-color: #3b82f6;
+      background: #f0f7ff;
+    }
+
+    .upload-icon {
+      font-size: 34px;
+      margin-bottom: 10px;
+    }
+
+    .upload-title {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      margin: 2px 0;
+      color: #64748b;
+    }
+
+    .upload-types {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 768px) {
+      .upload-box {
+        min-height: 140px;
+        padding: 12px;
+      }
+
+      .preview-img {
+        max-height: 110px;
+      }
+    }
+
+    .preview-img {
+      width: 100%;
+      height: 130px;
+      border-radius: 10px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .vessel-body .btn {
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+
+    .dropdown-wrapper {
+      position: relative;
+    }
+
+    .dropdown-search {
+      width: 100%;
+      border: 1px solid #ccd6e0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    .dropdown-search:focus {
+      outline: none;
+      border-color: #0d5bd8;
+    }
+
+    .dropdown-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #ccd6e0;
+      border-top: none;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 1000;
+      display: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      border-radius: 0 0 8px 8px;
+    }
+
+    .dropdown-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #f0f0f0;
+      transition: background 0.2s;
+    }
+
+    .dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-item:hover {
+      background: #f0f7ff;
+      color: #0d5bd8;
+    }
+
+    .no-data {
+      padding: 10px;
+      color: #999;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .error-message {
+      display: none;
+      color: #dc3545;
+      font-size: 14px;
+      margin-top: 5px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-group input.error,
+    .form-group select.error,
+    .form-group textarea.error,
+    .dropdown-search.error {
+      border-color: #dc3545 !important;
+    }
+
+    .upload-box.error {
+      border-color: #dc3545 !important;
+    }
+  </style>
+</head>
+
+<body>
+
+
+
+  <div class="hero"></div>
+
+  <div class="page-container">
+    <div class="header_image" style="text-align:center;margin-bottom:24px">
+      <img src="image.png" alt="SuperBoat Logo" height="60">
+    </div>
+    <div class="main-card">
+
+      <section id="listSection">
+
+        <div class="page-header">
+          <h4 class="mb-0">Vessel</h4>
+
+          <div class="position-relative search-group">
+            <input type="text" id="searchInput" class="form-control ps-5" placeholder="Search..."
+              oninput="renderList()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+              class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" viewBox="0 0 16 16">
+              <path
+                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+            </svg>
+          </div>
+          <button class="btn btn-primary add-btn" onclick="openAdd()">+ Add</button>
+        </div>
+
+        <div class="row g-3" id="vesselList"></div>
+        <ul id="pagination" class="pagination justify-content-end mt-3"></ul>
+      </section>
+
+      <section id="addSection" class="hidden">
+        <div class="page-header">
+          <h3>Add Vessel</h3>
+          <button class="btn btn-secondary" onclick="openList()">←
+            Back</button>
+        </div>
+
+        <form onsubmit="saveVessel(event)" novalidate>
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>Vessel Name <span class="text-danger">*</span></label>
+              <input id="vesselName" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Registration Number <span class="text-danger">*</span></label>
+              <input id="regNo" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Engine Make <span class="text-danger">*</span></label>
+              <div class="dropdown-wrapper">
+                <input type="text" id="engineMakeSearch" class="dropdown-search" placeholder="Select Engine Make"
+                  autocomplete="off" required oninput="clearError(this)">
+                <input type="hidden" id="engineMake">
+                <div id="engineMakeList" class="dropdown-list"></div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Engine Model <span class="text-danger">*</span></label>
+              <div class="dropdown-wrapper">
+                <input type="text" id="engineModelSearch" class="dropdown-search" placeholder="Select Engine Model"
+                  autocomplete="off" required oninput="clearError(this)">
+                <input type="hidden" id="engineModel">
+                <div id="engineModelList" class="dropdown-list"></div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Gearbox Make <span class="text-danger">*</span></label>
+              <div class="dropdown-wrapper">
+                <input type="text" id="gearboxMakeSearch" class="dropdown-search" placeholder="Select Gearbox Make"
+                  autocomplete="off" required oninput="clearError(this)">
+                <input type="hidden" id="gearboxMake">
+                <div id="gearboxMakeList" class="dropdown-list"></div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Gearbox Model <span class="text-danger">*</span></label>
+              <div class="dropdown-wrapper">
+                <input type="text" id="gearboxModelSearch" class="dropdown-search" placeholder="Select Gearbox Model"
+                  autocomplete="off" required oninput="clearError(this)">
+                <input type="hidden" id="gearboxModel">
+                <div id="gearboxModelList" class="dropdown-list"></div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Hours Used <span class="text-danger">*</span></label>
+              <input type="number" id="hoursUsed" min="0" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="upload-label">Vessel Image <span class="text-danger">*</span></label>
+
+              <div class="upload-box" id="addUploadBox" onclick="document.getElementById('fileInput').click()">
+                <input type="file" id="fileInput" accept="image/*" style="display:none;"
+                  onchange="previewImage(event); clearError(document.getElementById('addUploadBox'))" />
+
+                <div class="upload-content" id="uploadContent">
+                  <div class="upload-icon">☁️</div>
+                  <p class="upload-title">Upload your attachments</p>
+                  <p class="upload-sub">Drag and drop your files here</p>
+                  <p class="upload-types">PNG · JPG · JPEG</p>
+                </div>
+
+                <img id="imgPreview" class="preview-img" />
+              </div>
+              <div class="error-message" id="addImageError">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                Please upload an image
+              </div>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-danger" onclick="openList()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="editSection" class="hidden">
+        <div class="page-header">
+          <h3>Edit Vessel</h3>
+          <button class="btn btn-secondary" onclick="openList()">← Back</button>
+        </div>
+
+        <form onsubmit="updateVessel(event)" novalidate>
+          <input type="hidden" id="editVesselId">
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>Vessel Name <span class="text-danger">*</span></label>
+              <input id="editVesselName" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Registration Number <span class="text-danger">*</span></label>
+              <input id="editRegNo" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Engine Make <span class="text-danger">*</span></label>
+              <div class="dropdown-wrapper">
+                <input type="text" id="editEngineMakeSearch" class="dropdown-search" placeholder="Select Engine Make"
+                  autocomplete="off" required oninput="clearError(this)">
+                <input type="hidden" id="editEngineMake">
+                <div id="editEngineMakeList" class="dropdown-list"></div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Engine Model <span class="text-danger">*</span></label>
+              <div class="dropdown-wrapper">
+                <input type="text" id="editEngineModelSearch" class="dropdown-search" placeholder="Select Engine Model"
+                  autocomplete="off" required oninput="clearError(this)">
+                <input type="hidden" id="editEngineModel">
+                <div id="editEngineModelList" class="dropdown-list"></div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Gearbox Make <span class="text-danger">*</span></label>
+              <div class="dropdown-wrapper">
+                <input type="text" id="editGearboxMakeSearch" class="dropdown-search" placeholder="Select Gearbox Make"
+                  autocomplete="off" required oninput="clearError(this)">
+                <input type="hidden" id="editGearboxMake">
+                <div id="editGearboxMakeList" class="dropdown-list"></div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Gearbox Model <span class="text-danger">*</span></label>
+              <div class="dropdown-wrapper">
+                <input type="text" id="editGearboxModelSearch" class="dropdown-search"
+                  placeholder="Select Gearbox Model" autocomplete="off" required oninput="clearError(this)">
+                <input type="hidden" id="editGearboxModel">
+                <div id="editGearboxModelList" class="dropdown-list"></div>
+              </div>
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Hours Used <span class="text-danger">*</span></label>
+              <input type="number" id="editHoursUsed" min="0" required oninput="clearError(this)">
+              <div class="error-message">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                This field is mandatory
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="upload-label">Vessel Image <span class="text-danger">*</span></label>
+
+              <div class="upload-box" id="editUploadBox" onclick="document.getElementById('editFileInput').click()">
+                <input type="file" id="editFileInput" accept="image/*" hidden
+                  onchange="previewEditImage(event); clearError(document.getElementById('editUploadBox'))">
+
+                <div class="upload-content" id="editUploadContent">
+                  <div class="upload-icon">☁️</div>
+                  <p class="upload-title">Upload your attachments</p>
+                  <p class="upload-sub">Drag and drop your files here</p>
+                  <p class="upload-types">PNG · JPG · JPEG</p>
+                </div>
+
+                <img id="editImgPreview" class="preview-img">
+              </div>
+              <div class="error-message" id="editImageError">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                  class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                  <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                </svg>
+                Please upload an image
+              </div>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-danger" onclick="openList()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Update</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <div id="pageLoader" class="loader-overlay hidden">
+    <div class="loader">
+      <div class="waves"></div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="vesselModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content vessel-modal">
+        <div class="modal-header border-0 pb-0 d-flex align-items-center justify-content-between" style="margin: 6px;">
+
+          <div class="d-flex align-items-center gap-2">
+            <h4 id="modalTitle" class="mb-0"></h4>
+            <h4 class="vessel-reg mb-0" id="modalReg"></h4>
+          </div>
+
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+
+        </div>
+
+        <div class="vessel-img-wrap">
+          <img id="modalImg" />
+        </div>
+
+        <div class="vessel-body">
+
+
+
+          <div class="details-grid">
+            <div class="detail-box">
+              <div class="detail-title">Engine</div>
+              <div class="detail-value" id="modalEngine"></div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-title">Gearbox</div>
+              <div class="detail-value" id="modalGearbox"></div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-title">Hours Used</div>
+              <div class="detail-value" id="modalHours"></div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2  justify-content-end" style="padding-top: 20px;">
+            <button class="btn btn-primary w-20" style="padding: 8px 16px" onclick="editVessel()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                class="bi bi-pencil-square" viewBox="0 0 16 16">
+                <path
+                  d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
+                <path fill-rule="evenodd"
+                  d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" />
+              </svg> </button>
+            <button class="btn btn-danger w-20" onclick="deleteVessel()" style="padding: 8px 20px">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash"
+                viewBox="0 0 16 16">
+                <path
+                  d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                <path
+                  d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-center p-4">
+        <div class="modal-body">
+          <div class="mb-3 text-danger">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-trash3"
+              viewBox="0 0 16 16">
+              <path
+                d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5ZM11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H2.506a.58.58 0 0 0-.01 0H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1h-.995a.59.59 0 0 0-.01 0H11Zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5h9.916Zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47ZM8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5Z" />
+            </svg>
+          </div>
+          <h5 class="mb-2">Are you sure?</h5>
+          <p class="text-muted mb-4">You want to delete this vessel?</p>
+          <div class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content text-center p-4">
+        <div class="modal-body">
+          <div class="mb-3 text-success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+              class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+              <path
+                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+            </svg>
+          </div>
+          <h5 class="mb-2">Success!</h5>
+          <p class="text-muted mb-4" id="successMessage">Operation completed successfully.</p>
+          <div class="d-flex justify-content-center">
+            <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="nav.js"></script>
+  <script>
+    const SPARE_KEY = "SPARES";
+    const KEY = "VESSEL_DATA";
+    const VESSEL_KEY = "VESSELS";
+    const PAGE_LIMIT = 5;
+    let currentPage = 1;
+
+    let spareData = [];
+    let imageBase64 = "";
+    let editImageBase64 = "";
+    let deleteTargetId = null;
+    let currentVesselId = null;
+
+    function clearError(input) {
+      if (input.classList.contains('upload-box')) {
+        input.style.borderColor = "#cbd5e1";
+        const err = input.nextElementSibling;
+        if (err && err.classList.contains('error-message')) err.style.display = 'none';
+      } else if (input.classList.contains('dropdown-search')) {
+        input.classList.remove('error');
+        const wrapper = input.parentElement;
+        const err = wrapper.nextElementSibling;
+        if (err && err.classList.contains('error-message')) err.style.display = 'none';
+      } else {
+        input.classList.remove('error');
+        const err = input.nextElementSibling;
+        if (err && err.classList.contains('error-message')) err.style.display = 'none';
+      }
+    }
+
+    function validateField(input) {
+      const val = input.value.trim();
+      // Relaxed validation: If it's a dropdown search input, we allow it even if hidden ID is empty (Creatable Mode)
+      // We only error if the TEXT itself is empty
+      if (!val) {
+        input.classList.add('error');
+        let err;
+        if (input.classList.contains('dropdown-search')) {
+          err = input.parentElement.nextElementSibling;
+        } else {
+          err = input.nextElementSibling;
+        }
+        if (err && err.classList.contains('error-message')) err.style.display = 'flex';
+        return false;
+      }
+      return true;
+    }
+
+
+    const pageLoader = document.getElementById("pageLoader");
+
+    function showLoader() { pageLoader.classList.remove("hidden"); }
+    function hideLoader() { pageLoader.classList.add("hidden"); }
+
+    function openAdd() {
+      showLoader();
+      setTimeout(() => {
+        listSection.classList.add("hidden");
+        editSection.classList.add("hidden");
+        addSection.classList.remove("hidden");
+        resetAddForm();
+        hideLoader();
+      }, 400);
+    }
+
+    function openList() {
+      showLoader();
+      setTimeout(() => {
+        addSection.classList.add("hidden");
+        editSection.classList.add("hidden");
+        listSection.classList.remove("hidden");
+        hideLoader();
+        renderList();
+      }, 400);
+    }
+
+    function resetAddForm() {
+      vesselName.value = "";
+      regNo.value = "";
+      hoursUsed.value = "";
+
+      clearDropdown("engineMake", "");
+      clearDropdown("engineModel", "");
+      clearDropdown("gearboxMake", "");
+      clearDropdown("gearboxModel", "");
+
+      imgPreview.src = "";
+      imgPreview.style.display = "none";
+      uploadContent.style.display = "block";
+      imageBase64 = "";
+
+      const form = document.querySelector("#addSection form");
+      if (form) {
+        form.querySelectorAll('.error').forEach(e => e.classList.remove('error'));
+        form.querySelectorAll('.error-message').forEach(e => e.style.display = 'none');
+        const box = document.getElementById('addUploadBox');
+        if (box) box.style.borderColor = "#cbd5e1";
+      }
+    }
+
+    function clearDropdown(baseId, placeholder) {
+      document.getElementById(baseId).value = "";
+      document.getElementById(baseId + "Search").value = "";
+      document.getElementById(baseId + "Search").placeholder = placeholder;
+    }
+
+    function initSearchDropdowns() {
+      spareData = JSON.parse(localStorage.getItem(SPARE_KEY)) || [];
+      console.log("Spares Loaded:", spareData);
+
+      setupDropdownEvents("engineMake", () => getMakes("engineMake"), (val) => onEngineMakeSelect(val, false));
+      setupDropdownEvents("engineModel", () => getModels("engineMake", false), null);
+
+      setupDropdownEvents("gearboxMake", () => getMakes("gearboxMake"), (val) => onGearboxMakeSelect(val, false));
+      setupDropdownEvents("gearboxModel", () => getModels("gearboxMake", false), null);
+
+      setupDropdownEvents("editEngineMake", () => getMakes("engineMake"), (val) => onEngineMakeSelect(val, true));
+      setupDropdownEvents("editEngineModel", () => getModels("editEngineMake", true), null);
+
+      setupDropdownEvents("editGearboxMake", () => getMakes("gearboxMake"), (val) => onGearboxMakeSelect(val, true));
+      setupDropdownEvents("editGearboxModel", () => getModels("editGearboxMake", true), null);
+    }
+
+    function setupDropdownEvents(baseId, getItemsFn, onSelectFn) {
+      const searchInput = document.getElementById(baseId + "Search");
+      const hiddenInput = document.getElementById(baseId);
+      const listDiv = document.getElementById(baseId + "List");
+
+      searchInput.addEventListener("focus", () => {
+        renderListItems(listDiv, getItemsFn(), "", baseId);
+      });
+
+      searchInput.addEventListener("click", () => {
+        renderListItems(listDiv, getItemsFn(), "", baseId);
+      });
+
+      searchInput.addEventListener("input", () => {
+        renderListItems(listDiv, getItemsFn(), searchInput.value, baseId);
+      });
+
+      searchInput.addEventListener("blur", () => {
+        setTimeout(() => {
+          listDiv.style.display = "none";
+        }, 200);
+      });
+
+      listDiv.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+
+        const itemDiv = e.target.closest(".dropdown-item");
+        if (itemDiv) {
+          const text = itemDiv.getAttribute("data-text");
+          const value = itemDiv.getAttribute("data-value");
+
+          searchInput.value = text;
+          hiddenInput.value = value;
+          listDiv.style.display = "none";
+
+          console.log(`Action: Selected ${baseId} > Term: "${text}" | ID: ${value}`);
+
+          if (onSelectFn) onSelectFn(value);
+        }
+      });
+    }
+
+    function renderListItems(listDiv, items, query, baseId) {
+      listDiv.innerHTML = "";
+
+      const filtered = items.filter(item =>
+        item.text.toLowerCase().includes(query.toLowerCase())
+      );
+
+      if (filtered.length === 0) {
+        listDiv.innerHTML = '<div class="no-data">No results found</div>';
+      } else {
+        filtered.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "dropdown-item";
+          div.setAttribute("data-value", item.value);
+          div.setAttribute("data-text", item.text);
+          div.innerText = item.text;
+          listDiv.appendChild(div);
+        });
+      }
+      listDiv.style.display = "block";
+    }
+
+    function getMakes(key) {
+      const unique = [...new Set(spareData.map(s => s[key]))].filter(Boolean).sort();
+      return unique.map(v => ({ text: v, value: v }));
+    }
+
+    function getModels(makeId, isEdit) {
+      const makeVal = document.getElementById(makeId).value;
+      if (!makeVal) return [];
+
+      const isEngine = makeId.toLowerCase().includes("engine");
+      const type = isEngine ? "engine" : "gearbox";
+
+      const relevant = spareData.filter(s => s[type + "Make"] === makeVal);
+
+      return relevant.map(s => ({
+        text: s[type + "Model"],
+        value: s.id
+      }));
+    }
+
+    function onEngineMakeSelect(makeValue, isEdit) {
+      const prefix = isEdit ? "editE" : "e";
+      const modelSearch = document.getElementById(prefix + "ngineModelSearch");
+      const modelHidden = document.getElementById(prefix + "ngineModel");
+
+      modelSearch.value = "";
+      modelHidden.value = "";
+
+      console.log(`Action: Filtered Engine Models for Make: ${makeValue}`);
+      showLoader();
+      setTimeout(hideLoader, 300);
+    }
+
+    function onGearboxMakeSelect(makeValue, isEdit) {
+      const prefix = isEdit ? "editG" : "g";
+      const modelSearch = document.getElementById(prefix + "earboxModelSearch");
+      const modelHidden = document.getElementById(prefix + "earboxModel");
+
+      modelSearch.value = "";
+      modelHidden.value = "";
+
+      console.log(`Action: Filtered Gearbox Models for Make: ${makeValue}`);
+      showLoader();
+      setTimeout(hideLoader, 300);
+    }
+
+    function previewImage(e) {
+      console.log("File input changed");
+      const file = e.target.files[0];
+      if (!file) {
+        console.log("No file selected");
+        return;
+      }
+
+      console.log("File selected:", file.name, file.type, file.size);
+
+      showLoader();
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        console.log("File read successfully");
+        imageBase64 = reader.result;
+        imgPreview.src = imageBase64;
+        imgPreview.style.display = "block";
+        uploadContent.style.display = "none";
+        hideLoader();
+      };
+
+      reader.onerror = (error) => {
+        console.error("Error reading file:", error);
+        hideLoader();
+        alert("Error reading file");
+      };
+
+      reader.readAsDataURL(file);
+    }
+
+    function previewEditImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      showLoader();
+      const reader = new FileReader();
+      reader.onload = () => {
+        editImageBase64 = reader.result;
+        editImgPreview.src = editImageBase64;
+        editImgPreview.style.display = "block";
+        editUploadContent.style.display = "none";
+        hideLoader();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Helper to Get or Create Spare ID
+    function getOrCreateSpareId(spares, make, model, type, imageBase64) {
+      const isEngine = type === 'engine';
+      const makeKey = isEngine ? 'engineMake' : 'gearboxMake';
+      const modelKey = isEngine ? 'engineModel' : 'gearboxModel';
+
+      // 1. Try to find existing Combo
+      const existing = spares.find(s =>
+        s[makeKey] && s[makeKey].toLowerCase() === make.toLowerCase() &&
+        s[modelKey] && s[modelKey].toLowerCase() === model.toLowerCase()
+      );
+
+      if (existing) return { id: existing.id, list: spares };
+
+      // 2. Create New Item
+      console.log(`Auto-creating new ${type}: ${make} - ${model}`);
+      const newItem = {
+        id: Date.now() + Math.floor(Math.random() * 1000), // Unique ID
+        categoryId: 1, // Default to a valid ID (assuming 1 exists or is safe)
+        name: `${make} ${model} (${type === 'engine' ? 'Engine' : 'Gearbox'})`,
+        desc: `Auto-generated from Vessel Module`,
+        image: imageBase64 || "steering.png",
+        source: 'auto-vessel', // Flag for highlighting
+        // Empty fields for the OTHER type
+        engineMake: isEngine ? make : "",
+        engineModel: isEngine ? model : "",
+        gearboxMake: !isEngine ? make : "",
+        gearboxModel: !isEngine ? model : ""
+      };
+
+      spares.push(newItem);
+      return { id: newItem.id, list: spares };
+    }
+
+    function saveVessel(e) {
+      e.preventDefault();
+
+      let valid = true;
+      if (!validateField(vesselName)) valid = false;
+      if (!validateField(regNo)) valid = false;
+
+      // Validate Text Inputs only
+      if (!validateField(engineMakeSearch)) valid = false;
+      if (!validateField(engineModelSearch)) valid = false;
+      if (!validateField(gearboxMakeSearch)) valid = false;
+      if (!validateField(gearboxModelSearch)) valid = false;
+
+      if (!validateField(hoursUsed)) valid = false;
+
+      // Removed strict ID checks for custom entries
+
+      if (!imageBase64) {
+        document.getElementById('addUploadBox').style.borderColor = "#dc3545";
+        document.getElementById('addImageError').style.display = 'flex';
+        valid = false;
+      } else {
+        document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
+        document.getElementById('addImageError').style.display = 'none';
+      }
+
+      if (!valid) return;
+
+      showLoader();
+
+      setTimeout(() => {
+        let spares = JSON.parse(localStorage.getItem(SPARE_KEY)) || [];
+        const vessels = JSON.parse(localStorage.getItem(VESSEL_KEY)) || [];
+
+        // 1. Handle Engine
+        const engResult = getOrCreateSpareId(spares, engineMakeSearch.value, engineModelSearch.value, 'engine', imageBase64);
+        const engineId = engResult.id;
+        spares = engResult.list;
+
+        // 2. Handle Gearbox
+        const gbResult = getOrCreateSpareId(spares, gearboxMakeSearch.value, gearboxModelSearch.value, 'gearbox', imageBase64);
+        const gearboxId = gbResult.id;
+        spares = gbResult.list;
+
+        // Save updated spares
+        localStorage.setItem(SPARE_KEY, JSON.stringify(spares));
+
+        const newVessel = {
+          id: Date.now(),
+          name: vesselName.value,
+          regNo: regNo.value,
+          engineMake: engineMakeSearch.value,
+          engineModelId: engineId,
+          gearboxMake: gearboxMakeSearch.value,
+          gearboxModelId: gearboxId,
+          hoursUsed: +hoursUsed.value,
+          image: imageBase64 || ""
+        };
+
+        console.log("Saving Vessel:", newVessel);
+        vessels.push(newVessel);
+
+        localStorage.setItem(VESSEL_KEY, JSON.stringify(vessels));
+        openList();
+        hideLoader();
+        showSuccessModal("Vessel added successfully!");
+      }, 500);
+    }
+
+    function renderList() {
+      vesselList.innerHTML = "";
+      pagination.innerHTML = "";
+      const list = JSON.parse(localStorage.getItem(VESSEL_KEY)) || [];
+      console.log("ALL VESSELS:", list);
+      const search = searchInput.value.toLowerCase().trim();
+
+      const filtered = list.filter(v => v.name.toLowerCase().includes(search));
+      // console.log("FILTERED VESSELS:", filtered);
+
+      const pages = Math.ceil(filtered.length / PAGE_LIMIT);
+      currentPage = Math.min(currentPage, pages || 1);
+      const start = (currentPage - 1) * PAGE_LIMIT;
+      const paginated = filtered.slice(start, start + PAGE_LIMIT);
+
+      console.log("Rendering List:", paginated.length, "vessels");
+
+      if (paginated.length === 0) {
+        vesselList.innerHTML = `<div class="col-12 text-center"><img src="no_data.png" alt="No Data" height="200"></div>`;
+      }
+
+      const colors = ['#ffffff', '#e3f2fd', '#e8f5e9', '#ffebee', '#fffde7', '#f3e5f5'];
+      const borders = ['#e2e8f0', '#90caf9', '#a5d6a7', '#ef9a9a', '#fff59d', '#ce93d8'];
+
+      paginated.forEach((v, index) => {
+        const bg = colors[index % colors.length];
+        const bd = borders[index % borders.length];
+
+        vesselList.innerHTML += `
+      <div class="col-6 col-lg-3">
+        <div class="card p-3 vessel-card" style="display:flex; flex-direction:row; align-items:center; gap:12px; background-color: ${bg}; border: 1px solid ${bd};" onclick="viewVessel(${v.id})">
+          <div class="card-image" style="width: 50px; height: 50px; flex-shrink: 0;">
+             <img src="steering.png" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">
+          </div>
+          <div class="card-body p-0"> 
+            <h6 class="mb-0" style="font-size:15px;">${v.name}</h6>
+            <small class="text-muted" style="font-size:12px;">${v.regNo}</small>
+          </div>
+        </div>
+      </div>`;
+      });
+
+      for (let i = 1; i <= pages; i++) {
+        pagination.innerHTML += `
+          <li class="page-item ${i === currentPage ? 'active' : ''}">
+            <button class="page-link" onclick="goPage(${i})">${i}</button>
+          </li>`;
+      }
+    }
+
+    function goPage(p) {
+      currentPage = p;
+      renderList();
+    }
+
+    function viewVessel(id) {
+      showLoader();
+
+      setTimeout(() => {
+        const vessels = JSON.parse(localStorage.getItem(VESSEL_KEY)) || [];
+        const spares = JSON.parse(localStorage.getItem(SPARE_KEY)) || [];
+
+        const vessel = vessels.find(v => v.id === Number(id));
+        if (!vessel) { hideLoader(); return; }
+
+        currentVesselId = vessel.id;
+        console.log("Viewing Vessel:", vessel);
+
+        const engine = spares.find(s => s.id === vessel.engineModelId);
+        const gearbox = spares.find(s => s.id === vessel.gearboxModelId);
+
+        modalTitle.innerText = vessel.name;
+        modalReg.innerText = "REG NO - " + vessel.regNo;
+        modalImg.src = vessel.image || "";
+        modalEngine.innerText = `${vessel.engineMake} - ${engine?.engineModel || "N/A"}`;
+        modalGearbox.innerText = `${vessel.gearboxMake} - ${gearbox?.gearboxModel || "N/A"}`;
+        modalHours.innerText = vessel.hoursUsed + " hrs";
+
+        hideLoader();
+        new bootstrap.Modal(vesselModal).show();
+      }, 500);
+    }
+
+    function editVessel() {
+      showLoader();
+
+      setTimeout(() => {
+        const vessels = JSON.parse(localStorage.getItem(VESSEL_KEY)) || [];
+        const spares = JSON.parse(localStorage.getItem(SPARE_KEY)) || [];
+
+        const vessel = vessels.find(v => v.id === currentVesselId);
+        if (!vessel) { hideLoader(); return; }
+
+        console.log("Editing Vessel:", vessel);
+
+        const form = document.querySelector("#editSection form");
+        form.querySelectorAll('.error').forEach(e => e.classList.remove('error'));
+        form.querySelectorAll('.error-message').forEach(e => e.style.display = 'none');
+        document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
+
+        listSection.classList.add("hidden");
+        addSection.classList.add("hidden");
+        editSection.classList.remove("hidden");
+
+        editVesselId.value = vessel.id;
+        editVesselName.value = vessel.name;
+        editRegNo.value = vessel.regNo;
+        editHoursUsed.value = vessel.hoursUsed;
+
+        editEngineMake.value = vessel.engineMake;
+        editEngineMakeSearch.value = vessel.engineMake;
+
+        const engModel = spares.find(s => s.id === vessel.engineModelId);
+        editEngineModel.value = vessel.engineModelId;
+        editEngineModelSearch.value = engModel ? engModel.engineModel : "Unknown";
+
+        editGearboxMake.value = vessel.gearboxMake;
+        editGearboxMakeSearch.value = vessel.gearboxMake;
+
+        const gbModel = spares.find(s => s.id === vessel.gearboxModelId);
+        editGearboxModel.value = vessel.gearboxModelId;
+        editGearboxModelSearch.value = gbModel ? gbModel.gearboxModel : "Unknown";
+
+        editImageBase64 = vessel.image || "";
+        if (editImageBase64) {
+          editImgPreview.src = editImageBase64;
+          editImgPreview.style.display = "block";
+          editUploadContent.style.display = "none";
+        } else {
+          editImgPreview.style.display = "none";
+          editUploadContent.style.display = "block";
+        }
+
+        bootstrap.Modal.getInstance(vesselModal).hide();
+        hideLoader();
+      }, 500);
+    }
+
+    function updateVessel(e) {
+      e.preventDefault();
+
+      let valid = true;
+      if (!validateField(editVesselName)) valid = false;
+      if (!validateField(editRegNo)) valid = false;
+      if (!validateField(editEngineMakeSearch)) valid = false;
+      if (!validateField(editEngineModelSearch)) valid = false;
+      if (!validateField(editGearboxMakeSearch)) valid = false;
+      if (!validateField(editGearboxModelSearch)) valid = false;
+      if (!validateField(editHoursUsed)) valid = false;
+
+      // Relaxed validation (no strict ID check)
+
+      if (!editImageBase64) {
+        document.getElementById('editUploadBox').style.borderColor = "#dc3545";
+        document.getElementById('editImageError').style.display = 'flex';
+        valid = false;
+      } else {
+        document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
+        document.getElementById('editImageError').style.display = 'none';
+      }
+
+      if (!valid) return;
+
+      showLoader();
+
+      setTimeout(() => {
+        let spares = JSON.parse(localStorage.getItem(SPARE_KEY)) || [];
+        const vessels = JSON.parse(localStorage.getItem(VESSEL_KEY)) || [];
+        const idx = vessels.findIndex(v => v.id == editVesselId.value);
+        if (idx === -1) { hideLoader(); return; }
+
+        // 1. Handle Engine (Get ID or Create)
+        const engResult = getOrCreateSpareId(spares, editEngineMakeSearch.value, editEngineModelSearch.value, 'engine', editImageBase64);
+        const engineId = engResult.id;
+        spares = engResult.list;
+
+        // 2. Handle Gearbox (Get ID or Create)
+        const gbResult = getOrCreateSpareId(spares, editGearboxMakeSearch.value, editGearboxModelSearch.value, 'gearbox', editImageBase64);
+        const gearboxId = gbResult.id;
+        spares = gbResult.list;
+
+        // Save Spares
+        localStorage.setItem(SPARE_KEY, JSON.stringify(spares));
+
+        vessels[idx] = {
+          id: Number(editVesselId.value),
+          name: editVesselName.value,
+          regNo: editRegNo.value,
+          engineMake: editEngineMakeSearch.value,
+          engineModelId: engineId,
+          gearboxMake: editGearboxMakeSearch.value,
+          gearboxModelId: gearboxId,
+          hoursUsed: +editHoursUsed.value,
+          image: editImageBase64 || ""
+        };
+
+        console.log("Updated Vessel:", vessels[idx]);
+
+        localStorage.setItem(VESSEL_KEY, JSON.stringify(vessels));
+        openList();
+        hideLoader();
+        showSuccessModal("Vessel updated successfully!");
+      }, 500);
+    }
+
+    function deleteVessel() {
+      if (!currentVesselId) return;
+      deleteTargetId = currentVesselId;
+      const confirmModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+      confirmModal.show();
+    }
+
+    function showSuccessModal(msg) {
+      document.getElementById('successMessage').innerText = msg;
+      const m = new bootstrap.Modal(document.getElementById('successModal'));
+      m.show();
+    }
+
+    function confirmDelete() {
+      if (!deleteTargetId) return;
+      const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+      if (modal) modal.hide();
+
+      const vModal = bootstrap.Modal.getInstance(document.getElementById('vesselModal'));
+      if (vModal) vModal.hide();
+
+      showLoader();
+      setTimeout(() => {
+        let vessels = JSON.parse(localStorage.getItem(VESSEL_KEY)) || [];
+        vessels = vessels.filter(v => v.id !== deleteTargetId);
+
+        console.log("Deleted Vessel ID:", deleteTargetId);
+
+        localStorage.setItem(VESSEL_KEY, JSON.stringify(vessels));
+
+        openList();
+        hideLoader();
+        deleteTargetId = null;
+        currentVesselId = null;
+      }, 500);
+    }
+
+    initSearchDropdowns();
+    renderList();
+  </script>
+
+</body>
+
+</html>

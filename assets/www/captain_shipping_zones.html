@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Shipping Zones - Captain</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: #eef2f7;
+        }
+
+        .hero {
+            height: 120px;
+            background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: -100px auto 60px;
+            padding: 0 16px;
+        }
+
+        .card-box {
+            background: #fff;
+            border-radius: 18px;
+            padding: 15px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 12px;
+            z-index: 1;
+        }
+
+        .zone-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .zone-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            transition: 0.2s;
+        }
+
+        .zone-item:hover {
+            border-color: #0d5bd8;
+            background: #fff;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-danger {
+            background-color: #dc3545;
+            box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2);
+        }
+
+        .status-success {
+            background-color: #198754;
+            box-shadow: 0 0 0 2px rgba(25, 135, 84, 0.2);
+        }
+
+        .status-warning {
+            background-color: #ffc107;
+            box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.2);
+        }
+
+        .wind-arrow-icon div {
+            filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.5));
+            animation: windFlow 2s infinite ease-in-out;
+        }
+
+        @keyframes windFlow {
+            0% {
+                opacity: 0.6;
+                transform: scale(0.9);
+            }
+
+            50% {
+                opacity: 1.0;
+                transform: scale(1.1);
+            }
+
+            100% {
+                opacity: 0.6;
+                transform: scale(0.9);
+            }
+        }
+
+        /* Mobile Full Screen Map Styles */
+        @media (max-width: 768px) {
+            body {
+                background: #fff;
+                overflow: hidden;
+                /* Prevent scrolling */
+                padding-bottom: 0 !important;
+                /* Override Nav padding */
+            }
+
+            .hero,
+            .page-container>div>img,
+            .page-container>div>.text-center {
+                display: none !important;
+            }
+
+            .page-container {
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100%;
+                width: 100%;
+                height: 100vh;
+                border: none;
+            }
+
+            .page-container>div {
+                margin: 0 !important;
+                padding: 0 !important;
+                height: 100%;
+                width: 100%;
+            }
+
+            .card-box {
+                position: fixed !important;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                /* Full height, no bottom nav */
+                width: 100%;
+                height: auto !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                z-index: 50;
+                /* Below Nav (999) */
+                display: flex;
+                flex-direction: column;
+            }
+
+            .header {
+                position: absolute;
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                z-index: 1000;
+                background: rgba(255, 255, 255, 0.9);
+                backdrop-filter: blur(5px);
+                padding: 10px;
+                border-radius: 8px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                margin: 0;
+            }
+
+            #map {
+                width: 100%;
+                height: 100% !important;
+                border-radius: 0 !important;
+            }
+
+            .leaflet-top {
+                top: 80px;
+                /* Push zoom controls down */
+            }
+
+            .leaflet-top {
+                top: 80px;
+                /* Push zoom controls down */
+            }
+
+            .floating-layer-btn {
+                position: absolute;
+                bottom: 24px;
+                right: 16px;
+                z-index: 1000;
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                background: white;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: none;
+                color: #0d5bd8;
+            }
+
+            .region-floating-box {
+                position: absolute;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(255, 255, 255, 0.9);
+                padding: 10px 20px;
+                border-radius: 50px;
+                font-size: 13px;
+                font-weight: 600;
+                color: #334155;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+                z-index: 1000;
+                width: auto;
+                white-space: nowrap;
+                backdrop-filter: blur(8px);
+                border: 1px solid rgba(255, 255, 255, 0.5);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .center-target-icon {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                z-index: 1000;
+                pointer-events: none;
+                /* Allow clicking through the icon */
+                color: #dc3545;
+                /* Red color for visibility */
+                filter: drop-shadow(0 0 2px white);
+            }
+
+            .coordinate-info {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero"></div>
+
+    <div class="page-container">
+        <div style="text-align:center;margin-bottom:24px">
+            <img src="image.png" alt="SuperBoat Logo" height="60" style="margin-bottom: 16px;">
+            <div class="card-box">
+                <div class="header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0 d-inline-block">Shipping Zones</h4>
+                        <span id="connectionBadge" class="badge bg-secondary ms-2"
+                            style="font-size: 0.75rem;">Initializing...</span>
+                    </div>
+                </div>
+
+                <!-- Collapsible Layer Menu -->
+                <div class="collapse position-absolute end-0 m-3" id="layerMenu"
+                    style="bottom: 80px; top: auto; z-index: 2000; width: 260px; right: 0;">
+                    <div class="card card-body shadow border-0 p-3 small"
+                        style="background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);">
+                        <h6 class="fw-bold mb-2">Map Layers</h6>
+
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="checkPFZ" checked
+                                onchange="toggleLayer('pfz', this.checked)">
+                            <label class="form-check-label" for="checkPFZ">PFZ Advisory (Simulated)</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="checkWind" checked
+                                onchange="toggleLayer('wind', this.checked)">
+                            <label class="form-check-label" for="checkWind">Live Wind Direction</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="checkWeather" checked
+                                onchange="toggleLayer('weather', this.checked)">
+                            <label class="form-check-label" for="checkWeather">Weather Alerts</label>
+                        </div>
+                        <hr class="my-2">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="checkSST"
+                                onchange="toggleLayer('sst', this.checked)">
+                            <label class="form-check-label" for="checkSST">Real-Time SST (Heatmap)</label>
+                        </div>
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="checkbox" id="checkChlor"
+                                onchange="toggleLayer('chlor', this.checked)">
+                            <label class="form-check-label" for="checkChlor">Real-Time Chlorophyll</label>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <div id="map"></div>
+
+                <!-- Center Target Overlay -->
+                <div class="center-target-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor"
+                        class="bi bi-crosshair" viewBox="0 0 16 16">
+                        <path
+                            d="M8.5.5a.5.5 0 0 0-1 0v.518A7 7 0 0 0 1.018 7.5H.5a.5.5 0 0 0 0 1h.518A7 7 0 0 0 7.5 14.982v.518a.5.5 0 0 0 1 0v-.518A7 7 0 0 0 14.982 8.5h.518a.5.5 0 0 0 0-1h-.518A7 7 0 0 0 8.5 1.018zm-6.48 7A6 6 0 0 1 7.5 2.02v.48a.5.5 0 0 0 1 0v-.48a6 6 0 0 1 5.48 5.48h-.48a.5.5 0 0 0 0 1h.48a6 6 0 0 1-5.48 5.48v-.48a.5.5 0 0 0-1 0v.48A6 6 0 0 1 2.02 8.5h.48a.5.5 0 0 0 0-1zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
+                    </svg>
+                </div>
+
+                <!-- Floating Coordinates Indicator -->
+                <div class="region-floating-box" id="mapCenterCoords">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#0d5bd8"
+                        class="bi bi-crosshair" viewBox="0 0 16 16">
+                        <path
+                            d="M8.5.5a.5.5 0 0 0-1 0v.518A7 7 0 0 0 1.018 7.5H.5a.5.5 0 0 0 0 1h.518A7 7 0 0 0 7.5 14.982v.518a.5.5 0 0 0 1 0v-.518A7 7 0 0 0 14.982 8.5h.518a.5.5 0 0 0 0-1h-.518A7 7 0 0 0 8.5 1.018zm-6.48 7A6 6 0 0 1 7.5 2.02v.48a.5.5 0 0 0 1 0v-.48a6 6 0 0 1 5.48 5.48h-.48a.5.5 0 0 0 0 1h.48a6 6 0 0 1-5.48 5.48v-.48a.5.5 0 0 0-1 0v.48A6 6 0 0 1 2.02 8.5h.48a.5.5 0 0 0 0-1zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
+                    </svg>
+                    <span id="centerLatLon">--.----, --.----</span>
+                </div>
+
+                <!-- Floating Layer Button -->
+                <button class="floating-layer-btn" type="button" data-bs-toggle="collapse" data-bs-target="#layerMenu"
+                    aria-expanded="false" aria-controls="layerMenu">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                        class="bi bi-stack" viewBox="0 0 16 16">
+                        <path
+                            d="m14.12 10.163 1.715.858c.22.11.22.424 0 .534L8.267 15.34a.598.598 0 0 1-.534 0L.165 11.555a.299.299 0 0 1 0-.534l1.716-.858 5.317 2.659c.505.252 1.1.252 1.604 0l5.317-2.66zM7.733.063a.598.598 0 0 1 .534 0l7.568 3.784a.3.3 0 0 1 0 .535L8.267 8.165a.598.598 0 0 1-.534 0L.165 4.382a.299.299 0 0 1 0-.535L7.733.063z" />
+                        <path
+                            d="m14.12 6.576 1.715.858c.22.11.22.424 0 .534L8.267 11.755a.598.598 0 0 1-.534 0L.165 7.968a.299.299 0 0 1 0-.534l1.716-.858 5.317 2.659c.505.252 1.1.252 1.604 0l5.317-2.659z" />
+                    </svg>
+                </button>
+
+
+            </div>
+        </div>
+
+        <!-- Live Wind Modal -->
+        <div class="modal fade" id="windModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content overflow-hidden" style="border-radius: 12px; height: 80vh;">
+                    <div class="modal-header py-2" style="background: #f8fafc;">
+                        <h5 class="modal-title fs-6 fw-bold">Live Wind Visualization (Windy.com)</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-0 bg-dark">
+                        <!-- Windy Map focused on Indian Ocean -->
+                        <iframe width="100%" height="100%"
+                            src="https://embed.windy.com/embed2.html?lat=20.0&lon=78.0&detailLat=20.0&detailLon=78.0&width=650&height=450&zoom=5&level=surface&overlay=wind&product=ecmwf&menu=&message=&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=default&metricTemp=default&radarRange=-1"
+                            frameborder="0" style="display: block;"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bootstrap Bundle -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- Leaflet JS -->
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+        <script src="nav.js"></script>
+
+        <script>
+            const DB_NAME = "CaptainGeoDB";
+            const STORE_NAME = "features";
+            const EEZ_KEY = "india_eez_official";
+            const TILE_STORE = "osm_tiles";
+
+            if (typeof L === 'undefined') {
+                console.error("Map library failed to load.");
+                document.getElementById('connectionBadge').className = "badge bg-danger ms-2";
+                document.getElementById('connectionBadge').innerText = "Load Error";
+            }
+
+            const OfflineTileLayer = typeof L !== 'undefined' ? L.TileLayer.extend({
+                createTile: function (coords, done) {
+                    const tile = document.createElement('img');
+                    const url = this.getTileUrl(coords);
+                    tile.setAttribute('role', 'presentation');
+                    tile.setAttribute('alt', '');
+
+                    // 1. Try DB First (Offline compatible)
+                    getTileFromDB(url).then(cachedBlob => {
+                        if (cachedBlob) {
+                            tile.src = URL.createObjectURL(cachedBlob);
+                            done(null, tile);
+                        } else {
+                            if (navigator.onLine) {
+                                fetch(url).then(res => {
+                                    if (!res.ok) throw new Error("Net Error");
+                                    return res.blob();
+                                }).then(blob => {
+                                    saveTileToDB(url, blob);
+                                    tile.src = URL.createObjectURL(blob);
+                                    done(null, tile);
+                                }).catch(() => {
+                                    tile.src = url; // Fallback to direct load
+                                    done(null, tile);
+                                });
+                            } else {
+                                tile.alt = "Offline"; // Offline & No Cache
+                                done(null, tile);
+                            }
+                        }
+                    }).catch(e => {
+                        // DB Error Fallback
+                        tile.src = url;
+                        done(null, tile);
+                    });
+                    return tile;
+                }
+            }) : null;
+
+            let map;
+            let pfzLayerGroup, weatherLayerGroup;
+
+            function toggleLayer(type, isChecked) {
+                if (!map) return;
+                let layer;
+                switch (type) {
+                    case 'pfz': layer = pfzLayerGroup; break;
+                    case 'wind': layer = window.windLayer; break;
+                    case 'weather': layer = weatherLayerGroup; break;
+                    case 'sst': layer = window.sstLayer; break;
+                    case 'chlor': layer = window.chlorLayer; break;
+                }
+                if (layer) {
+                    if (isChecked) map.addLayer(layer);
+                    else map.removeLayer(layer);
+                }
+            }
+
+            function initMap() {
+                try {
+                    if (typeof L === 'undefined') return; // Exit if L missing
+
+                    // Pan-India Bounds
+                    const southWest = L.latLng(5.0, 65.0);
+                    const northEast = L.latLng(30.0, 98.0);
+                    const indiaBounds = L.latLngBounds(southWest, northEast);
+
+                    map = L.map('map', {
+                        center: [20.0, 78.0], // Center of India
+                        zoom: 5,
+                        minZoom: 4,
+                        maxBounds: indiaBounds,
+                        maxBoundsViscosity: 0.8,
+                        attributionControl: false
+                    });
+
+                    // 1. BASE MAP
+                    new OfflineTileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '© OpenStreetMap'
+                    }).addTo(map);
+
+                    // 2. LAYERS
+                    pfzLayerGroup = L.layerGroup().addTo(map);
+                    weatherLayerGroup = L.layerGroup().addTo(map);
+                    window.windLayer = L.layerGroup().addTo(map); // Init Global Wind Layer
+
+                    // 3. REAL SATELLITE DATA (NASA GIBS) - The "Accurate" Source for PFZ
+                    // Sea Surface Temperature
+                    const sstLayer = L.tileLayer.wms('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi', {
+                        layers: 'GHRSST_L4_MUR_Sea_Surface_Temperature',
+                        format: 'image/png',
+                        transparent: true,
+                        opacity: 0.5,
+                        attribution: 'NASA GIBS'
+                    });
+
+                    // Chlorophyll A (Fish Food Indicator)
+                    const chlorLayer = L.tileLayer.wms('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi', {
+                        layers: 'VIIRS_SNPP_Chlorophyll_A',
+                        format: 'image/png',
+                        transparent: true,
+                        opacity: 0.6,
+                        attribution: 'NASA GIBS'
+                    });
+
+                    // 3. Keep Global Refs for Toggle
+                    window.sstLayer = sstLayer;
+                    window.chlorLayer = chlorLayer;
+
+                    // Init default state
+                    // PFZ, Wind, Weather are added by default above.
+                    // SST, Chlor are NOT added by default.
+
+                    // LOAD CONTENT
+                    loadStaticLayers();
+                    loadStoredData();
+
+                    // UPDATE UI
+                    updateStatus(navigator.onLine);
+                    window.addEventListener('online', () => { updateStatus(true); downloadTNData(true); });
+                    window.addEventListener('offline', () => updateStatus(false));
+
+                    // --- Coordinate Display on Hover ---
+                    const coordControl = L.control({ position: 'bottomleft' });
+                    coordControl.onAdd = function (map) {
+                        const div = L.DomUtil.create('div', 'coordinate-info');
+                        div.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
+                        div.style.padding = '5px 10px';
+                        div.style.borderRadius = '5px';
+                        div.style.fontSize = '12px';
+                        div.style.fontWeight = 'bold';
+                        div.style.boxShadow = '0 0 5px rgba(0,0,0,0.2)';
+                        div.innerHTML = 'Hover over map';
+                        return div;
+                    };
+                    coordControl.addTo(map);
+
+                    map.on('mousemove', function (e) {
+                        document.querySelector('.coordinate-info').innerHTML = `Lat: ${lat} | Lng: ${lng}`;
+                    });
+
+                    // Update Center Coordinates on Move
+                    map.on('move', function () {
+                        const center = map.getCenter();
+                        const lat = center.lat.toFixed(4);
+                        const lng = center.lng.toFixed(4);
+                        const el = document.getElementById('centerLatLon');
+                        if (el) el.innerText = `${lat}, ${lng}`;
+                    });
+
+                    // Init Center Text
+                    const c = map.getCenter();
+                    const el = document.getElementById('centerLatLon');
+                    if (el) el.innerText = `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`;
+
+                } catch (err) {
+                    console.error("Map Init Error:", err);
+                    console.error("Map Init Error:", err);
+                }
+            }
+
+            function updateStatus(isOnline) {
+                const badge = document.getElementById('connectionBadge');
+                if (isOnline) { cardClass = "bg-success"; txt = "Online - Live"; }
+                else { cardClass = "bg-warning text-dark"; txt = "Offline Mode"; }
+                badge.className = `badge ${cardClass} ms-2`;
+                badge.innerText = txt;
+            }
+
+            function loadStaticLayers() {
+                try {
+                    const ports = [
+                        // --- East Coast ---
+                        { name: "Chennai Port", lat: 13.0827, lon: 80.2907, type: "Major" },
+                        { name: "Ennore Port (Kamarajar)", lat: 13.2667, lon: 80.3410, type: "Major" },
+                        { name: "Kattupalli Port", lat: 13.3100, lon: 80.3400, type: "Minor" },
+                        { name: "Visakhapatnam Port", lat: 17.6900, lon: 83.2800, type: "Major" },
+                        { name: "Paradip Port", lat: 20.2600, lon: 86.6700, type: "Major" },
+                        { name: "Haldia/Kolkata", lat: 22.0200, lon: 88.0600, type: "Major" },
+                        { name: "Thoothukudi (VOC)", lat: 8.7500, lon: 78.1700, type: "Major" },
+                        // --- West Coast ---
+                        { name: "Mumbai Port", lat: 18.9400, lon: 72.8600, type: "Major" },
+                        { name: "JNPT (Nhava Sheva)", lat: 18.9500, lon: 72.9500, type: "Major" },
+                        { name: "Kandla (Deendayal)", lat: 23.0000, lon: 70.2200, type: "Major" },
+                        { name: "Mormugao (Goa)", lat: 15.4100, lon: 73.8000, type: "Major" },
+                        { name: "New Mangalore", lat: 12.9200, lon: 74.8200, type: "Major" },
+                        { name: "Cochin Port", lat: 9.9600, lon: 76.2600, type: "Major" },
+                        // --- Others ---
+                        { name: "Rameswaram", lat: 9.2800, lon: 79.3000, type: "Fishing" },
+                        { name: "Kanyakumari", lat: 8.0780, lon: 77.5400, type: "Tourism/Fishing" },
+                        { name: "Porbandar", lat: 21.6400, lon: 69.6000, type: "Minor" }
+                    ];
+                    ports.forEach(port => {
+                        L.circleMarker([port.lat, port.lon], {
+                            radius: port.type === "Major" ? 8 : 6, fillColor: port.type === "Major" ? "#d63384" : "#6c757d",
+                            color: "#fff", weight: 2, fillOpacity: 0.8
+                        }).bindPopup(`<b>${port.name}</b><br>Type: ${port.type}`).addTo(portsLayer);
+                    });
+
+                    // Comprehensive Pan-India Shipping Lanes
+                    const indiaShippingLanes = [
+                        // 1. WEST COAST ROUTE (Gujarat -> Kerala)
+                        [
+                            [22.5, 69.5], [21.0, 70.0], [20.0, 71.0], // Gujarat Approaches
+                            [19.0, 72.0], // Off Mumbai
+                            [17.0, 72.5], // Off Ratnagiri
+                            [15.4, 73.2], // Off Goa
+                            [13.0, 74.0], // Off Mangalore
+                            [10.0, 75.5], // Off Cochin
+                            [8.0, 76.5],  // Approaching Trivandrum
+                            [7.5, 77.5]   // Joining Cape Comorin
+                        ],
+                        // 2. EAST COAST ROUTE (Bengal -> Tamil Nadu)
+                        [
+                            [21.0, 88.0], // Off Haldia/Kolkata
+                            [20.0, 87.0], // Off Paradip
+                            [17.6, 83.8], // Off Vizag
+                            [15.0, 80.8], // Off Andhra Coast
+                            [13.5, 80.6], // Off Ennore/Chennai
+                            [12.0, 80.2], // Off Pondicherry
+                            [10.5, 80.0], // Off Nagapattinam
+                            [9.0, 79.5],  // Palk Strait/Gulf of Mannar North
+                            [8.5, 78.5],  // Off Tuticorin
+                            [7.8, 77.8]   // Cape Comorin Junction
+                        ],
+                        // 3. INTERNATIONAL TRUNK
+                        [[6.0, 70.0], [5.8, 75.0], [5.5, 80.0], [5.8, 85.0], [6.0, 90.0]],
+                        // 4. ANDAMAN CONNECTOR
+                        [[13.0, 80.5], [11.5, 92.5]]
+                    ];
+
+                    indiaShippingLanes.forEach(route => {
+                        L.polyline(route, { color: '#6610f2', weight: 2, dashArray: '10, 5', opacity: 0.7 }).bindPopup("Major Shipping Lane").addTo(lanesLayer);
+                    });
+
+                    // Indicative 12NM Zone (Simulated for Key Regions)
+                    const zone12nm = [
+                        // TN Coast
+                        [[13.4, 80.4], [13.0, 80.35], [11.7, 79.85], [10.7, 79.95], [9.3, 79.4], [8.7, 78.3], [8.0, 77.6]],
+                        // Mumbai Coast
+                        [[19.5, 72.6], [19.0, 72.7], [18.5, 72.8]]
+                    ];
+                    zone12nm.forEach(z => {
+                        L.polyline(z, { color: '#20c997', weight: 1, dashArray: '3, 6', opacity: 0.6 }).bindPopup("Approx. 12 NM Territorial Water Limit").addTo(zone12nmLayer);
+                    });
+
+                } catch (e) { console.error("Static Layer Error", e); }
+            }
+            // --- AUTOMATED SYNC SYSTEM ---
+            // Replaces manual 'Download' button with 5-second auto-refresh
+
+            let syncInterval;
+
+            function startAutoSync() {
+                // Initial Fetch
+                if (navigator.onLine) downloadTNData(true); // silent mode
+
+                // Set Interval (5 Seconds)
+                syncInterval = setInterval(() => {
+                    if (navigator.onLine) {
+                        downloadTNData(true);
+                        updateSyncBadge("Syncing...", "warning");
+                    }
+                }, 5000 * 60); // adjusted to 5 mins to avoid api banning
+            }
+
+            // Consolidated Data Fetcher
+            async function downloadTNData(silent = false) {
+                if (!navigator.onLine) return;
+
+                try {
+                    // 1. EEZ Check (Only fetch if missing to save bandwidth)
+                    const cachedEEZ = await getFromDB(EEZ_KEY);
+                    if (!cachedEEZ) {
+                        // Use India BBOX for WFS
+                        const wfsUrl = "https://geo.vliz.be/geoserver/MarineRegions/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=eez_boundaries&outputFormat=json&bbox=65,5,100,25";
+                        const res = await fetch(wfsUrl);
+                        if (res.ok) {
+                            const json = await res.json();
+                            await saveToDB(EEZ_KEY, json);
+                            if (!eezLayer.getLayers().length) eezLayer.addData(json);
+                        }
+                    }
+
+                    // 2. Weather & Alerts (Always Fresh)
+                    await fetchIncoisData(true);
+
+                    if (silent) {
+                        updateSyncBadge("Live", "success");
+                        console.log("Auto-Sync: Data Updated " + new Date().toLocaleTimeString());
+                    } else {
+                        alert("Data Synced!");
+                    }
+
+                } catch (err) {
+                    console.error("Auto-Sync Failed", err);
+                    updateSyncBadge("Sync Error", "danger");
+                }
+            }
+
+            function updateSyncBadge(text, color) {
+                const badge = document.getElementById('syncStatusBadge');
+                if (badge) {
+                    badge.className = `badge bg-${color} ms-2`;
+                    badge.innerText = text;
+                }
+            }
+
+            // Init
+            document.addEventListener('DOMContentLoaded', () => {
+                initMap();
+                startAutoSync();
+            });
+
+            async function loadStoredData() {
+                try {
+                    const cachedEEZ = await getFromDB(EEZ_KEY);
+                    if (cachedEEZ) eezLayer.addData(cachedEEZ);
+
+                    // Unified Data Loader (Handles both Online & Offline logic)
+                    fetchIncoisData();
+                } catch (e) {
+                    console.error("Load Data Error", e);
+                }
+            }
+
+
+            async function fetchIncoisData(forceRefresh = false) {
+                // 1. Weather Data Container
+                let weatherAlerts = [];
+                let marineData = [];
+
+                // Setup Wind Layer
+                if (!window.windLayer) window.windLayer = L.layerGroup().addTo(map);
+                window.windLayer.clearLayers();
+
+                // A. Try Online Fetch (Weather)
+                if (navigator.onLine) {
+                    try {
+                        const locs = [
+                            { name: "Chennai Coast", lat: 13.1, lon: 80.4 },
+                            { name: "Vizag Coast", lat: 17.6, lon: 83.3 },
+                            { name: "Mumbai Coast", lat: 18.9, lon: 72.8 },
+                            { name: "Kerala Coast", lat: 9.9, lon: 76.2 },
+                            { name: "Gujarat Coast", lat: 21.0, lon: 70.0 },
+                            { name: "Kolkata/Haldia", lat: 21.5, lon: 88.0 },
+                            { name: "Andaman", lat: 11.6, lon: 92.7 },
+                            { name: "Lakshadweep", lat: 10.5, lon: 72.6 }
+                        ];
+
+                        // Fetch Wave Height + Wind Speed/Dir
+                        const promises = locs.map(l =>
+                            fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${l.lat}&longitude=${l.lon}&current=wave_height,wind_wave_height,swell_wave_height,wind_speed_10m,wind_direction_10m&timezone=auto`)
+                                .then(r => r.json())
+                                .then(data => ({ ...l, data: data.current }))
+                        );
+
+                        marineData = await Promise.all(promises);
+
+                        // Save Fresh Cache (Raw Data)
+                        localStorage.setItem('india_incois_cache', JSON.stringify({
+                            timestamp: new Date(),
+                            marineData: marineData
+                        }));
+
+                    } catch (e) { console.error("Weather API Error", e); }
+                }
+
+                // B. Offline Fallback (Load Raw Data from Cache)
+                if (marineData.length === 0) {
+                    const cached = localStorage.getItem('india_incois_cache');
+                    if (cached) {
+                        try {
+                            const cData = JSON.parse(cached);
+                            if (cData.marineData && Array.isArray(cData.marineData)) {
+                                marineData = cData.marineData;
+                                console.log("Restored marine data from cache.");
+                            }
+                        } catch (err) { }
+                    }
+                }
+
+                // C. Process Data (Common for both Online & Offline)
+                if (marineData.length > 0) {
+                    marineData.forEach(res => {
+                        if (!res.data) return;
+                        const h = res.data.wave_height;
+                        const ws = res.data.wind_speed_10m;
+                        const wd = res.data.wind_direction_10m;
+
+                        // 1. Alert Logic
+                        if (h >= 2.5) {
+                            weatherAlerts.push({
+                                id: Date.now() + Math.random(), type: "danger", name: `High Waves: ${res.name}`,
+                                radius: 30000, center: [res.lat, res.lon],
+                                description: `Critical Wave Height: ${h}m. Avoid Area.`, color: "#dc3545"
+                            });
+                        } else if (h >= 1.5) {
+                            weatherAlerts.push({
+                                id: Date.now() + Math.random(), type: "danger", name: `Moderate Sea: ${res.name}`,
+                                radius: 25000, center: [res.lat, res.lon],
+                                description: `Wave Height: ${h}m. Caution Advised.`, color: "#fd7e14"
+                            });
+                        }
+
+                        // 2. Wind Arrow Marker
+                        const rotation = (wd + 180) % 360;
+                        const arrowIcon = L.divIcon({
+                            className: 'wind-arrow-icon',
+                            html: `<div style="transform: rotate(${rotation}deg); width: 24px; height: 24px; text-align: center;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="${ws > 30 ? '#dc3545' : '#0d6efd'}" class="bi bi-arrow-up" viewBox="0 0 16 16">
+                                        <path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5"/>
+                                        </svg>
+                                    </div>
+                                    <div style="font-size:10px; font-weight:bold; color:black; text-shadow:0 0 2px white; text-align:center; margin-top:-5px;">${Math.round(ws)}kph</div>`,
+                            iconSize: [24, 34],
+                            iconAnchor: [12, 12]
+                        });
+
+                        L.marker([res.lat, res.lon], { icon: arrowIcon })
+                            .bindPopup(`<strong>${res.name}</strong><br>Wind Speed: ${ws} km/h<br>Direction: ${wd}° (From)<br>Wave Height: ${h}m`)
+                            .addTo(window.windLayer);
+                    });
+                }
+
+                // 2. PFZ Logic
+
+                function parseDMS(dmsStr) {
+                    if (dmsStr === null || dmsStr === undefined) return null;
+                    // If already a number (from JSON upload), return it
+                    if (typeof dmsStr === 'number') return dmsStr;
+                    // If string is numeric (e.g. "12.34"), return parsed float
+                    if (!isNaN(parseFloat(dmsStr)) && isFinite(dmsStr) && !dmsStr.trim().includes(' ')) return parseFloat(dmsStr);
+
+                    const parts = dmsStr.trim().split(/\s+/);
+                    if (parts.length < 4) return null;
+
+                    const deg = parseFloat(parts[0]);
+                    const min = parseFloat(parts[1]);
+                    const sec = parseFloat(parts[2]);
+                    const dir = parts[3].toUpperCase();
+
+                    let decimal = deg + (min / 60) + (sec / 3600);
+                    if (dir === 'S' || dir === 'W') decimal = decimal * -1;
+                    return decimal;
+                }
+
+                let tnPfzRaw = [];
+
+                // --- CUSTOM ZONES FROM LOCALSTORAGE ---
+                // Always load this, strictly from storage, to prevent "removal" on reload
+                const customPfzData = localStorage.getItem('PFZ_CUSTOM_ZONES');
+                if (customPfzData) {
+                    try {
+                        const parsedCustom = JSON.parse(customPfzData);
+                        if (parsedCustom && parsedCustom.length > 0) {
+                            tnPfzRaw = parsedCustom.map(z => ({
+                                ...z,
+                                lat: z.latDec,
+                                lon: z.lonDec
+                            }));
+                            console.log("Loaded " + tnPfzRaw.length + " custom PFZ zones from upload.");
+                        }
+                    } catch (e) { console.error("Custom PFZ Parse Error", e); }
+                }
+
+                const pfzData = tnPfzRaw.map((p, i) => {
+                    return {
+                        id: 300 + i,
+                        type: "pfz",
+                        name: `PFZ: Off ${p.loc}`,
+                        description: `<b>Distance:</b> ${p.dist} (${p.dir})<br><b>Depth:</b> ${p.depth}`,
+                        color: "#FFFF00",
+                        // Create a small "Area" or Point for this listing
+                        coordinates: [[parseDMS(p.lat), parseDMS(p.lon)]]
+                    };
+                });
+
+                renderDataToMap(pfzData, weatherAlerts);
+            }
+
+            function renderDataToMap(pfz, weather) {
+                pfzLayerGroup.clearLayers(); weatherLayerGroup.clearLayers();
+                pfz.forEach(z => {
+                    let layer;
+
+                    // Check if it's a point (Single Coordinate) or a Line/Area
+                    if (z.coordinates && z.coordinates.length === 1) {
+                        // IS A POINT (New Data Format) - Render as Wavy Line Icon
+                        const point = z.coordinates[0];
+
+                        const waveIcon = L.divIcon({
+                            className: 'custom-wave-icon',
+                            html: `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="${z.color || '#FFFF00'}" class="bi bi-dot" viewBox="0 0 16 16" style="filter: drop-shadow(1px 1px 1px rgba(0,0,0,0.5));">
+                                      <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/>
+                                    </svg>`,
+                            iconSize: [30, 30],
+                            iconAnchor: [15, 15]
+                        });
+
+                        layer = L.marker(point, { icon: waveIcon })
+                            .bindPopup(`<strong>INCOIS PFZ Advisory</strong><br>${z.name}<br>${z.description}`);
+
+                    } else {  // IS A LINE (Legacy/Simulated Format)
+                        // 1. Black Backing (Outline)
+                        const backing = L.polyline(z.coordinates, {
+                            color: "black",
+                            weight: 6,
+                            opacity: 0.9,
+                            lineCap: 'round',
+                            lineJoin: 'round'
+                        });
+                        pfzLayerGroup.addLayer(backing);
+
+                        // 2. Yellow Dotted Overlay
+                        layer = L.polyline(z.coordinates, {
+                            color: z.color, // Yellow
+                            weight: 3,
+                            opacity: 1,
+                            dashArray: '0, 5', // Dotted
+                            lineCap: 'round'
+                        }).bindPopup(`<strong>INCOIS PFZ Advisory</strong><br>${z.name}<br>${z.description}`);
+                    }
+
+                    pfzLayerGroup.addLayer(layer);
+                });
+                weather.forEach(w => {
+                    const c = L.circle(w.center, { color: w.color, fillColor: w.color, fillOpacity: 0.4, radius: w.radius }).bindPopup(`<strong>INCOIS WEATHER WARNING</strong><br>${w.name}<br><span class="text-danger">${w.description}</span>`);
+                    weatherLayerGroup.addLayer(c);
+                });
+            }
+
+
+
+            // --- UNIVERSAL INDEXED DB UTILS ---
+            function openDB() {
+                return new Promise((resolve, reject) => {
+                    if (!('indexedDB' in window)) { reject("IndexedDB not supported"); return; }
+                    const req = indexedDB.open(DB_NAME, 2);
+                    req.onupgradeneeded = e => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+                        if (!db.objectStoreNames.contains(TILE_STORE)) db.createObjectStore(TILE_STORE);
+                    };
+                    req.onsuccess = e => resolve(e.target.result);
+                    req.onerror = e => reject(e);
+                });
+            }
+
+            async function saveToDB(key, data) { try { const db = await openDB(); const tx = db.transaction(STORE_NAME, "readwrite"); tx.objectStore(STORE_NAME).put(data, key); } catch (e) { } }
+            async function getFromDB(key) { try { const db = await openDB(); return new Promise(r => { const tx = db.transaction(STORE_NAME, "readonly"); const req = tx.objectStore(STORE_NAME).get(key); req.onsuccess = () => r(req.result); req.onerror = () => r(null); }); } catch (e) { return null; } }
+            async function saveTileToDB(url, blob) { try { const db = await openDB(); const tx = db.transaction(TILE_STORE, "readwrite"); tx.objectStore(TILE_STORE).put(blob, url); } catch (e) { } }
+            async function getTileFromDB(url) { try { const db = await openDB(); return new Promise(r => { const tx = db.transaction(TILE_STORE, "readonly"); const req = tx.objectStore(TILE_STORE).get(url); req.onsuccess = () => r(req.result); req.onerror = () => r(null); }); } catch (e) { return null; } }
+
+
+        </script>
+</body>
+
+</html>

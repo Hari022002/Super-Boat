@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload PFZ Data - Owner</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- SheetJS for Excel Parsing -->
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .hero {
+            height: 120px;
+            background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: -100px auto 60px;
+            padding: 0 16px;
+        }
+
+        .upload-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px dashed #cbd5e1;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .upload-card:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .preview-table {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            margin-top: 24px;
+        }
+
+        .status-badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .status-valid {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-invalid {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero"></div>
+
+    <div class="page-container">
+        <div style="text-align:center;margin-bottom:24px">
+            <img src="image.png" alt="SuperBoat Logo" height="60">
+        </div>
+
+        <div class="card p-3 border-0 shadow-sm" style="border-radius: 18px;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Upload Shipping Zones (PFZ)</h2>
+                    <p class="text-muted small mb-0">Upload an Excel file to automatically mark PFZ on the Captain's Map
+                    </p>
+                </div>
+                <a href="owner_dashboard.html" class="btn btn-secondary">← Back</a>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <input type="file" id="fileInput" accept=".xlsx, .xls, .csv" multiple style="display: none;"
+                        onchange="handleFiles(event)">
+                    <div class="upload-card" onclick="document.getElementById('fileInput').click()">
+                        <div class="mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="#94a3b8"
+                                class="bi bi-cloud-arrow-up-fill" viewBox="0 0 16 16">
+                                <path
+                                    d="M8 2a5.53 5.53 0 0 0-3.594 1.042A3.377 3.377 0 0 0 0 7a3.377 3.377 0 0 0 .445 1.637 2.62 2.62 0 0 0-.445-3 5.53 5.53 0 0 1 8-2z" />
+                                <path
+                                    d="M8 2a5.53 5.53 0 0 0-3.594 1.042 3.377 3.377 0 0 0-.445 4.958 5.53 5.53 0 0 0 0-.445 1.637 2.62 2.62 0 0 0-.445-3 5.53 5.53 0 0 1 8-2zM4.118 4L4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4H2.5z" />
+                            </svg>
+                        </div>
+                        <h5 class="fw-bold text-dark">Click to Upload Excel Files</h5>
+                        <p class="text-muted small">Supported formats: .xlsx, .xls (Max 15 files)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="d-flex justify-content-end mb-3" id="actionBar" style="display: none !important;">
+                <button class="btn btn-primary" onclick="saveZones()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-save me-2" viewBox="0 0 16 16">
+                        <path
+                            d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.646-2.647a.5.5 0 0 1 .708.708l-3.5 3.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 .5.5z" />
+                    </svg>
+                    Save & Update Map
+                </button>
+            </div>
+
+            <!-- Preview Table -->
+            <div class="preview-table table-responsive" id="previewContainer" style="display: none;">
+                <table class="table table-hover mb-0" id="zonesTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="py-3 px-4">Location Name</th>
+                            <th class="py-3 px-4">Coordinates (Raw)</th>
+                            <th class="py-3 px-4">Parsed (Decimal)</th>
+                            <th class="py-3 px-4">Distance</th>
+                            <th class="py-3 px-4">Depth</th>
+                            <th class="py-3 px-4">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Rows will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div> <!-- End Card -->
+
+    </div>
+
+    <!-- Bootstrap Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+
+    <script>
+        let parsedData = [];
+
+        function handleFiles(event) {
+            const files = Array.from(event.target.files);
+            if (files.length === 0) return;
+
+            if (files.length > 15) {
+                alert("Please upload a maximum of 15 files at a time.");
+                return;
+            }
+
+            // Clear previous session data if starting fresh upload? 
+            // The user asked to "add that 15 excel sheets", implying bulk upload.
+            // Let's keep existing parsedData in the table if they upload more in chunks, 
+            // OR we can clear table if this is a fresh "Select Files" action.
+            // Usually valid UX is: New selection = New list. Append button for adding more.
+            // For simplicity: We will clear current table view but process all selected keys.
+            parsedData = [];
+            document.getElementById('tableBody').innerHTML = '';
+
+            let processedCount = 0;
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+
+                    // 1. Convert to Array of Arrays to find the header row
+                    const rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+                    let headerRowIndex = 0;
+                    for (let i = 0; i < Math.min(rawData.length, 10); i++) {
+                        const rowStr = JSON.stringify(rawData[i]).toLowerCase();
+                        if (rowStr.includes('latitude') || rowStr.includes('from the coast of')) {
+                            headerRowIndex = i;
+                            break;
+                        }
+                    }
+
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { range: headerRowIndex });
+                    processData(jsonData, file.name);
+
+                    processedCount++;
+                    if (processedCount === files.length) {
+                        // All done
+                        document.getElementById('fileInput').value = ""; // Reset input
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function processData(data, fileName) {
+            // parsedData = []; // Don't clear, append!
+            const tbody = document.getElementById('tableBody');
+
+            // Add a separator row if multiple files
+            const trSep = document.createElement('tr');
+            trSep.className = "table-light fw-bold";
+            trSep.innerHTML = `<td colspan="6" class="text-primary smaller">File: ${fileName}</td>`;
+            tbody.appendChild(trSep);
+
+            for (const row of data) {
+
+                const rowStr = JSON.stringify(row).toLowerCase();
+                if (rowStr.includes('abbreviation:')) {
+                    console.log("Footer detected (ABBREVIATION), stopping processing.");
+                    break;
+                }
+
+                const normRow = {};
+                Object.keys(row).forEach(k => normRow[k.toLowerCase().trim()] = row[k]);
+
+                const loc = normRow['from the coast of'] || normRow['loc'] || normRow['location'] || normRow['place'] || 'Unknown';
+                const latRaw = normRow['latitude (dms)'] || normRow['lat'] || normRow['latitude'] || '-';
+                const lonRaw = normRow['longitude (dms)'] || normRow['lon'] || normRow['long'] || normRow['longitude'] || '-';
+                const dist = normRow['(km)'] || normRow['dist'] || normRow['distance'] || '-';
+                const depth = normRow['(mtr)'] || normRow['depth'] || '-';
+                const dir = normRow['direction'] || normRow['dir'] || '-';
+
+                const latDec = parseDMS(latRaw);
+                const lonDec = parseDMS(lonRaw);
+
+                const isValid = latDec !== null && lonDec !== null;
+
+                const item = {
+                    loc, dir, dist, depth,
+                    latRaw, lonRaw,
+                    lat: latDec, lon: lonDec,
+                    isValid
+                };
+                parsedData.push(item);
+
+                // Add to table
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-4">${loc}</td>
+                    <td class="px-4 text-muted small">${latRaw} <br> ${lonRaw}</td>
+                    <td class="px-4 fw-mono small">${isValid ? `${latDec.toFixed(4)}, ${lonDec.toFixed(4)}` : '-'}</td>
+                    <td class="px-4">${dist}</td>
+                    <td class="px-4">${depth}</td>
+                    <td class="px-4">
+                        <span class="status-badge ${isValid ? 'status-valid' : 'status-invalid'}">
+                            ${isValid ? 'Valid' : 'Invalid Coords'}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            document.getElementById('previewContainer').style.display = 'block';
+            document.getElementById('actionBar').style.display = 'flex';
+        }
+
+        function parseDMS(dmsStr) {
+            if (!dmsStr) return null;
+            // Check if already decimal
+            if (typeof dmsStr === 'number') return dmsStr;
+            if (!isNaN(parseFloat(dmsStr)) && isFinite(dmsStr) && !dmsStr.toString().includes(' ')) return parseFloat(dmsStr);
+
+            // DMS format: "11 1 45 N" or "11° 1' 45" N"
+            // Clean string: remove symbols
+            const clean = dmsStr.toString().replace(/[°'"]/g, '').trim();
+            const parts = clean.split(/\s+/);
+
+            if (parts.length < 3) return null; // Need at least Deg Min Sec
+
+            let deg = parseFloat(parts[0]);
+            let min = parseFloat(parts[1]);
+            let sec = parseFloat(parts[2]);
+            let dir = parts.length > 3 ? parts[3].toUpperCase() : '';
+
+            // Handle potential mixed formats
+            if (isNaN(deg)) return null;
+            if (isNaN(min)) min = 0;
+            if (isNaN(sec)) sec = 0;
+
+            let decimal = deg + (min / 60) + (sec / 3600);
+
+            if (dir === 'S' || dir === 'W') decimal = decimal * -1;
+
+            return decimal;
+        }
+
+        function saveZones() {
+            const validZones = parsedData.filter(d => d.isValid).map(d => ({
+                loc: d.loc,
+                dir: d.dir,
+                dist: d.dist,
+                depth: d.depth,
+                lat: d.latRaw, // save raw for display
+                lon: d.lonRaw,
+                latDec: d.lat, // save decimal for mapping
+                lonDec: d.lon
+            }));
+
+            if (validZones.length === 0) {
+                alert("No valid zones to save.");
+                return;
+            }
+
+            // Retrieve Existing Data (Handle Legacy Chunks to Migrate back to Flat if needed, or just append)
+            let existing = [];
+
+            // 1. Check for Meta/Chunks (Migration Read)
+            const meta = JSON.parse(localStorage.getItem('PFZ_META'));
+            if (meta && meta.chunks > 0) {
+                for (let i = 1; i <= meta.chunks; i++) {
+                    const chunk = JSON.parse(localStorage.getItem(`PFZ_CUSTOM_ZONES_${i}`)) || [];
+                    existing = existing.concat(chunk);
+                    // Cleanup chunks as we are flattening
+                    localStorage.removeItem(`PFZ_CUSTOM_ZONES_${i}`);
+                }
+                localStorage.removeItem('PFZ_META'); // Clear meta
+            } else {
+                // 2. Standard Read
+                const legacy = JSON.parse(localStorage.getItem('PFZ_CUSTOM_ZONES'));
+                if (Array.isArray(legacy)) existing = legacy;
+            }
+
+            const combined = [...existing, ...validZones];
+
+            try {
+                // Save Flat
+                localStorage.setItem('PFZ_CUSTOM_ZONES', JSON.stringify(combined));
+
+                console.log("Action: Save PFZ Zones", {
+                    newZonesCount: validZones.length,
+                    totalZonesCount: combined.length,
+                    timestamp: new Date().toISOString()
+                });
+                console.log("PFZ Data Saved:", combined);
+
+                alert(`Successfully added ${validZones.length} new zones. Total: ${combined.length}.`);
+
+                // Reset UI
+                parsedData = [];
+                document.getElementById('tableBody').innerHTML = '';
+                document.getElementById('previewContainer').style.display = 'none';
+                document.getElementById('actionBar').style.display = 'none';
+
+            } catch (e) {
+                console.error(e);
+                if (e.name === 'QuotaExceededError') {
+                    alert("Storage Quota Exceeded! The current data is too large for the browser storage.");
+                } else {
+                    alert("Error saving data.");
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

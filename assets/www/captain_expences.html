@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Expenses</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #eef2f7;
+            font-family: system-ui
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        .hero {
+            height: 120px;
+            background: linear-gradient(180deg, #0d5bd8, #0b4fb8)
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: -100px auto 60px;
+            padding: 0 16px
+        }
+
+        .main-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, .15)
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column
+        }
+
+        .form-group.full {
+            grid-column: span 2
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 6px
+        }
+
+        .form-group input,
+        .form-group select {
+            border: 1px solid #ccd6e0;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .upload-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8fafc
+        }
+
+        .avatar {
+            width: 342px;
+            height: 560px;
+            object-fit: fit
+        }
+
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .25);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #1974fd
+        }
+
+        .waves {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #1e92ff;
+            position: relative;
+            overflow: hidden
+        }
+
+        .waves::before,
+        .waves::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -75%)
+        }
+
+        .waves::before {
+            background: #fff;
+            border-radius: 45%;
+            animation: wave 5s linear infinite
+        }
+
+        .waves::after {
+            background: rgba(255, 255, 255, .5);
+            border-radius: 40%;
+            animation: wave 10s linear infinite
+        }
+
+        @keyframes wave {
+            to {
+                transform: translate(-50%, -75%) rotate(360deg)
+            }
+        }
+
+        @media(max-width:768px) {
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+
+            .form-group.full {
+                grid-column: span 1
+            }
+
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table th,
+            table td {
+                font-size: 13px;
+                white-space: nowrap;
+            }
+        }
+
+        .table thead {
+            background-color: #ced4dc;
+            color: #000000;
+        }
+
+        .table thead th {
+            background-color: #ced4dc;
+            color: #000000;
+            border: none;
+            padding: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        html,
+        body {
+            overflow-x: hidden;
+        }
+
+
+        .preview-img,
+        .upload-box img {
+            max-width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            margin: auto;
+        }
+
+        .error-message {
+            display: none;
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-group input.error,
+        .form-group sel ect.error,
+        .form-group textarea.error {
+            border: 1px solid #dc3545;
+        }
+
+        .form-group input:focus.error,
+        .form-group select:focus.error,
+        .form-group textarea:focus.error {
+            box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+        }
+
+        .upload-box.error {
+            border-color: #dc3545;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-group {
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .page-header {
+                flex-wrap: nowrap;
+            }
+
+            .search-group {
+                width: 380px;
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .page-header h4 {
+                order: 1;
+                flex: 1;
+                margin-bottom: 0;
+            }
+
+            .add-btn {
+                order: 2;
+            }
+
+            .search-group {
+                order: 3;
+                width: 100%;
+            }
+
+            .date-filter-group {
+                order: 4;
+                width: 100%;
+                margin-top: 10px;
+                justify-content: space-between;
+            }
+
+            .date-filter-group input {
+                width: 48%;
+            }
+        }
+
+        /* Modal Detail Styles */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .detail-box {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .detail-title {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 15px;
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        .date-filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero"></div>
+
+    <div class="page-container">
+        <div class="header_image" style="text-align:center;margin-bottom:24px">
+            <img src="image.png" alt="SuperBoat Logo" height="60">
+        </div>
+        <div class="main-card">
+
+            <section id="listSection">
+                <div class="page-header">
+                    <h4 class="mb-0">Expenses</h4>
+
+                    <div class="date-filter-group">
+                        <input type="text" id="dateFrom" class="form-control" placeholder="From Date"
+                            onfocus="(this.type='date')" onblur="(this.value ? this.type='date' : this.type='text')"
+                            onchange="render()" style="height: 38px;">
+                        <span class="text-muted d-none d-md-inline">-</span>
+                        <input type="text" id="dateTo" class="form-control" placeholder="To Date"
+                            onfocus="(this.type='date')" onblur="(this.value ? this.type='date' : this.type='text')"
+                            onchange="render()" style="height: 38px;">
+                    </div>
+
+                    <div class="position-relative search-group">
+                        <input type="text" id="searchInput" class="form-control ps-5" placeholder="Search..."
+                            oninput="render()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+                            class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3"
+                            viewBox="0 0 16 16">
+                            <path
+                                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                        </svg>
+                    </div>
+                    <button class="btn btn-outline-primary d-none" id="btnAssign" onclick="openAssignModal()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            class="bi bi-folder-symlink me-2" viewBox="0 0 16 16">
+                            <path
+                                d="m11.798 8.217-3.187 2.941a.5.5 0 1 1-.711-.706l2.356-2.176H1.5a.5.5 0 0 1 0-1h8.756l-2.356-2.176a.5.5 0 1 1 .711-.706l3.187 2.941a.5.5 0 0 1 0 .706" />
+                            <path
+                                d="m3.843 8.329-3.235 2.986a.5.5 0 0 0 0 .706l3.235 2.986a.5.5 0 0 0 .73-.678l-2.422-2.235h11.235a.5.5 0 0 0 0-1H2.15l2.422-2.235a.5.5 0 0 0-.73-.678z"
+                                style="display:none" />
+                        </svg>
+                        Assign to Trip
+                    </button>
+                    <button class="btn btn-primary add-btn" onclick="openAdd()">+ Add</button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="checkAll" onchange="toggleAll(this)"></th>
+                                <th>Id</th>
+                                <th>Transaction Type</th>
+                                <th>Category</th>
+                                <th>Expense Type</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th style="text-align: center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenseTable"></tbody>
+                    </table>
+                </div>
+                <ul id="pagination" class="pagination justify-content-end mt-3"></ul>
+            </section>
+
+            <section id="addSection" class="hidden">
+                <div class="d-flex justify-content-between mb-3">
+                    <h4>Add Expense</h4>
+                    <button type="button" class="btn btn-secondary" onclick="openList()">← Back</button>
+                </div>
+
+                <form onsubmit="saveExpense(event)" id="addForm" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Transaction Type <span class="text-danger">*</span></label>
+                            <select id="transactionType" class="form-control" required>
+                                <option value="" selected disabled>Select Transaction Type</option>
+                                <option value="Credit">Credit</option>
+                                <option value="Debit">Debit</option>
+                            </select>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Category <span class="text-danger">*</span></label>
+                            <select id="category" class="form-control" required>
+                                <option value="" selected disabled>Select Category</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="Catchment">Catchment</option>
+                                <option value="Investment">Investment</option>
+                            </select>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Expense Type <span class="text-danger">*</span></label>
+                            <input id="type" class="form-control" required>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Amount <span class="text-danger">*</span></label>
+                            <input id="amount" type="number" class="form-control" required>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Image <span class="text-danger">*</span></label>
+                            <div class="upload-box" id="addUploadBox" onclick="imgInput.click()">
+                                <input type="file" id="imgInput" hidden accept="image/*" onchange="previewImage(event)">
+                                <div class="upload-content" id="uploadContent">
+                                    <div class="upload-icon">☁️</div>
+                                    <p class="upload-title">Upload your attachments</p>
+                                    <p class="upload-sub">Drag and drop your files here</p>
+                                    <p class="upload-types">PNG · JPG · JPEG</p>
+                                </div>
+                                <img id="imgPreview" class="avatar" style="display:none;margin:auto;" />
+                            </div>
+                            <div class="error-message" id="addImageError">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                Please upload an image
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <button type="button" class="btn btn-danger" onclick="openList()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="editSection" class="hidden">
+                <div class="d-flex justify-content-between mb-3">
+                    <h4>Edit Expense</h4>
+                    <button type="button" class="btn btn-secondary" onclick="openList()">← Back</button>
+                </div>
+
+                <form onsubmit="updateExpense(event)" id="editForm" novalidate>
+                    <input type="hidden" id="editId">
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Transaction Type <span class="text-danger">*</span></label>
+                            <select id="eTransactionType" class="form-control" required>
+                                <option value="" selected disabled>Select Transaction Type</option>
+                                <option value="Credit">Credit</option>
+                                <option value="Debit">Debit</option>
+                            </select>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Category <span class="text-danger">*</span></label>
+                            <select id="eCategory" class="form-control" required>
+                                <option value="" selected disabled>Select Category</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="Catchment">Catchment</option>
+                                <option value="Investment">Investment</option>
+                            </select>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Expense Type <span class="text-danger">*</span></label>
+                            <input id="eType" class="form-control" required>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Amount <span class="text-danger">*</span></label>
+                            <input id="eAmount" type="number" class="form-control" required>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Image <span class="text-danger">*</span></label>
+                            <div class="upload-box" id="editUploadBox" onclick="imgEdit.click()">
+                                <input type="file" id="imgEdit" hidden accept="image/*" onchange="previewEdit(event)">
+                                <div id="editPreview"></div>
+                            </div>
+                            <div class="error-message" id="editImageError">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                Please upload an image
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <button type="button" class="btn btn-danger" onclick="openList()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </div>
+                </form>
+            </section>
+
+        </div>
+    </div>
+
+    <div class="modal fade" id="viewModal">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Expense Details</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body p-0">
+                    <img id="vImg" class="img-fluid" style="width: 100%; height: auto; display: block;padding: 20px;" />
+                </div>
+
+                <div class="modal-footer border-0 d-flex justify-content-end pt-0">
+                    <button class="btn btn-success" onclick="downloadExpenseImage()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            class="bi bi-download me-2" viewBox="0 0 16 16">
+                            <path
+                                d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5" />
+                            <path
+                                d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z" />
+                        </svg> Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="mb-3 text-danger">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                            class="bi bi-trash3" viewBox="0 0 16 16">
+                            <path
+                                d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5ZM11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H2.506a.58.58 0 0 0-.01 0H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1h-.995a.59.59 0 0 0-.01 0H11Zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5h9.916Zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47ZM8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5Z" />
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Are you sure?</h5>
+                    <p class="text-muted mb-4">You want to delete this expense?</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="assignModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Assign to Trip</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted mb-3">Assign <strong class="text-primary" id="assignCount">0</strong> selected
+                        expenses to a trip grouping.</p>
+                    <div class="form-group mb-3">
+                        <label class="fw-bold small mb-2">Select Trip</label>
+                        <select id="assignTripSelect" class="form-control">
+                            <option value="" disabled selected>Loading trips...</option>
+                        </select>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-primary" onclick="confirmAssignment()">Assign & Group</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="mb-3 text-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                            class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Success!</h5>
+                    <p class="text-muted mb-4" id="successMessage">Operation completed successfully.</p>
+                    <div class="d-flex justify-content-center">
+                        <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pageLoader" class="loader-overlay hidden">
+        <div class="loader">
+            <div class="waves"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+
+    <script>
+        let allowSubmit = false;
+
+        const KEY = "EXPENSES"
+        const PAGE_LIMIT = 5;
+        let currentPage = 1;
+
+        let addImg = "", editImg = ""
+        let deleteTargetId = null;
+        const loader = document.getElementById("pageLoader")
+        const show = () => loader.classList.remove("hidden")
+        const hide = () => loader.classList.add("hidden")
+
+        function openAdd() {
+            // Allow adding expenses anytime
+            show();
+            setTimeout(() => {
+                listSection.classList.add("hidden");
+                addSection.classList.remove("hidden");
+                hide()
+            }, 300)
+            console.log("Opened Add Section");
+        }
+
+        function openList() {
+            show();
+            setTimeout(() => {
+                addSection.classList.add("hidden");
+                editSection.classList.add("hidden");
+                listSection.classList.remove("hidden");
+                render();
+                hide()
+            }, 300)
+            console.log("Opened List Section");
+        }
+
+        function validateForm(formId, imgData) {
+            let isValid = true;
+            const form = document.getElementById(formId);
+            const inputs = form.querySelectorAll('input[required], select[required]');
+
+            inputs.forEach(input => {
+                const errorMsg = input.nextElementSibling;
+                if (!input.value.trim()) {
+                    input.classList.add('error');
+                    if (errorMsg && errorMsg.classList.contains('error-message')) {
+                        errorMsg.style.display = 'flex';
+                    }
+                    isValid = false;
+                } else {
+                    input.classList.remove('error');
+                    if (errorMsg && errorMsg.classList.contains('error-message')) {
+                        errorMsg.style.display = 'none';
+                    }
+                }
+
+                input.addEventListener('input', function () {
+                    if (this.value.trim()) {
+                        this.classList.remove('error');
+                        const msg = this.nextElementSibling;
+                        if (msg && msg.classList.contains('error-message')) msg.style.display = 'none';
+                    }
+                }, { once: true });
+            });
+
+            const isAdd = formId === 'addForm';
+            const uploadBox = isAdd ? document.getElementById('addUploadBox') : document.getElementById('editUploadBox');
+            const imgError = isAdd ? document.getElementById('addImageError') : document.getElementById('editImageError');
+
+            let hasImage = !!imgData;
+
+            if (!hasImage) {
+                uploadBox.classList.add('error');
+                imgError.style.display = 'flex';
+                isValid = false;
+            } else {
+                uploadBox.classList.remove('error');
+                imgError.style.display = 'none';
+            }
+
+            return isValid;
+        }
+
+        function saveExpense(e) {
+            e.preventDefault();
+
+            if (!validateForm('addForm', addImg)) {
+                return;
+            }
+
+            show();
+            setTimeout(() => {
+                const list = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+                const currentVessel = localStorage.getItem('assignedVesselId');
+                // const tId = determineTripId(currentVessel); // REMOVED AUTOMATIC ASSIGNMENT
+
+                const newExpense = {
+                    id: Date.now(),
+                    transactionType: transactionType.value,
+                    category: category.value,
+                    type: type.value,
+                    amount: amount.value,
+                    image: addImg,
+                    vesselId: currentVessel || null,
+                    tripId: 'UNASSIGNED' // Default to Unassigned (Normal Expense)
+                };
+                list.push(newExpense);
+                localStorage.setItem(KEY, JSON.stringify(list));
+                console.log("Saved Expense:", newExpense);
+                openList();
+
+                document.getElementById('addForm').reset();
+                addImg = "";
+                document.getElementById('imgPreview').style.display = 'none';
+                document.getElementById('uploadContent').style.display = 'block';
+                document.getElementById('addForm').querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+                document.getElementById('addForm').querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+
+                hide();
+                showSuccessModal("Expense added successfully!");
+            }, 300);
+        }
+
+        function determineTripId(vesselId) {
+            // 1. Check if ACTIVE trip
+            const activeStart = localStorage.getItem('TRIP_START_TIME');
+            const assignedId = localStorage.getItem('assignedVesselId');
+            const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+
+            if (activeStart && String(assignedId) === String(vesselId)) {
+                return currentTripId || 'ACTIVE';
+            }
+
+            // 2. If NO active trip, use the Last Ended Trip from History
+            const history = JSON.parse(localStorage.getItem('TRIPS_HISTORY')) || [];
+            const vesselTrips = history.filter(t => String(t.vesselId) === String(vesselId));
+
+            if (vesselTrips.length > 0) {
+                // Sort by ID desc
+                vesselTrips.sort((a, b) => Number(b.id) - Number(a.id));
+                return vesselTrips[0].id; // Last Ended Trip
+            }
+
+            return null;
+        }
+
+        function render() {
+            expenseTable.innerHTML = "";
+            pagination.innerHTML = "";
+            const list = JSON.parse(localStorage.getItem(KEY) || "[]");
+            const search = searchInput.value.toLowerCase().trim();
+
+            const currentVesselId = localStorage.getItem('assignedVesselId');
+
+            // Trip Logic
+            const activeTripStart = localStorage.getItem('TRIP_START_TIME');
+            const dateFilterGroup = document.querySelector('.date-filter-group');
+            const addBtn = document.querySelector('.add-btn');
+
+            if (addBtn) {
+                addBtn.disabled = false;
+                addBtn.style.opacity = "1";
+                addBtn.style.cursor = "pointer";
+                addBtn.title = "";
+            }
+            if (dateFilterGroup) dateFilterGroup.style.display = 'flex';
+
+
+            const filtered = list.filter(x => {
+                // 1. Filter by Vessel (Strict)
+                if (currentVesselId && (!x.vesselId || String(x.vesselId) !== String(currentVesselId))) {
+                    return false;
+                }
+                // If no vessel assigned to captain, show nothing
+                if (!currentVesselId) {
+                    return false;
+                }
+
+                const matchSearch = x.type.toLowerCase().includes(search) || (x.category && x.category.toLowerCase().includes(search));
+
+                // Date/Trip Filtering
+                // Date/Trip Filtering
+                let matchDate = true;
+                const dateFromVal = document.getElementById('dateFrom').value;
+                const dateToVal = document.getElementById('dateTo').value;
+
+                if (dateFromVal || dateToVal) {
+                    const expDate = new Date(x.id);
+                    if (dateFromVal) {
+                        matchDate = matchDate && (expDate >= new Date(dateFromVal));
+                    }
+                    if (dateToVal) {
+                        // Add one day to include the end date fully if checks are simple
+                        const dTo = new Date(dateToVal);
+                        dTo.setHours(23, 59, 59, 999);
+                        matchDate = matchDate && (expDate <= dTo);
+                    }
+                }
+
+                // If checking active trip context specifically was desired, we could add a toggle, 
+                // but user asked for "normal" addition.
+                // We previously hid everything if no active trip. Now we show all if no filter.
+
+                return matchSearch && matchDate;
+            });
+
+            console.log("Filtered Expenses Data:", filtered);
+
+            filtered.sort((a, b) => b.id - a.id);
+
+            const pages = Math.ceil(filtered.length / PAGE_LIMIT);
+            currentPage = Math.min(currentPage, pages || 1);
+            if (currentPage < 1) currentPage = 1;
+
+            const start = (currentPage - 1) * PAGE_LIMIT;
+            const paginated = filtered.slice(start, start + PAGE_LIMIT);
+
+            console.log("Rendering Expenses List:", paginated);
+
+            if (paginated.length === 0) {
+                expenseTable.innerHTML = `<tr><td colspan="5" class="text-center text-muted"><img src="no_data.png" alt="No Data" height="200"></td></tr>`;
+            }
+
+            paginated.forEach((x, i) => {
+                const isAssigned = x.tripId && x.tripId !== 'UNASSIGNED';
+                const statusBadge = isAssigned
+                    ? `<span class="badge bg-success bg-opacity-10 text-success">Trip #${x.tripId}</span>`
+                    : `<span class="badge bg-secondary bg-opacity-10 text-secondary">Normal</span>`;
+
+                const checkboxHTML = isAssigned
+                    ? `<input type="checkbox" class="row-check form-check-input" disabled>`
+                    : `<input type="checkbox" class="row-check form-check-input" value="${x.id}" onchange="checkSelection()">`;
+
+                expenseTable.innerHTML += `
+            <tr>
+            <td>${checkboxHTML}</td>
+            <td>${start + i + 1}</td>
+            <td>${x.transactionType || '-'}</td>
+            <td>${x.category || '-'}</td>
+            <td>${x.type}</td>
+            <td>₹${x.amount}</td>
+            <td>${statusBadge}</td>
+            <td class="text-center" style="width: 140px;">
+            <div class="d-flex justify-content-center gap-2">
+                    <button class="btn btn-sm btn-secondary" onclick="view(${x.id})"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                        <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+                        <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
+                    </svg></button>
+                    <button class="btn btn-sm btn-primary" onclick="edit(${x.id})"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                        fill="currentColor" class="bi bi-pencil-square"
+                        viewBox="0 0 16 16">
+                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
+                        <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" />
+                    </svg></button>
+                    <button class="btn btn-sm btn-danger" onclick="del(${x.id})"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                        fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                        <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                    </svg></button>
+                </div>
+            </td>
+            </tr>`
+            });
+            checkSelection(); // Update button state
+
+            for (let i = 1; i <= pages; i++) {
+                pagination.innerHTML += `
+                <li class="page-item ${i === currentPage ? 'active' : ''}">
+                    <button class="page-link" onclick="goPage(${i})">${i}</button>
+                </li>`;
+            }
+        }
+
+        function goPage(p) {
+            currentPage = p;
+            render();
+        }
+
+        function view(id) {
+            show()
+            setTimeout(() => {
+                const x = JSON.parse(localStorage.getItem(KEY)).find(a => a.id === id)
+                console.log("Viewing Expense:", x);
+                document.getElementById("vImg").src = x.image || "https://via.placeholder.com/120";
+                hide()
+                new bootstrap.Modal(viewModal).show()
+            }, 300)
+        }
+
+        function downloadExpenseImage() {
+            const img = document.getElementById("vImg");
+
+            if (!img || !img.src) {
+                alert("No image available");
+                return;
+            }
+
+            const a = document.createElement("a");
+            a.href = img.src;
+
+            a.download = "superboat-" + Date.now() + "-" + type.value + ".jpg";
+
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            console.log("Downloaded Expense Image:", a.download);
+        }
+
+        function edit(id) {
+            document.getElementById('editForm').querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+            document.getElementById('editForm').querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+
+            show()
+            setTimeout(() => {
+                const x = JSON.parse(localStorage.getItem(KEY)).find(a => a.id === id)
+                editId.value = x.id
+                eTransactionType.value = x.transactionType || ""
+                eCategory.value = x.category || ""
+                eType.value = x.type
+                eAmount.value = x.amount
+                editImg = x.image || ""
+                editPreview.innerHTML = editImg ? `<img src="${editImg}" class="avatar">` : ""
+                listSection.classList.add("hidden")
+                editSection.classList.remove("hidden")
+                hide()
+                hide()
+                console.log("Editing Expense:", x);
+            }, 300)
+        }
+
+        function previewEdit(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                editImg = reader.result;
+                editPreview.innerHTML = `<img src="${editImg}" class="avatar">`;
+                document.getElementById('editUploadBox').classList.remove('error');
+                document.getElementById('editImageError').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateExpense(e) {
+            e.preventDefault()
+
+
+            if (!validateForm('editForm', editImg)) {
+                return;
+            }
+
+            show()
+            setTimeout(() => {
+                let list = JSON.parse(localStorage.getItem(KEY))
+                const i = list.findIndex(x => x.id == editId.value)
+                list[i] = { ...list[i], transactionType: eTransactionType.value, category: eCategory.value, type: eType.value, amount: eAmount.value, image: editImg || list[i].image }
+                console.log("Updated Expense:", list[i]);
+                localStorage.setItem(KEY, JSON.stringify(list))
+                openList()
+                hide();
+                showSuccessModal("Expense updated successfully!");
+            }, 300)
+        }
+
+        function del(id) {
+            deleteTargetId = id;
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+
+        function confirmDelete() {
+            if (!deleteTargetId) return;
+
+            const modalEl = document.getElementById('deleteModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+
+            show()
+            setTimeout(() => {
+                let list = JSON.parse(localStorage.getItem(KEY))
+                list = list.filter(x => x.id !== deleteTargetId)
+                localStorage.setItem(KEY, JSON.stringify(list))
+                console.log("Deleted Expense ID:", deleteTargetId);
+                render()
+                hide()
+                deleteTargetId = null;
+            }, 300)
+        }
+
+        function showSuccessModal(msg) {
+            document.getElementById('successMessage').innerText = msg;
+            const m = new bootstrap.Modal(document.getElementById('successModal'));
+            m.show();
+        }
+
+        function previewImage(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                addImg = reader.result;
+                imgPreview.src = addImg;
+                imgPreview.style.display = "block";
+                uploadContent.style.display = "none";
+                console.log("Previewed Image:", addImg);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            render();
+            // Re-render if going back to this tab
+            window.addEventListener('focus', render);
+            console.log("Document Loaded and Expenses Rendered");
+        });
+
+        // --- ASSIGNMENT LOGIC ---
+        function toggleAll(source) {
+            const checkboxes = document.querySelectorAll('.row-check:not(:disabled)');
+            checkboxes.forEach(c => c.checked = source.checked);
+            checkSelection();
+        }
+
+        function checkSelection() {
+            const checkboxes = document.querySelectorAll('.row-check:checked');
+            const btn = document.getElementById('btnAssign');
+            if (checkboxes.length > 0) {
+                btn.classList.remove('d-none');
+                btn.innerText = `Assign (${checkboxes.length}) to Trip`;
+            } else {
+                btn.classList.add('d-none');
+            }
+        }
+
+        async function openAssignModal() {
+            const checkboxes = document.querySelectorAll('.row-check:checked');
+            if (checkboxes.length === 0) return;
+
+            document.getElementById('assignCount').innerText = checkboxes.length;
+
+            // Load Trips (Active & History)
+            const select = document.getElementById('assignTripSelect');
+            select.innerHTML = '<option disabled selected>Select a Trip...</option>';
+
+            const assignedVesselId = localStorage.getItem('assignedVesselId');
+
+            // 1. Check Active Trip
+            const activeStart = localStorage.getItem('TRIP_START_TIME');
+            const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+
+            if (activeStart && currentTripId) {
+                select.innerHTML += `<option value="${currentTripId}" class="fw-bold">🟢 Active Trip #${currentTripId} (Started: ${new Date(activeStart).toLocaleDateString()})</option>`;
+            }
+
+            // 2. Load History
+            const history = JSON.parse(localStorage.getItem('TRIPS_HISTORY')) || [];
+            // Filter history by current vessel if strictly required, but for safety show all for this captain/vessel context
+            const vesselTrips = history.filter(t => !assignedVesselId || String(t.vesselId) === String(assignedVesselId));
+
+            vesselTrips.sort((a, b) => Number(b.id) - Number(a.id)); // Newer first
+
+            vesselTrips.forEach(t => {
+                // Don't duplicate active if exists (though usually history contains ended ONLY)
+                if (t.id !== currentTripId) {
+                    const dateStr = t.start ? new Date(t.start).toLocaleDateString() + ' ' + new Date(t.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Unknown Date';
+                    select.innerHTML += `<option value="${t.id}">Trip #${t.id} - ${dateStr} (${t.status || 'Completed'})</option>`;
+                }
+            });
+
+            if (vesselTrips.length === 0 && !activeStart) {
+                select.innerHTML += `<option disabled>No trips found. Start a trip first.</option>`;
+            }
+
+            const modal = new bootstrap.Modal(document.getElementById('assignModal'));
+            modal.show();
+        }
+
+        function confirmAssignment() {
+            const tripId = document.getElementById('assignTripSelect').value;
+            if (!tripId || tripId === 'Select a Trip...') {
+                alert("Please select a valid trip.");
+                return;
+            }
+
+            show();
+            const checkboxes = document.querySelectorAll('.row-check:checked');
+            const idsToUpdate = Array.from(checkboxes).map(c => Number(c.value));
+
+            setTimeout(() => {
+                let list = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+                let updatedCount = 0;
+                list = list.map(item => {
+                    if (idsToUpdate.includes(item.id)) {
+                        item.tripId = tripId;
+                        updatedCount++;
+                    }
+                    return item;
+                });
+
+                localStorage.setItem(KEY, JSON.stringify(list));
+
+                const modalEl = document.getElementById('assignModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                modal.hide();
+                hide();
+
+                showSuccessModal(`${updatedCount} expenses successfully assigned to Trip #${tripId}.`);
+                document.getElementById('checkAll').checked = false;
+                render();
+            }, 300);
+        }
+    </script>
+
+</body>
+
+</html>

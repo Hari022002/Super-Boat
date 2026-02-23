@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Assign Captain</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="favicon.ico" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: #eef2f7;
+            overflow-x: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .hero {
+            height: 120px;
+            background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: -100px auto 60px;
+            padding: 0 16px;
+        }
+
+        .main-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-group {
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .page-header {
+                flex-wrap: nowrap;
+            }
+
+            .search-group {
+                width: 450px;
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-group {
+                width: 100%;
+            }
+        }
+
+        .vessel-card {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 24px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            height: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 24px;
+            text-align: left;
+        }
+
+        .vessel-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border-color: #94a3b8;
+        }
+
+        .vessel-icon {
+            flex-shrink: 0;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+        }
+
+        .vessel-icon svg {
+            width: 100%;
+            height: 100%;
+            stroke-width: 1.5;
+        }
+
+        .vessel-name {
+            font-weight: 700;
+            font-size: 16px;
+            color: #1e293b;
+            margin-bottom: 4px;
+            line-height: 1.2;
+        }
+
+        .vessel-reg {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .assign-btn {
+            display: none;
+        }
+
+        .assign-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 991px) {
+            .assign-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .vessel-banner {
+            display: inline-flex;
+            flex-direction: column;
+            gap: 4px;
+            background: #f0f9ff;
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #bae6fd;
+        }
+
+        .vessel-banner h5 {
+            margin: 0;
+            font-size: 18px;
+            color: #0f172a;
+        }
+
+        .vessel-banner p {
+            margin: 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .form-section,
+        .history-section {
+            background: #fff;
+            border-radius: 12px;
+        }
+
+        .form-section h5,
+        .history-section h5 {
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #334155;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            font-size: 14px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #0d5bd8;
+        }
+
+        .form-control[readonly] {
+            background-color: #f8fafc;
+            cursor: not-allowed;
+        }
+
+        .captain-preview {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .captain-preview.active {
+            display: flex;
+        }
+
+        .captain-preview img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .history-list {
+            max-height: 325px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-item img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .history-status {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-past {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .dropdown-wrapper {
+            position: relative;
+        }
+
+        .dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #ccd6e0;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10;
+            border-radius: 0 0 8px 8px;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .dropdown-item {
+            padding: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dropdown-item:hover {
+            background: #f0f9ff;
+            color: #0d5bd8;
+        }
+
+
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #1974fd;
+        }
+
+        .waves {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #1e92ff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .waves::before,
+        .waves::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -75%);
+        }
+
+        .waves::before {
+            background: #fff;
+            border-radius: 45%;
+            animation: wave 5s linear infinite;
+        }
+
+        .waves::after {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 40%;
+            animation: wave 10s linear infinite;
+        }
+
+        @keyframes wave {
+            to {
+                transform: translate(-50%, -75%) rotate(360deg);
+            }
+        }
+
+        .error-message {
+            display: none;
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .form-control.error {
+            border-color: #dc3545;
+        }
+
+        @media (max-width: 576px) {
+            .vessel-card {
+                padding: 12px;
+                gap: 10px;
+            }
+
+            .vessel-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .vessel-name {
+                font-size: 14px;
+            }
+
+            .vessel-reg {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="pageLoader" class="loader-overlay hidden">
+        <div class="loader">
+            <div class="waves"></div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <h5 class="mb-3">Replace Current Captain?</h5>
+                    <p class="text-muted mb-4" id="replaceMessage">This vessel already has an assigned captain.
+                        Assigning a new one will
+                        move the current captain to history.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="proceedAssignment()">Yes,
+                            Replace</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- End Assignment Modal -->
+    <div class="modal fade" id="endAssignmentModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <h5 class="mb-3">End Current Assignment?</h5>
+                    <p class="text-muted mb-4">Are you sure you want to end the current captain's assignment? This will
+                        move it to history.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" onclick="confirmEndAssignment()">Yes, End
+                            Assignment</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="mb-3 text-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                            class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Success!</h5>
+                    <p class="text-muted mb-4" id="successMessage">Operation completed successfully.</p>
+                    <div class="d-flex justify-content-center">
+                        <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div class="modal fade" id="alertModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="mb-3 text-warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                            class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Notice</h5>
+                    <p class="text-muted mb-4" id="alertMessage"></p>
+                    <div class="d-flex justify-content-center">
+                        <button type="button" class="btn btn-warning text-white px-4"
+                            data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="hero"></div>
+
+    <div class="page-container">
+        <div class="header_image" style="text-align:center;margin-bottom:24px">
+            <img src="image.png" alt="SuperBoat Logo" height="60">
+        </div>
+
+        <div class="main-card">
+
+            <!-- LIST SECTION -->
+            <section id="listSection">
+                <div class="page-header">
+                    <h4 class="mb-0">Assign Captain</h4>
+                    <div class="position-relative search-group">
+                        <input type="text" id="searchInput" class="form-control ps-5" placeholder="Search Vessels..."
+                            oninput="renderVessels()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+                            class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3"
+                            viewBox="0 0 16 16">
+                            <path
+                                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="row g-4" id="vesselListContainer"></div>
+                <ul id="pagination" class="pagination justify-content-end mt-4"></ul>
+            </section>
+
+            <!-- ASSIGN SECTION -->
+            <section id="assignSection" class="hidden">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0">Manage Assignment</h4>
+                    <button class="btn btn-secondary" onclick="openList()">← Back</button>
+                </div>
+
+                <div class="vessel-banner">
+                    <div>
+                        <h5 class="mb-1" id="assignVesselName"></h5>
+                        <p class="mb-0 text-muted" id="assignVesselReg"></p>
+                    </div>
+                </div>
+
+                <div class="assign-layout">
+                    <!-- LEFT: ASSIGN FORM -->
+                    <div class="form-section">
+                        <h5>New Assignment</h5>
+                        <form onsubmit="handleAssignSubmit(event)" novalidate>
+
+                            <div class="form-group">
+                                <label>Select Captain <span class="text-danger">*</span></label>
+                                <div class="dropdown-wrapper">
+                                    <input type="text" id="captainSearch" class="form-control"
+                                        placeholder="Search Captain..." autocomplete="off">
+                                    <input type="hidden" id="selectedCaptainId">
+                                    <div id="captainList" class="dropdown-list"></div>
+                                </div>
+                                <div class="error-message">Please select a captain</div>
+                            </div>
+
+                            <div class="captain-preview" id="captainPreview">
+                                <img id="previewImg" src="">
+                                <div>
+                                    <div class="fw-bold" id="previewName"></div>
+                                    <div class="text-muted small" id="previewMobile"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-group mt-3">
+                                <label>Captain Name</label>
+                                <input type="text" id="autoName" class="form-control" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Mobile Number</label>
+                                <input type="text" id="autoMobile" class="form-control" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Assignment Date <span class="text-danger">*</span></label>
+                                <input type="date" id="assignmentDate" class="form-control" required>
+                                <div class="error-message">Date is required</div>
+                            </div>
+
+                            <div class="text-end mt-4">
+                                <button type="submit" class="btn btn-primary w-100">Assign Captain</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- RIGHT: HISTORY -->
+                    <div class="history-section">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">Assignment History</h5>
+                        </div>
+                        <input type="text" id="historySearch" class="form-control mb-3"
+                            placeholder="Search by captain name..." oninput="renderHistory(currentVesselId)">
+                        <div class="history-list" id="historyList">
+                            <!-- Dynamic Content -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+
+    <script>
+        const VESSEL_KEY = "VESSELS";
+        const CREW_KEY = "CREW";
+        const LOGS_KEY = "ASSIGNMENT_LOGS";
+
+        const pageLoader = document.getElementById('pageLoader');
+        const showLoader = () => pageLoader.classList.remove('hidden');
+        const hideLoader = () => pageLoader.classList.add('hidden');
+
+        let currentPage = 1;
+        const PAGE_LIMIT = 8;
+        let currentVesselId = null;
+        let selectedCaptainData = null;
+        let targetEndLogId = null;
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("DOMContentLoaded event");
+            renderVessels();
+            setupCaptainDropdown();
+            // Set default date to today
+            document.getElementById('assignmentDate').valueAsDate = new Date();
+        });
+
+
+
+        function openList() {
+            console.log("openList called");
+            showLoader();
+            setTimeout(() => {
+                document.getElementById('assignSection').classList.add('hidden');
+                document.getElementById('listSection').classList.remove('hidden');
+                renderVessels();
+                hideLoader();
+                console.log("Navigated to List View");
+            }, 300);
+        }
+
+        function renderVessels() {
+            console.log("renderVessels called");
+            console.log("Rendering Vessel List...");
+            const vessels = JSON.parse(localStorage.getItem(VESSEL_KEY)) || [];
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const container = document.getElementById('vesselListContainer');
+            const pagination = document.getElementById('pagination');
+
+            container.innerHTML = "";
+            pagination.innerHTML = "";
+
+            const filtered = vessels.filter(v => v.name.toLowerCase().includes(search) || v.regNo.toLowerCase().includes(search));
+
+            console.log("All Vessels:", vessels);
+            console.log("Filtered Vessels:", filtered);
+
+            const totalPages = Math.ceil(filtered.length / PAGE_LIMIT);
+            if (currentPage > totalPages) currentPage = totalPages || 1;
+
+            const start = (currentPage - 1) * PAGE_LIMIT;
+            const pageData = filtered.slice(start, start + PAGE_LIMIT);
+
+            if (pageData.length === 0) {
+                container.innerHTML = `<div class="col-12 text-center py-5"><img src="no_data.png" height="150" alt="No Data"><p class="text-muted mt-2">No vessels found</p></div>`;
+                return;
+            }
+
+            const wheelIcon = `<img src="steering.png" alt="Ship Wheel" class="vessel-icon">`;
+
+            const colors = ['#ffffff', '#e3f2fd', '#e8f5e9', '#ffebee', '#fffde7', '#f3e5f5'];
+            const borders = ['#e2e8f0', '#90caf9', '#a5d6a7', '#ef9a9a', '#fff59d', '#ce93d8'];
+
+            pageData.forEach((v, index) => {
+                const bg = colors[index % colors.length];
+                const bd = borders[index % borders.length];
+                const img = v.image || "https://via.placeholder.com/100?text=Boat";
+
+                container.innerHTML += `
+                    <div class="col-6 col-md-6 col-lg-3">
+                        <div class="vessel-card" onclick="openAssign(${v.id})" style="background-color: ${bg}; border: 1px solid ${bd};">
+                            <div class="vessel-icon">
+                                ${wheelIcon}
+                            </div>
+                            <div class="vessel-info">
+                                <div class="vessel-name">${v.name}</div>
+                                <div class="vessel-reg">${v.regNo}</div>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+            });
+
+
+            for (let i = 1; i <= totalPages; i++) {
+                pagination.innerHTML += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <button class="page-link" onclick="currentPage=${i}; renderVessels()">${i}</button>
+                    </li>
+                    `;
+            }
+        }
+
+
+
+        function openAssign(vesselId) {
+            console.log("openAssign called with vesselId:", vesselId);
+            showLoader();
+            setTimeout(() => {
+                currentVesselId = vesselId;
+                const vessels = JSON.parse(localStorage.getItem(VESSEL_KEY)) || [];
+                const vessel = vessels.find(v => v.id === vesselId);
+
+                if (!vessel) {
+                    hideLoader();
+                    alert("Vessel not found");
+                    return;
+                }
+
+                console.log("Opening Assign for:", vessel);
+
+                // Populate Header
+                document.getElementById('assignVesselName').innerText = vessel.name;
+                document.getElementById('assignVesselReg').innerText = `Req No: ${vessel.regNo} `;
+
+                // Reset Form
+                document.getElementById('captainSearch').value = "";
+                document.getElementById('selectedCaptainId').value = "";
+                document.getElementById('autoName').value = "";
+                document.getElementById('autoMobile').value = "";
+                document.getElementById('captainPreview').classList.remove('active');
+                selectedCaptainData = null;
+                document.querySelectorAll('.error-message').forEach(e => e.style.display = 'none');
+                document.querySelectorAll('.form-control.error').forEach(e => e.classList.remove('error'));
+
+                renderHistory(vesselId);
+
+                document.getElementById('listSection').classList.add('hidden');
+                document.getElementById('assignSection').classList.remove('hidden');
+                hideLoader();
+            }, 300);
+        }
+
+
+
+        function setupCaptainDropdown() {
+            console.log("setupCaptainDropdown called");
+            const input = document.getElementById('captainSearch');
+            const list = document.getElementById('captainList');
+
+            const getCaptains = () => {
+                console.log("getCaptains called");
+                const crew = JSON.parse(localStorage.getItem(CREW_KEY)) || [];
+                // Filter for Captain-like roles
+                return crew.filter(c => {
+                    const d = (c.designation || "").toLowerCase();
+                    return d.includes('captain') || d.includes('master') || d.includes('skipper');
+                });
+            };
+
+            const renderItems = (filter = "") => {
+                console.log("renderItems called with filter:", filter);
+                const captains = getCaptains();
+                console.log("Captains Found:", captains.length);
+
+                const filtered = captains.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+
+                console.log("All Captains:", captains);
+                console.log("Filtered Captains:", filtered);
+
+                list.innerHTML = "";
+                if (filtered.length === 0) {
+                    list.innerHTML = `<div class="p-2 text-center text-muted small">No captains found</div>`;
+                } else {
+                    filtered.forEach(c => {
+                        const div = document.createElement('div');
+                        div.className = 'dropdown-item d-flex align-items-center gap-2';
+                        div.innerHTML = `
+                        <img src="${c.image || 'https://via.placeholder.com/30'}" style="width:35px;height:35px;border-radius:50%;object-fit:cover;">
+                        <div>
+                            <div style="font-weight:500; line-height:1.2;">${c.name}</div>
+                            <div class="text-muted" style="font-size:11px">${c.designation}</div>
+                        </div>
+                `;
+                        div.onclick = (e) => {
+                            e.stopPropagation();
+                            selectCaptain(c);
+                            list.style.display = 'none';
+                        };
+                        list.appendChild(div);
+                    });
+                }
+                list.style.display = 'block';
+            };
+
+            input.addEventListener('focus', () => {
+                console.log("captainSearch focus event");
+                renderItems();
+            });
+            input.addEventListener('input', () => {
+                console.log("captainSearch input event:", input.value);
+                renderItems(input.value);
+            });
+
+        }
+
+        function selectCaptain(c) {
+            console.log("selectCaptain called with:", c);
+            console.log("Selected Captain:", c);
+            selectedCaptainData = c;
+
+            document.getElementById('captainSearch').value = c.name;
+            document.getElementById('selectedCaptainId').value = c.id;
+            document.getElementById('autoName').value = c.name;
+            document.getElementById('autoMobile').value = c.mobile;
+
+            document.getElementById('previewName').innerText = c.name;
+            document.getElementById('previewMobile').innerText = c.mobile;
+            document.getElementById('previewImg').src = c.image || "https://via.placeholder.com/50";
+            document.getElementById('captainPreview').classList.add('active');
+
+            // Clear errors
+            document.getElementById('captainSearch').classList.remove('error');
+            document.querySelector('.error-message').style.display = 'none';
+        }
+
+
+
+        function handleAssignSubmit(e) {
+            console.log("handleAssignSubmit called");
+            e.preventDefault();
+            const capId = document.getElementById('selectedCaptainId').value;
+            const date = document.getElementById('assignmentDate').value;
+
+            if (!capId) {
+                const search = document.getElementById('captainSearch');
+                search.classList.add('error');
+                search.parentElement.nextElementSibling.style.display = 'block';
+                return;
+            }
+
+            if (!date) return;
+
+            // Check if there is an active captain
+            const logs = JSON.parse(localStorage.getItem(LOGS_KEY)) || [];
+            const activeLog = logs.find(l => l.vesselId === currentVesselId && l.status === 'Active');
+
+            if (activeLog) {
+                if (String(activeLog.captainId) === String(capId)) {
+                    document.getElementById('alertMessage').innerText = "This captain is already assigned to this vessel.";
+                    new bootstrap.Modal(document.getElementById('alertModal')).show();
+                    return;
+                }
+                // Show confirmation to replace
+                const msg = `This vessel already has an assigned captain (<strong>${activeLog.captainName}</strong>). Assigning a new one will move the current captain to history.`;
+                document.getElementById('replaceMessage').innerHTML = msg;
+                const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+                modal.show();
+            } else {
+                proceedAssignment();
+            }
+        }
+
+        function proceedAssignment() {
+            console.log("proceedAssignment called");
+            // Hide confirm modal if open
+            const modalEl = document.getElementById('confirmModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+
+            showLoader();
+            setTimeout(() => {
+                const capId = Number(document.getElementById('selectedCaptainId').value);
+                const date = document.getElementById('assignmentDate').value;
+                const logs = JSON.parse(localStorage.getItem(LOGS_KEY)) || [];
+
+                // Archive active logs for this vessel
+                logs.forEach(l => {
+                    if (l.vesselId === currentVesselId && l.status === 'Active') {
+                        l.status = 'Past';
+                        l.endDate = new Date().toISOString().split('T')[0]; // Set end date to today
+                    }
+                });
+
+                // Create New Log
+                const newLog = {
+                    id: Date.now(),
+                    vesselId: currentVesselId,
+                    captainId: capId,
+                    captainName: selectedCaptainData.name,
+                    captainImage: selectedCaptainData.image,
+                    captainMobile: selectedCaptainData.mobile,
+                    assignedDate: date,
+                    status: 'Active'
+                };
+
+                logs.push(newLog);
+                localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+
+                console.log("Assignment Complete:", newLog);
+                console.log("All Logs:", logs);
+
+                renderHistory(currentVesselId);
+
+                // Show success
+                document.getElementById('successMessage').innerText = "Captain assigned successfully!";
+                new bootstrap.Modal(document.getElementById('successModal')).show();
+
+                hideLoader();
+            }, 500);
+        }
+
+        function renderHistory(vesselId) {
+            console.log("renderHistory called with vesselId:", vesselId);
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = "";
+
+            const searchTerm = document.getElementById('historySearch') ? document.getElementById('historySearch').value.toLowerCase().trim() : "";
+
+            const logs = JSON.parse(localStorage.getItem(LOGS_KEY)) || [];
+            // Filter logs for this vessel and sort by date desc
+            let vesselLogs = logs.filter(l => l.vesselId === vesselId).sort((a, b) => b.id - a.id);
+
+            console.log("All Logs:", logs);
+            console.log("Vessel Logs:", vesselLogs);
+
+            if (searchTerm) {
+                vesselLogs = vesselLogs.filter(l => l.captainName.toLowerCase().includes(searchTerm));
+            }
+
+            if (vesselLogs.length === 0) {
+                historyList.innerHTML = `<div class="p-3 text-center text-muted small">No assignment history found</div>`;
+                return;
+            }
+
+            vesselLogs.forEach(log => {
+                const isPassive = log.status !== 'Active';
+                const statusClass = isPassive ? 'status-past' : 'status-active';
+                const img = log.captainImage || "https://via.placeholder.com/40";
+
+                let statusBadge;
+                if (!isPassive) {
+                    // Toggle for current
+                    statusBadge = `
+                    <div class="form-check form-switch d-flex align-items-center gap-2 ps-0">
+                        <label class="form-check-label text-success fw-bold" style="font-size:11px; cursor:pointer;" for="toggle_${log.id}">CURRENT</label>
+                        <input class="form-check-input ms-0" type="checkbox" role="switch" id="toggle_${log.id}" checked onchange="promptEndAssignment(${log.id}, this)">
+                    </div>
+                    `;
+                } else {
+                    // Badge for past
+                    statusBadge = `<div class="history-status status-past">PAST</div>`;
+                }
+
+                historyList.innerHTML += `
+                    <div class="history-item">
+                        <img src="${img}">
+                            <div class="history-info">
+                                <div class="history-name">${log.captainName}</div>
+                                <div class="history-date">Assigned: ${log.assignedDate} ${log.endDate ? '<br>Ended: ' + log.endDate : ''}</div>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                `;
+            });
+        }
+
+        function promptEndAssignment(logId, el) {
+            console.log("promptEndAssignment called with logId:", logId);
+            // Prevent the toggle from switching immediately visually (optional, can reset if cancelled)
+            el.checked = true;
+            targetEndLogId = logId;
+            new bootstrap.Modal(document.getElementById('endAssignmentModal')).show();
+        }
+
+        function confirmEndAssignment() {
+            console.log("confirmEndAssignment called");
+            if (!targetEndLogId) return;
+
+            const logs = JSON.parse(localStorage.getItem(LOGS_KEY)) || [];
+            const logIndex = logs.findIndex(l => l.id === targetEndLogId);
+
+            if (logIndex > -1) {
+                logs[logIndex].status = 'Past';
+                logs[logIndex].endDate = new Date().toISOString().split('T')[0];
+                localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+
+                console.log("Action: End Assignment", logs[logIndex]);
+
+                // Hide modal
+                const modalEl = document.getElementById('endAssignmentModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+
+                // Show success
+                document.getElementById('successMessage').innerText = "Assignment ended successfully.";
+                new bootstrap.Modal(document.getElementById('successModal')).show();
+
+                renderHistory(currentVesselId);
+            }
+            targetEndLogId = null;
+        }
+
+    </script>
+</body>
+
+</html>

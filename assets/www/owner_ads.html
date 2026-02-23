@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ads Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .hero {
+            height: 120px;
+            background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: -100px auto 60px;
+            padding: 0 16px;
+        }
+
+        .main-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 15px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, .15);
+        }
+
+        .header_image {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table thead th {
+            background-color: #ced4dc;
+            color: #000000;
+            border: none;
+            padding: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 576px) {
+            .table-responsive {
+                overflow-x: auto;
+            }
+
+            .table th,
+            .table td {
+                font-size: 13px;
+                white-space: nowrap;
+            }
+        }
+
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-control {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .upload-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8fafc;
+            transition: all 0.2s;
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-box:hover {
+            border-color: #94a3b8;
+            background: #f1f5f9;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 8px;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            display: none;
+        }
+
+        .loader-overlay.active {
+            display: flex;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #1974fd;
+        }
+
+        .waves {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #1e92ff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .waves::before,
+        .waves::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -75%);
+        }
+
+        .waves::before {
+            background: #fff;
+            border-radius: 45%;
+            animation: wave 5s linear infinite;
+        }
+
+        .waves::after {
+            background: rgba(255, 255, 255, .5);
+            border-radius: 40%;
+            animation: wave 10s linear infinite;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-group {
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .page-header {
+                flex-wrap: nowrap;
+            }
+
+            .search-group {
+                width: 450px;
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .page-header h4 {
+                order: 1;
+                flex: 1;
+                margin-bottom: 0;
+            }
+
+            .add-btn {
+                order: 2;
+            }
+
+            .search-group {
+                order: 3;
+                width: 100%;
+            }
+
+            .main-card {
+                padding: 16px;
+            }
+        }
+
+        @keyframes wave {
+            to {
+                transform: translate(-50%, -75%) rotate(360deg)
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero"></div>
+
+    <div id="loader" class="loader-overlay">
+        <div class="loader">
+            <div class="waves"></div>
+        </div>
+    </div>
+
+    <div class="page-container">
+
+        <div class="header_image">
+            <img src="image.png" alt="SuperBoat Logo" height="60">
+        </div>
+
+        <div class="main-card">
+
+            <!-- LIST SECTION -->
+            <section id="listSection">
+                <div class="page-header">
+                    <h4 class="mb-0">Ads & Announcements</h4>
+                    <div class="position-relative search-group">
+                        <input type="text" id="searchInput" class="form-control ps-5" placeholder="Search..."
+                            oninput="renderList()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+                            class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3"
+                            viewBox="0 0 16 16">
+                            <path
+                                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                        </svg>
+                    </div>
+                    <button class="btn btn-primary add-btn" onclick="openAdd()">+ Add</button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th style="text-align: center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adsTableBody">
+                            <!-- Dynamic Content -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noData" class="text-center py-5 hidden">
+                    <img src="no_data.png" height="120" style="opacity:0.5; margin-bottom:15px;">
+                    <p class="text-muted">No announcements found.</p>
+                </div>
+
+                <ul id="pagination" class="pagination justify-content-end mt-3"></ul>
+            </section>
+
+            <!-- ADD SECTION -->
+            <section id="addSection" class="hidden">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Create Announcement</h5>
+                    <button class="btn btn-secondary btn-sm" onclick="openList()">← Back</button>
+                </div>
+
+                <form onsubmit="handleAdd(event)">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Title <span class="text-danger">*</span></label>
+                                <input type="text" id="addTitle" class="form-control" placeholder="Promotional Title"
+                                    required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Redirect Link (Optional)</label>
+                                <input type="url" id="addLink" class="form-control"
+                                    placeholder="https://example.com/offer">
+                                <small class="text-muted">Captains will be redirected here when they click the
+                                    image.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label class="form-label">Promotional Image <span class="text-danger">*</span></label>
+                        <div class="upload-box" id="addUploadBox"
+                            onclick="document.getElementById('addFileInput').click()">
+                            <input type="file" id="addFileInput" accept="image/*" hidden
+                                onchange="handleImageUpload(event, 'add')">
+                            <div id="addUploadPlaceholder">
+                                <div style="font-size: 24px; margin-bottom: 8px;">☁️</div>
+                                <div class="text-muted small fw-bold">Click to Upload Image</div>
+                                <div class="text-muted" style="font-size: 11px;">PNG, JPG supported</div>
+                            </div>
+                            <img id="addImgPreview" class="preview-img">
+                        </div>
+                        <div id="addImgError" class="error-msg text-danger small mt-2 hidden">Image is required</div>
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <button type="button" class="btn btn-danger" onclick="openList()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- EDIT SECTION -->
+            <section id="editSection" class="hidden">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Edit Announcement</h5>
+                    <button class="btn btn-secondary btn-sm" onclick="openList()">← Back</button>
+                </div>
+
+                <form onsubmit="handleEdit(event)">
+                    <input type="hidden" id="editId">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Title <span class="text-danger">*</span></label>
+                                <input type="text" id="editTitle" class="form-control" placeholder="Promotional Title"
+                                    required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Redirect Link (Optional)</label>
+                                <input type="url" id="editLink" class="form-control"
+                                    placeholder="https://example.com/offer">
+                                <small class="text-muted">Captains will be redirected here when they click the
+                                    image.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label class="form-label">Promotional Image <span class="text-danger">*</span></label>
+                        <div class="upload-box" id="editUploadBox"
+                            onclick="document.getElementById('editFileInput').click()">
+                            <input type="file" id="editFileInput" accept="image/*" hidden
+                                onchange="handleImageUpload(event, 'edit')">
+                            <div id="editUploadPlaceholder">
+                                <div style="font-size: 24px; margin-bottom: 8px;">☁️</div>
+                                <div class="text-muted small fw-bold">Click to Change Image</div>
+                            </div>
+                            <img id="editImgPreview" class="preview-img">
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <button type="button" class="btn btn-danger" onclick="openList()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <h5 class="mb-3">Delete Announcement?</h5>
+                <p class="text-muted mb-4">Are you sure you want to remove this item?</p>
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="mb-3 text-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                            class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Success!</h5>
+                    <p class="text-muted mb-4" id="successMessage">Operation completed successfully.</p>
+                    <div class="d-flex justify-content-center">
+                        <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+    <script>
+        const KEY_ADS = "ADS_DATA";
+        const ITEMS_PER_PAGE = 5;
+        let currentPage = 1;
+        let currentImgData = "";
+        let deleteId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("ADS PAGE LOADED");
+            // Migration: Ensure all have status
+            const list = JSON.parse(localStorage.getItem(KEY_ADS)) || [];
+            let changed = false;
+            list.forEach(i => {
+                if (typeof i.status === 'undefined') {
+                    i.status = 1;
+                    changed = true;
+                }
+            });
+            if (changed) localStorage.setItem(KEY_ADS, JSON.stringify(list));
+
+            renderList();
+        });
+
+        function renderList() {
+            console.log("renderList called");
+            const list = JSON.parse(localStorage.getItem(KEY_ADS)) || [];
+            console.log("All Ads:", list);
+            const tbody = document.getElementById('adsTableBody');
+            const noData = document.getElementById('noData');
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+
+            // Filter
+            let filtered = list.filter(item => item.title.toLowerCase().includes(searchVal));
+
+            // Sort
+            filtered.sort((a, b) => b.timestamp - a.timestamp); // Newest first
+
+            // Pagination
+            const totalItems = filtered.length;
+            const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+
+            if (currentPage > totalPages) currentPage = totalPages || 1;
+
+            const start = (currentPage - 1) * ITEMS_PER_PAGE;
+            const end = start + ITEMS_PER_PAGE;
+            const paginatedItems = filtered.slice(start, end);
+
+            // Hide/Show List
+            if (paginatedItems.length === 0) {
+                tbody.innerHTML = '';
+                noData.classList.remove('hidden');
+                document.querySelector('.table-responsive').classList.add('hidden');
+            } else {
+                noData.classList.add('hidden');
+                document.querySelector('.table-responsive').classList.remove('hidden');
+
+                tbody.innerHTML = paginatedItems.map((item, index) => `
+                    <tr>
+                        <td>${start + index + 1}</td>
+                        <td>${item.title}</td>
+                        <td>${new Date(item.timestamp).toLocaleDateString()}</td>
+                        <td>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" ${item.status ? 'checked' : ''} onchange="toggleStatus(${item.id})">
+                            </div>
+                        </td>
+                        <td style="text-align: center;">
+                            ${item.link ? `
+                            <a href="${item.link}" target="_blank" class="btn btn-sm btn-success me-1" title="Visit Link" style="width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-link-45deg" viewBox="0 0 16 16">
+                                    <path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1 1 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4 4 0 0 1-.128-1.287z"/>
+                                    <path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243z"/>
+                                </svg>
+                            </a>` : ''}
+                            
+                            <button class="btn btn-sm btn-primary me-1 text-white" onclick="openEdit(${item.id})" title="Edit" style="width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+                                    <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                                    <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+                                </svg>
+                            </button>
+                            
+                            <button class="btn btn-sm btn-danger me-1" onclick="askDelete(${item.id})" title="Delete" style="width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+                                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                                    <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+
+            if (totalPages <= 1) return;
+
+            // Prev
+            const prev = document.createElement('li');
+            prev.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prev.innerHTML = `<a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>`;
+            pagination.appendChild(prev);
+
+            // Pages
+            for (let i = 1; i <= totalPages; i++) {
+                const li = document.createElement('li');
+                li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                li.innerHTML = `<a class="page-link" href="#" onclick="changePage(${i})">${i}</a>`;
+                pagination.appendChild(li);
+            }
+
+            // Next
+            const next = document.createElement('li');
+            next.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            next.innerHTML = `<a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>`;
+            pagination.appendChild(next);
+        }
+
+        function changePage(page) {
+            console.log("changePage called", page);
+            if (page < 1) return;
+            currentPage = page;
+            renderList();
+        }
+
+        function toggleStatus(id) {
+            const list = JSON.parse(localStorage.getItem(KEY_ADS)) || [];
+            const idx = list.findIndex(x => x.id === id);
+            if (idx > -1) {
+                list[idx].status = list[idx].status ? 0 : 1;
+                localStorage.setItem(KEY_ADS, JSON.stringify(list));
+
+                console.log("Action: Toggle Status", JSON.stringify({
+                    id: id,
+                    newStatus: list[idx].status,
+                    timestamp: new Date().toISOString()
+                }, null, 2));
+
+                showSuccessModal(list[idx].status ? "Ad Activated" : "Ad Deactivated");
+                setTimeout(() => {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('successModal'));
+                    if (modal) modal.hide();
+                }, 1000);
+            }
+        }
+
+        function openAdd() {
+            console.log("openAdd called");
+            document.getElementById('listSection').classList.add('hidden');
+            document.getElementById('addSection').classList.remove('hidden');
+            document.getElementById('editSection').classList.add('hidden'); // Ensure edit is hidden
+
+            document.getElementById('addTitle').value = "";
+            document.getElementById('addLink').value = "";
+
+            // Reset Image
+            currentImgData = "";
+            document.getElementById('addImgPreview').style.display = 'none';
+            document.getElementById('addUploadPlaceholder').style.display = 'block';
+            document.getElementById('addFileInput').value = "";
+            document.getElementById('addImgError').classList.add('hidden');
+        }
+
+        function openEdit(id) {
+            console.log("openEdit called", id);
+            const list = JSON.parse(localStorage.getItem(KEY_ADS)) || [];
+            const item = list.find(x => x.id === id);
+            console.log("Editing Ad:", item);
+            if (!item) return;
+
+            document.getElementById('listSection').classList.add('hidden');
+            document.getElementById('addSection').classList.add('hidden'); // Ensure add is hidden
+            document.getElementById('editSection').classList.remove('hidden');
+
+            document.getElementById('editId').value = item.id;
+            document.getElementById('editTitle').value = item.title;
+            document.getElementById('editLink').value = item.link || "";
+
+            currentImgData = item.image;
+            showEditImagePreview(item.image);
+        }
+
+        function openList() {
+            document.getElementById('addSection').classList.add('hidden');
+            document.getElementById('editSection').classList.add('hidden');
+            document.getElementById('listSection').classList.remove('hidden');
+        }
+
+        function handleImageUpload(event, type) {
+            console.log("handleImageUpload called", type);
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Compress Image
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function (e) {
+                const img = new Image();
+                img.src = e.target.result;
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 800;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Compress to JPEG with 60% quality
+                    // This significantly reduces the string size for LocalStorage
+                    const compressedData = canvas.toDataURL('image/jpeg', 0.6);
+
+                    currentImgData = compressedData;
+
+                    if (type === 'add') {
+                        showAddImagePreview(currentImgData);
+                    } else {
+                        showEditImagePreview(currentImgData);
+                    }
+                };
+            };
+        }
+
+        function showAddImagePreview(src) {
+            const img = document.getElementById('addImgPreview');
+            const placeholder = document.getElementById('addUploadPlaceholder');
+            img.src = src;
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
+            document.getElementById('addImgError').classList.add('hidden');
+        }
+
+        function showEditImagePreview(src) {
+            const img = document.getElementById('editImgPreview');
+            const placeholder = document.getElementById('editUploadPlaceholder');
+            img.src = src;
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
+        }
+
+
+        function handleAdd(e) {
+            e.preventDefault();
+
+            if (!currentImgData) {
+                document.getElementById('addImgError').classList.remove('hidden');
+                return;
+            }
+
+            showLoader();
+            const title = document.getElementById('addTitle').value.trim();
+            const link = document.getElementById('addLink').value.trim();
+            const list = JSON.parse(localStorage.getItem(KEY_ADS)) || [];
+
+            const newItem = {
+                id: Date.now(),
+                title: title,
+                link: link,
+                image: currentImgData,
+                timestamp: Date.now(),
+                status: 1
+            };
+
+            list.push(newItem);
+            localStorage.setItem(KEY_ADS, JSON.stringify(list));
+            console.log("Action: Create New Ad", JSON.stringify(newItem, null, 2));
+
+            setTimeout(() => {
+                hideLoader();
+                openList();
+                renderList();
+                showSuccessModal("Announcement created successfully!");
+            }, 600);
+        }
+
+        function handleEdit(e) {
+            e.preventDefault();
+            showLoader();
+
+            const id = document.getElementById('editId').value;
+            const title = document.getElementById('editTitle').value.trim();
+            const link = document.getElementById('editLink').value.trim();
+            const list = JSON.parse(localStorage.getItem(KEY_ADS)) || [];
+
+            const idx = list.findIndex(x => x.id == id);
+            if (idx > -1) {
+                list[idx] = {
+                    ...list[idx],
+                    title: title,
+                    link: link,
+                    image: currentImgData
+                };
+                console.log("Action: Update Ad", JSON.stringify(list[idx], null, 2));
+                localStorage.setItem(KEY_ADS, JSON.stringify(list));
+            }
+
+            setTimeout(() => {
+                hideLoader();
+                openList();
+                renderList();
+                showSuccessModal("Announcement updated successfully!");
+            }, 600);
+        }
+
+        function askDelete(id) {
+            console.log("askDelete called", id);
+            deleteId = id;
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+
+        function confirmDelete() {
+            console.log("confirmDelete called");
+            if (!deleteId) return;
+            showLoader();
+            let list = JSON.parse(localStorage.getItem(KEY_ADS)) || [];
+            list = list.filter(x => x.id !== deleteId);
+            localStorage.setItem(KEY_ADS, JSON.stringify(list));
+
+            console.log("Action: Delete Ad", JSON.stringify({
+                deletedId: deleteId,
+                timestamp: new Date().toISOString()
+            }, null, 2));
+
+            const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+            modal.hide();
+
+            setTimeout(() => {
+                hideLoader();
+                renderList();
+                showSuccessModal("Announcement deleted successfully!");
+            }, 500);
+        }
+
+        function showLoader() { document.getElementById('loader').classList.add('active'); }
+        function hideLoader() { document.getElementById('loader').classList.remove('active'); }
+
+        function showSuccessModal(msg) {
+            document.getElementById('successMessage').innerText = msg;
+            new bootstrap.Modal(document.getElementById('successModal')).show();
+        }
+
+    </script>
+</body>
+
+</html>

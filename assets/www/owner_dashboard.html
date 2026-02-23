@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .dashboard-container {
+            padding: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 32px;
+            border-radius: 20px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            height: 100%;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border-color: #cbd5e1;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 24px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .recent-table {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 24px;
+        }
+
+        .table tbody td {
+            padding: 16px 24px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .icon-blue {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .icon-green {
+            background: #f0fdf4;
+            color: #22c55e;
+        }
+
+        .icon-purple {
+            background: #f5f3ff;
+            color: #8b5cf6;
+        }
+
+        .icon-orange {
+            background: #fff7ed;
+            color: #f97316;
+        }
+
+        .quick-action-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            color: #0f172a;
+            text-decoration: none;
+            transition: all 0.2s;
+            display: block;
+        }
+
+        .quick-action-btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+    </style>
+</head>
+
+<body>
+
+
+
+    <div class="dashboard-container">
+
+        <div class="welcome-banner d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-1">Owner Dashboard</h2>
+                <p class="opacity-75 mb-0">Overview of your fleet and operations</p>
+            </div>
+
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="row g-4 mb-5">
+            <div class="col-6 col-md-3">
+                <div class="stat-card" onclick="window.location.href='vessel.html'" style="cursor: pointer;">
+                    <div class="stat-icon icon-blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                            class="bi bi-water" viewBox="0 0 16 16">
+                            <path
+                                d="M.036 11.735a1 1 0 0 1-.72-1.135 7.7 7.7 0 0 1 1.59-3.843 7.7 7.7 0 0 1 3.518-2.529C5.36 3.868 6.577 3 8 3s2.64.868 3.576 1.228c1.378.528 2.628 1.413 3.518 2.53a7.7 7.7 0 0 1 1.59 3.842 1 1 0 0 1-.72 1.135c-.322.045-.644-.029-.93-.162-.97-.45-1.928-1.425-2.91-2.955-.544-.847-1.112-1.487-1.748-1.897-.62-.4-1.282-.52-1.966-.35-.632.158-1.21.65-1.751 1.055-.658.492-1.396 1.047-2.31 1.047-.914 0-1.653-.555-2.31-1.047-.541-.405-1.12-.897-1.751-1.055-.684-.17-1.346-.051-1.966.35-.636.41-1.204 1.05-1.748 1.897-.982 1.53-1.94 2.505-2.91 2.955-.286.133-.608.207-.93.162" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="vesselCount">0</div>
+                        <div class="stat-label">Total Vessels</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card" onclick="window.location.href='crew.html'" style="cursor: pointer;">
+                    <div class="stat-icon icon-green">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                            class="bi bi-people-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4 1 1 1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="crewCount">0</div>
+                        <div class="stat-label">Total Crew</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card" onclick="window.location.href='catchment.html'" style="cursor: pointer;">
+                    <div class="stat-icon icon-orange">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                            class="bi bi-basket-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M5.071 1.243a.5.5 0 0 1 .858.514L3.383 6h9.234L10.07 1.757a.5.5 0 1 1 .858-.514L13.783 6H15.5a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H15v5a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9H.5a.5.5 0 0 1-.5-.5v-2A.5.5 0 0 1 .5 6h1.717L5.07 1.243zM3.5 10.5a.5.5 0 1 0-1 0v3a.5.5 0 1 0 1 0v-3zm2.5 0a.5.5 0 1 0-1 0v3a.5.5 0 1 0 1 0v-3zm2.5 0a.5.5 0 1 0-1 0v3a.5.5 0 1 0 1 0v-3zm2.5 0a.5.5 0 1 0-1 0v3a.5.5 0 1 0 1 0v-3zm2.5 0a.5.5 0 1 0-1 0v3a.5.5 0 1 0 1 0v-3z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="catchmentCount">0</div>
+                        <div class="stat-label">Catchment Entries</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card" onclick="window.location.href='expences.html'" style="cursor: pointer;">
+                    <div class="stat-icon icon-purple">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                            class="bi bi-wallet-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542.637 0 .987-.254 1.194-.542.226-.314.306-.705.306-.958a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2h-13z" />
+                            <path
+                                d="M16 6.5h-5.551a2.678 2.678 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5c-.963 0-1.613-.412-2.006-.958A2.679 2.679 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-6z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="expenseTotal">₹0</div>
+                        <div class="stat-label">Total Expenses</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold m-0">Daily Fleet Analytics</h4>
+                <div class="d-flex align-items-center gap-2">
+                    <label for="vesselSelect" class="text-muted small fw-bold">Select Vessel:</label>
+                    <select id="vesselSelect" class="form-select form-select-sm" style="width: 200px;"
+                        onchange="onVesselChange()">
+                        <option value="">All Vessels</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-12">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h5 class="fw-bold mb-1">Captain Availability</h5>
+                                <p class="text-muted small mb-0">24-Hour detailed presence log</p>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-light p-1 rounded-3 border d-flex align-items-center"
+                                    style="height: 32px;">
+                                    <input type="date"
+                                        class="form-control form-control-sm border-0 bg-transparent py-0 shadow-none"
+                                        id="captainDate" style="width: auto; font-size: 13px;">
+                                </div>
+                                <div class="p-2 bg-light rounded-circle">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#3b82f6"
+                                        class="bi bi-person-check-fill" viewBox="0 0 16 16">
+                                        <path fill-rule="evenodd"
+                                            d="M15.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L12.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0z" />
+                                        <path
+                                            d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4 1 1 1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <div style="height: 350px; min-width: 900px;">
+                                <canvas id="captainChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h5 class="fw-bold mb-1">Engine Status</h5>
+                                <p class="text-muted small mb-0">Real-time engine activity monitoring</p>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-light p-1 rounded-3 border d-flex align-items-center"
+                                    style="height: 32px;">
+                                    <input type="date"
+                                        class="form-control form-control-sm border-0 bg-transparent py-0 shadow-none"
+                                        id="engineDate" style="width: auto; font-size: 13px;">
+                                </div>
+                                <div class="p-2 bg-light rounded-circle">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#22c55e"
+                                        class="bi bi-activity" viewBox="0 0 16 16">
+                                        <path fill-rule="evenodd"
+                                            d="M6 2a.5.5 0 0 1 .47.33L10 12.036l1.53-4.208A.5.5 0 0 1 12 7.5h3.5a.5.5 0 0 1 0 1h-3.15l-1.88 5.17a.5.5 0 0 1-.94 0L6 3.964 4.47 8.171A.5.5 0 0 1 4 8.5H.5a.5.5 0 0 1 0-1h3.15l1.88-5.17A.5.5 0 0 1 6 2" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <div style="height: 300px; min-width: 900px;">
+                                <canvas id="engineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <!-- Navigation Script -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if already shown in this session
+            if (sessionStorage.getItem("ADS_ALREADY_SHOWN")) {
+                console.log("Ads already shown in this session.");
+            } else {
+                setTimeout(() => {
+                    const adsList = JSON.parse(localStorage.getItem("ADS_DATA")) || [];
+                    // Filter Active Ads
+                    const activeAds = adsList.filter(a => a.status === 1 || a.status === undefined); // fallback for legacy data
+                    activeAds.sort((a, b) => b.timestamp - a.timestamp);
+
+                    console.log("Action: Ads Popup Render", JSON.stringify({
+                        totalAds: adsList.length,
+                        activeAdsCount: activeAds.length,
+                        activeAdsData: activeAds
+                    }, null, 2));
+
+                    if (activeAds.length > 0) {
+                        const slidesContainer = document.getElementById('adsSlides');
+                        const indicatorsContainer = document.getElementById('adsIndicators');
+
+                        if (slidesContainer && indicatorsContainer) {
+                            slidesContainer.innerHTML = '';
+                            indicatorsContainer.innerHTML = '';
+
+                            activeAds.forEach((ad, index) => {
+                                // Indicator
+                                if (activeAds.length > 1) {
+                                    const btn = document.createElement('button');
+                                    btn.type = 'button';
+                                    btn.dataset.bsTarget = '#adsCarousel';
+                                    btn.dataset.bsSlideTo = index;
+                                    if (index === 0) btn.className = 'active';
+                                    indicatorsContainer.appendChild(btn);
+                                }
+
+                                // Slide
+                                const slide = document.createElement('div');
+                                slide.className = `carousel-item ${index === 0 ? 'active' : ''}`;
+                                slide.setAttribute('data-bs-interval', '4000');
+
+                                const linkTag = ad.link ? `href="${ad.link}" target="_blank"` : '';
+                                const cursorStyle = ad.link ? 'cursor: pointer;' : 'cursor: default;';
+
+                                slide.innerHTML = `
+                                <div style="display: block; text-decoration: none; ${cursorStyle}">
+                                    <a ${linkTag} style="text-decoration: none; display:block;">
+                                        <img src="${ad.image}" class="d-block w-100" style="height: 500px; object-fit: fit; background: #000;">
+                                    </a>
+                                    <div class="p-3 bg-white text-center">
+                                        <h5 class="fw-bold text-dark m-0 mb-2">${ad.title}</h5>
+                                        ${ad.link ? `<button class="btn btn-sm btn-outline-primary rounded-pill px-4" onclick="window.open('${ad.link}', '_blank')">Enquire Now</button>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                                slidesContainer.appendChild(slide);
+                            });
+
+                            const modal = new bootstrap.Modal(document.getElementById('adsModal'));
+                            modal.show();
+
+                            // Mark as shown
+                            sessionStorage.setItem("ADS_ALREADY_SHOWN", "true");
+                        }
+                    }
+                }, 1000);
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+
+            // Load Vessels into Dropdown
+            loadVesselDropdown();
+
+            // Captain Date Input
+            const captainDateInput = document.getElementById('captainDate');
+            if (captainDateInput) {
+                captainDateInput.value = today;
+                captainDateInput.max = today;
+                captainDateInput.addEventListener('change', (e) => initCaptainChart(e.target.value));
+            }
+
+            // Engine Date Input
+            const engineDateInput = document.getElementById('engineDate');
+            if (engineDateInput) {
+                engineDateInput.value = today;
+                engineDateInput.max = today;
+                engineDateInput.addEventListener('change', (e) => initEngineChart(e.target.value));
+            }
+
+            loadDashboardData();
+            initCaptainChart(today);
+            initEngineChart(today);
+        });
+
+        function loadVesselDropdown() {
+            const vessels = JSON.parse(localStorage.getItem('VESSELS')) || [];
+            const select = document.getElementById('vesselSelect');
+            if (!select) return;
+
+            vessels.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.id;
+                opt.textContent = v.name;
+                select.appendChild(opt);
+            });
+        }
+
+        function onVesselChange() {
+            // Reload everything based on selection
+            loadDashboardData();
+
+            const cDate = document.getElementById('captainDate').value;
+            const eDate = document.getElementById('engineDate').value;
+
+            initCaptainChart(cDate);
+            initEngineChart(eDate);
+        }
+
+        function loadDashboardData() {
+            const selectedVesselId = document.getElementById('vesselSelect').value;
+            const vessels = JSON.parse(localStorage.getItem('VESSELS')) || [];
+            const crew = JSON.parse(localStorage.getItem('CREW')) || [];
+            const catchment = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+
+            // Filter counts
+            let displayVessels = vessels;
+            let displayCrew = crew; // Crew logic might be complex if not linked to vessel directly in this model, but typically assignment logs link them.
+            let displayCatchment = catchment;
+
+            // Expenses are usually hardcoded in this template, but we can mock filter logic
+            // For now, we will filter Catchment as it has vesselId
+
+            if (selectedVesselId) {
+                displayVessels = vessels.filter(v => String(v.id) === selectedVesselId);
+                displayCatchment = catchment.filter(c => String(c.vesselId) === selectedVesselId);
+
+                // For Crew, we check assignment logs if available, else just keep total or hide
+                // Let's rely on simple vessel count update for now
+            }
+
+            const vesselEl = document.getElementById('vesselCount');
+            if (vesselEl) vesselEl.innerText = displayVessels.length;
+
+            const crewEl = document.getElementById('crewCount');
+            if (crewEl) crewEl.innerText = crew.length; // Keeping total crew for now as assignment logic isn't fully imported here
+
+            const catchmentEl = document.getElementById('catchmentCount');
+            if (catchmentEl) {
+                const totalKg = displayCatchment.reduce((sum, item) => sum + Number(item.unitCaptured || 0), 0);
+                catchmentEl.innerText = `${displayCatchment.length} / ${totalKg.toFixed(1)} kg`;
+            }
+
+            const expenseEl = document.getElementById('expenseTotal');
+            if (expenseEl) {
+                // Mock expense variation
+                const baseExpense = 45200;
+                expenseEl.innerText = selectedVesselId ? `₹${(baseExpense / (vessels.length || 1)).toFixed(0)}` : `₹${baseExpense.toLocaleString()}`;
+            }
+
+            const expenseBody = document.getElementById('recentExpensesBody');
+            if (expenseBody) {
+                const dummyExpenses = [
+                    { type: 'Fuel Refill', amount: 15000 },
+                    { type: 'Engine Maintenance', amount: 8500 },
+                    { type: 'Kitchen Supplies', amount: 4200 },
+                    { type: 'Net Repair', amount: 2500 },
+                    { type: 'Medical Kit', amount: 1200 }
+                ];
+                expenseBody.innerHTML = dummyExpenses.map(e => `
+                    <tr>
+                        <td class="fw-medium">${e.type}</td>
+                        <td class="text-danger fw-semibold">₹${e.amount.toLocaleString()}</td>
+                        <td><span class="badge bg-success bg-opacity-10 text-success px-2 py-1 rounded-pill">Paid</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+        const testCaptainData = [
+            { "c_avil": 1, "cb_date_time": "2024-01-05 00:03:12" },
+            { "c_avil": 2, "cb_date_time": "2023-11-18 01:27:45" },
+            { "c_avil": 1, "cb_date_time": "2022-06-09 02:59:59" },
+            { "c_avil": 2, "cb_date_time": "2025-03-21 03:14:08" },
+            { "c_avil": 1, "cb_date_time": "2021-09-12 04:45:30" },
+            { "c_avil": 2, "cb_date_time": "2024-02-28 05:06:41" },
+            { "c_avil": 1, "cb_date_time": "2023-07-04 06:33:19" },
+            { "c_avil": 2, "cb_date_time": "2022-10-15 07:58:02" },
+            { "c_avil": 1, "cb_date_time": "2025-01-30 08:21:55" },
+            { "c_avil": 2, "cb_date_time": "2021-12-01 09:44:10" },
+            { "c_avil": 1, "cb_date_time": "2024-04-16 10:10:10" },
+            { "c_avil": 2, "cb_date_time": "2023-08-23 11:59:59" },
+            { "c_avil": 1, "cb_date_time": "2022-03-19 12:00:00" },
+            { "c_avil": 2, "cb_date_time": "2025-05-08 13:26:48" },
+            { "c_avil": 1, "cb_date_time": "2021-07-27 14:52:36" },
+            { "c_avil": 2, "cb_date_time": "2024-06-14 15:15:15" },
+            { "c_avil": 1, "cb_date_time": "2023-09-09 16:40:22" },
+            { "c_avil": 2, "cb_date_time": "2022-11-02 17:33:09" },
+            { "c_avil": 1, "cb_date_time": "2025-02-17 18:18:18" },
+            { "c_avil": 2, "cb_date_time": "2021-10-20 19:57:44" },
+            { "c_avil": 1, "cb_date_time": "2024-07-31 20:05:05" },
+            { "c_avil": 2, "cb_date_time": "2023-05-11 21:42:50" },
+            { "c_avil": 1, "cb_date_time": "2022-01-25 22:22:22" },
+            { "c_avil": 2, "cb_date_time": "2025-06-03 23:11:01" },
+            { "c_avil": 1, "cb_date_time": "2021-08-08 23:59:59" },
+            { "c_avil": 2, "cb_date_time": "2024-09-19 00:45:33" },
+            { "c_avil": 1, "cb_date_time": "2023-12-28 02:18:07" },
+            { "c_avil": 2, "cb_date_time": "2022-04-06 06:06:06" },
+            { "c_avil": 1, "cb_date_time": "2025-08-14 12:34:56" },
+            { "c_avil": 2, "cb_date_time": "2021-03-03 18:49:29" },
+            // Added Today's default data
+            { "c_avil": 1, "cb_date_time": "2026-02-18 08:30:00" },
+            { "c_avil": 2, "cb_date_time": "2026-02-18 12:45:00" },
+            { "c_avil": 1, "cb_date_time": "2026-02-18 16:15:00" }
+        ].sort((a, b) => new Date(a.cb_date_time) - new Date(b.cb_date_time));
+
+
+        const testEngineData = [
+            { "status": 0, "timestamp": "2026-01-03T00:00:00" },
+            { "status": 1, "timestamp": "2026-01-03T05:30:00" },
+            { "status": 1, "timestamp": "2026-01-03T06:00:00" },
+            { "status": 0, "timestamp": "2026-01-03T09:15:00" },
+            { "status": 1, "timestamp": "2026-01-03T10:00:00" },
+            { "status": 0, "timestamp": "2026-01-03T13:00:00" },
+            { "status": 1, "timestamp": "2026-01-03T14:30:00" },
+            { "status": 1, "timestamp": "2026-01-03T16:00:00" },
+            { "status": 0, "timestamp": "2026-01-03T19:45:00" },
+            // Added Today's default data
+            { "status": 1, "timestamp": "2026-02-18T06:00:00" },
+            { "status": 0, "timestamp": "2026-02-18T09:30:00" },
+            { "status": 1, "timestamp": "2026-02-18T14:00:00" },
+            { "status": 0, "timestamp": "2026-02-18T18:45:00" }
+        ].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+        let captainChartInstance = null;
+        let engineChartInstance = null;
+
+
+        function generateChartData(dateString, type) {
+            const selectedDate = dateString ? new Date(dateString) : new Date();
+            const labels = [];
+            const data = [];
+            const vesselId = document.getElementById('vesselSelect').value || 0;
+            // Create a simple pseudo-random seed based on vesselId (or 0) to make charts look different
+            const seed = vesselId ? parseInt(vesselId.toString().slice(-4)) : 0;
+
+            // Generate limited 5 data points (00:00, 06:00, 12:00, 18:00 + final 23:59)
+            const steps = 4;
+            const intervalMinutes = (24 * 60) / steps;
+
+            for (let i = 0; i < steps; i++) {
+                const minutesFromStart = i * intervalMinutes;
+                const d = new Date(selectedDate);
+                d.setHours(0, 0, 0, 0);
+                d.setMinutes(minutesFromStart);
+
+                labels.push(d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }));
+
+                // Simulate data variation
+                let val;
+                if (type === 'captain') {
+                    // Alternate Inactive(1)/Active(2) based on step
+                    val = (i % 2 === 0) ? 1 : 2;
+                } else {
+                    // Alternate Off(0)/On(1)
+                    val = (i % 2 !== 0) ? 1 : 0;
+                }
+                data.push(val);
+            }
+
+            // Final point
+            const dFinal = new Date(selectedDate);
+            dFinal.setHours(23, 59, 0, 0);
+            labels.push(dFinal.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }));
+            data.push(data[data.length - 1]); // Repeat last state
+
+            return { labels, data, dateLabel: selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) };
+        }
+
+        function initCaptainChart(dateString) {
+            const { labels, data, dateLabel } = generateChartData(dateString, 'captain');
+            const ctx = document.getElementById('captainChart').getContext('2d');
+
+            if (captainChartInstance) captainChartInstance.destroy();
+
+            captainChartInstance = new Chart(ctx, {
+                type: 'line',
+                plugins: [],
+                _selectedDateStr: dateString,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Bluetooth Signal',
+                        data: data,
+                        borderWidth: 2,
+                        stepped: 'after',
+                        tension: 0,
+                        fill: false,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: ctx => ctx.raw === 2 ? '#22c55e' : '#ef4444',
+                        pointBorderWidth: 2,
+                        segment: {
+                            borderColor: ctx => ctx.p0.parsed.y === 2 ? '#22c55e' : '#ef4444',
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                        axis: 'x',
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            min: 0,
+                            max: 3,
+                            ticks: {
+                                stepSize: 1,
+                                callback: val => { if (val === 1) return 'Inactive'; if (val === 2) return 'Active'; return ''; }
+                            },
+                        },
+                        x: {
+                            ticks: {
+                                autoSkip: false,
+                                maxRotation: 0,
+                                callback: function (val, index) {
+                                    return this.getLabelForValue(val);
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        align: 'end',
+                        labels: {
+                            usePointStyle: true,
+                            generateLabels: function (chart) {
+                                return [
+                                    { text: 'Active', fillStyle: '#22c55e', strokeStyle: '#22c55e', pointStyle: 'circle', hidden: false },
+                                    { text: 'Inactive', fillStyle: '#ef4444', strokeStyle: '#ef4444', pointStyle: 'circle', hidden: false }
+                                ];
+                            }
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Status on ' + dateLabel,
+                        font: { size: 14, weight: 'normal' },
+                        align: 'start',
+                        padding: { bottom: 10 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: (tooltipItems) => `${tooltipItems[0].label}`,
+                            label: (context) => context.raw === 2 ? 'Status: Active' : 'Status: Inactive'
+                        }
+                    }
+                }
+            }
+            });
+        captainChartInstance.config._selectedDateStr = dateString;
+        }
+
+        function initEngineChart(dateString) {
+            const { labels, data, dateLabel } = generateChartData(dateString, 'engine');
+            const ctx = document.getElementById('engineChart').getContext('2d');
+
+            if (engineChartInstance) engineChartInstance.destroy();
+
+            engineChartInstance = new Chart(ctx, {
+                type: 'line',
+                plugins: [],
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Engine Status',
+                        data: data,
+                        borderWidth: 2,
+                        stepped: true,
+                        fill: false,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: ctx => ctx.raw === 1 ? '#22c55e' : '#ef4444',
+                        pointBorderWidth: 2,
+                        segment: {
+                            borderColor: ctx => ctx.p0.parsed.y === 1 ? '#22c55e' : '#ef4444',
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                        axis: 'x',
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1.2,
+                            ticks: {
+                                callback: val => { if (val === 0) return 'OFF'; if (val === 1) return 'ON'; return ''; },
+                                font: { weight: 'bold' }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                autoSkip: false,
+                                maxRotation: 0,
+                                callback: function (val, index) {
+                                    return this.getLabelForValue(val);
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            align: 'end',
+                            labels: {
+                                usePointStyle: true,
+                                generateLabels: function (chart) {
+                                    return [
+                                        { text: 'Engine On', fillStyle: '#22c55e', strokeStyle: '#22c55e', pointStyle: 'rectRounded', hidden: false },
+                                        { text: 'Engine Off', fillStyle: '#ef4444', strokeStyle: '#ef4444', pointStyle: 'rectRounded', hidden: false }
+                                    ];
+                                }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Status on ' + dateLabel,
+                            font: { size: 14, weight: 'normal' },
+                            align: 'start',
+                            padding: { bottom: 10 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: (tooltipItems) => `${tooltipItems[0].label}`,
+                                label: (context) => context.raw === 1 ? 'Status: ON' : 'Status: OFF'
+                            }
+                        }
+                    }
+                }
+            });
+
+            engineChartInstance.config._selectedDateStr = dateString;
+        }
+
+        function openEnquiry(id, title) {
+            console.log("Action: Open Enquiry Form", JSON.stringify({
+                adId: id,
+                adTitle: decodeURIComponent(title),
+                timestamp: new Date().toISOString()
+            }, null, 2));
+            window.location.href = `enquiry_form.html?adId=${id}&adTitle=${title}`;
+        }
+    </script>
+    <!-- Ads Popup Modal -->
+    <div class="modal fade" id="adsModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 overflow-hidden" style="border-radius: 16px;">
+                <div class="modal-header border-0 pb-0 absolute-close"
+                    style="z-index: 10; position: absolute; right: 0; top: 0;">
+                    <button type="button" class="btn-close bg-white rounded-circle p-2 shadow-sm m-3"
+                        data-bs-dismiss="modal" aria-label="Close" style="opacity: 1;"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div id="adsCarousel" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-indicators" id="adsIndicators"></div>
+                        <div class="carousel-inner" id="adsSlides"></div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#adsCarousel"
+                            data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#adsCarousel"
+                            data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Salary Calculation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="favicon.ico" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: #eef2f7;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .hero {
+            height: 120px;
+            background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: -100px auto 60px;
+            padding: 0 16px;
+        }
+
+        .main-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-title {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .stat-input {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            border: none;
+            background: transparent;
+            text-align: center;
+            width: 100%;
+            border-bottom: 2px dashed #cbd5e1;
+            padding-bottom: 4px;
+        }
+
+        .stat-input:focus {
+            outline: none;
+            border-bottom-color: #0d5bd8;
+        }
+
+        .table thead th {
+            font-weight: 600;
+            font-size: 13px;
+            color: #64748b;
+            background: #f8fafc;
+        }
+
+        .crew-row td {
+            vertical-align: middle;
+        }
+
+        /* Searchable Dropdown CSS */
+        .trip-dropdown-wrapper {
+            position: relative;
+        }
+
+        .trip-dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            /* hidden by default */
+        }
+
+        .trip-dropdown-list.show {
+            display: block;
+        }
+
+        .trip-option {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.2s;
+        }
+
+        .trip-option:hover {
+            background-color: #f8fafc;
+            color: #0d5bd8;
+        }
+
+        .trip-option.active {
+            background-color: #eff6ff;
+            color: #0d5bd8;
+            font-weight: 600;
+        }
+
+        /* Wave Loader CSS from vessel.html */
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .25);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            display: none;
+            /* hidden by default */
+        }
+
+        .loader-overlay.active {
+            display: flex !important;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #1974fd;
+        }
+
+        .waves {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #1e92ff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .waves::before,
+        .waves::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -75%);
+        }
+
+        .waves::before {
+            background: #fff;
+            border-radius: 45%;
+            animation: wave 5s linear infinite;
+        }
+
+        .waves::after {
+            background: rgba(255, 255, 255, .5);
+            border-radius: 40%;
+            animation: wave 10s linear infinite;
+        }
+
+        @keyframes wave {
+            to {
+                transform: translate(-50%, -75%) rotate(360deg)
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="pageLoader" class="loader-overlay">
+        <div class="loader">
+            <div class="waves"></div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmSaveModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <h5 class="mb-2 fw-bold">Confirm Submission</h5>
+                    <p class="text-muted mb-4">Are you sure you want to save this salary calculation record? This action
+                        cannot be undone easily.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="executeSave()">Yes, Save Record</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="mb-3 text-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                            class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Success!</h5>
+                    <p class="text-muted mb-4">Salary calculation saved successfully.</p>
+                    <div class="d-flex justify-content-center">
+                        <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Settlement Modal (MOM Details) -->
+    <div class="modal fade" id="viewSettlementModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Settlement Details (MOM)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded text-center border">
+                                <small class="text-muted d-block text-uppercase fw-bold"
+                                    style="font-size:11px">Revenue</small>
+                                <span class="fs-5 fw-bold text-dark" id="viewRevenue">₹0</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-danger-subtle rounded text-center border border-danger-subtle">
+                                <small class="text-danger d-block text-uppercase fw-bold"
+                                    style="font-size:11px">Expenses</small>
+                                <span class="fs-5 fw-bold text-danger" id="viewExpenses">₹0</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-success-subtle rounded text-center border border-success-subtle">
+                                <small class="text-success d-block text-uppercase fw-bold" style="font-size:11px">Net
+                                    Income</small>
+                                <span class="fs-5 fw-bold text-success" id="viewNetIncome">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-3">Crew Distribution</h6>
+                    <div class="table-responsive">
+                        <table class="table align-middle table-sm border">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Crew Member</th>
+                                    <th>Role</th>
+                                    <th class="text-center">Share %</th>
+                                    <th class="text-end">Amount Paid</th>
+                                </tr>
+                            </thead>
+                            <tbody id="viewCrewBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <!-- Optional: Add Print/Export button here later -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="hero"></div>
+
+    <div class="page-container">
+        <div class="header_image" style="text-align:center;margin-bottom:24px">
+            <img src="image.png" alt="SuperBoat Logo" height="60">
+        </div>
+
+        <div class="main-card">
+
+            <!-- SECTION 1: VESSEL LIST -->
+            <section id="vesselListSection">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0 fw-bold">Select Vessel</h4>
+                    <input type="text" id="vesselSearch" class="form-control" style="width: 250px;"
+                        placeholder="Search vessel..." oninput="renderVesselList()">
+                </div>
+
+                <div id="vesselContainer" class="row g-3">
+                    <!-- Populated by JS -->
+                </div>
+                <div class="text-center mt-5 hidden" id="noVesselsMsg">
+                    <p class="text-muted">No vessels found.</p>
+                </div>
+            </section>
+
+            <!-- SECTION 2: CALCULATION DASHBOARD -->
+            <section id="calculationDashboard" class="hidden">
+                <div class="page-header">
+                    <div>
+                        <h3 class="mb-0">Salary Calculation</h3>
+                        <div id="stagedVesselName" class="text-muted small fw-bold mt-1"></div>
+                    </div>
+                    <button onclick="backToVessels()" class="btn btn-secondary"> ← Back</button>
+                </div>
+
+                <!-- Trip Selection (Searchable) -->
+                <div class="mb-4 trip-dropdown-wrapper">
+                    <label class="form-label fw-bold">Select Trip</label>
+                    <input type="text" id="tripSearchInput" class="form-control form-select-lg"
+                        placeholder="Search trip ID or date..." autocomplete="off">
+                    <input type="hidden" id="tripSelect">
+                    <div id="tripDropdownList" class="trip-dropdown-list shadow-sm border rounded">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <div id="warehouseWarning" class="alert alert-warning mt-3 hidden" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+                        <div>
+                            <strong><span id="pendingItemsCount" class="fw-bold">0</span> Catchment Pending</strong>
+                        </div>
+                    </div>
+                </div>
+                <div id="calculationSection" class="hidden">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <div class="stat-title">Total Revenue (Gross)</div>
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <span class="fs-4 fw-bold me-1">₹</span>
+                                    <input type="number" id="totalRevenue" class="stat-input" value="0" min="0"
+                                        oninput="calculate()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <div class="stat-title text-danger">Total Expenses</div>
+                                <div class="stat-value text-danger" id="totalExpenses">₹0.00</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <div class="stat-title text-success">Net Income (Distributable)</div>
+                                <div class="stat-value text-success" id="netIncome">₹0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Distribution Controls -->
+                    <div class="card bg-light border-0 p-3 mb-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <label class="fw-bold text-dark mb-1">Owner's Share (%)</label>
+                                <div class="input-group">
+                                    <input type="number" id="ownerSharePercent"
+                                        class="form-control fw-bold text-primary" value="40" min="0" max="100"
+                                        oninput="calculate()">
+                                    <span class="input-group-text fw-bold">%</span>
+                                </div>
+                                <small class="text-muted">Percentage of Net Income reserved for Owner.</small>
+                            </div>
+                            <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                                <div class="small text-uppercase fw-bold text-muted" id="distributableLabel">
+                                    Distributable to Crew (Max 60%)</div>
+                                <div class="fs-4 fw-bold text-dark" id="crewPotAmount">₹0.00</div>
+                            </div>
+                        </div>
+                        <div id="distributionWarning" class="alert alert-danger mt-2 py-2 mb-0 hidden"
+                            style="font-size:14px;">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>Total crew share exceeds the available
+                            limit!
+                        </div>
+                    </div>
+
+                    <!-- Crew Share Table -->
+                    <h5 class="mb-3 fw-bold">Crew Distribution</h5>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-hover align-middle border">
+                            <thead>
+                                <tr>
+                                    <th>Crew Member</th>
+                                    <th>Role</th>
+                                    <th class="text-center" style="width: 150px;">Share (%)</th>
+                                    <th class="text-end">Calculated Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crewTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">Total Distributed:</td>
+                                    <td class="text-end fw-bold" id="totalDistributed">₹0.00</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold text-muted">Remaining Balance (Owner):</td>
+                                    <td class="text-end fw-bold text-muted" id="ownerBalance">₹0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="text-end">
+                        <button class="btn btn-primary px-5 py-2" id="btnSubmitItems" onclick="saveCalculation()">Submit
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- History / Saved Records -->
+                <div class="mt-5 pt-4 border-top">
+                    <h5 class="mb-3 fw-bold">Past Settlements (MOM)</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Trip ID</th>
+                                    <th>Revenue</th>
+                                    <th>Net Income</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No records found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+    <script>
+        const TRIP_KEY = "TRIPS_HISTORY";
+        const EXPENSE_KEY = "EXPENSES";
+        const CREW_ASSIGN_KEY = "CREW_ASSIGNMENTS";
+        const SALARY_KEY = "SALARY_MOM";
+        const VESSEL_KEY = "VESSELS";
+
+        let selectedVesselId = null;
+
+        function showLoader() {
+            document.getElementById('pageLoader').classList.add('active');
+        }
+
+        function hideLoader() {
+            document.getElementById('pageLoader').classList.remove('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderVesselList();
+        });
+
+        // --- VESSEL LIST LOGIC ---
+        function renderVesselList() {
+            const vessels = JSON.parse(localStorage.getItem(VESSEL_KEY)) || [];
+            const search = document.getElementById('vesselSearch').value.toLowerCase();
+            const container = document.getElementById('vesselContainer');
+
+            container.innerHTML = "";
+            let count = 0;
+
+            const styles = [
+                { bg: 'bg-white', border: 'border-secondary-subtle', iconColor: 'text-dark', text: 'text-dark' }, // 1. Clean
+                { bg: 'bg-primary-subtle', border: 'border-primary-subtle', iconColor: 'text-primary', text: 'text-primary' }, // 2. Blue
+                { bg: 'bg-success-subtle', border: 'border-success-subtle', iconColor: 'text-success', text: 'text-success' }, // 3. Green
+                { bg: 'bg-danger-subtle', border: 'border-danger-subtle', iconColor: 'text-danger', text: 'text-danger' }  // 4. Red
+            ];
+
+            vessels.forEach((v, index) => {
+                if (v.name.toLowerCase().includes(search) || v.regNo.toLowerCase().includes(search)) {
+                    count++;
+
+                    const style = styles[index % styles.length];
+
+                    container.innerHTML += `
+                        <div class="col-12 col-md-6 col-lg-3">
+                            <div class="card h-100 ${style.bg} ${style.border} border shadow-sm" 
+                                style="cursor:pointer; transition:all 0.2s;" 
+                                onclick="selectVessel('${v.id}', '${v.name}')" 
+                                onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 20px rgba(0,0,0,0.1)'" 
+                                onmouseout="this.style.transform='none'; this.style.boxShadow=''"
+                            >
+                                <div class="card-body d-flex align-items-center gap-3 p-3">
+                                    <div class="${style.iconColor}" style="flex-shrink:0;">
+                                        <!-- Ship Wheel SVG -->
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" viewBox="0 0 16 16">
+                                            <path d="M8 0a.5.5 0 0 1 .5.5V2a.5.5 0 0 1-1 0V.5A.5.5 0 0 1 8 0m0 14a.5.5 0 0 1 .5.5V16a.5.5 0 0 1-1 0v-1.5a.5.5 0 0 1 .5-.5M0 8a.5.5 0 0 1 .5-.5H2a.5.5 0 0 1 0 1H.5A.5.5 0 0 1 0 8m14 0a.5.5 0 0 1 .5-.5H16a.5.5 0 0 1 0 1h-1.5a.5.5 0 0 1-.5-.5"/>
+                                            <path d="M8 2.5A5.5 5.5 0 1 0 13.5 8 5.5 5.5 0 0 0 8 2.5M3 8a5 5 0 1 1 10 0 5 5 0 0 1-10 0"/>
+                                            <path d="M10.828 5.172a.5.5 0 0 1 0 .707l-1.414 1.414a.5.5 0 1 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m-6.364 6.364a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0M5.172 5.172a.5.5 0 0 1 .707 0l1.414 1.414a.5.5 0 1 1-.707.707L5.172 5.88a.5.5 0 0 1 0-.707m6.364 6.364a.5.5 0 0 1 .707 0l1.414 1.414a.5.5 0 0 1-.707.707l-1.414-1.414a.5.5 0 0 1 0-.707"/>
+                                        </svg>
+                                    </div>
+                                    <div class="overflow-hidden">
+                                        <h6 class="mb-0 fw-bold text-truncate text-dark" title="${v.name}">${v.name}</h6>
+                                        <div class="text-secondary small text-truncate opacity-75">${v.regNo}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            if (count === 0) document.getElementById('noVesselsMsg').classList.remove('hidden');
+            else document.getElementById('noVesselsMsg').classList.add('hidden');
+        }
+
+        function selectVessel(id, name) {
+            console.log("Selecting Vessel:", { id, name });
+            showLoader();
+
+            setTimeout(() => {
+                selectedVesselId = id;
+                document.getElementById('stagedVesselName').innerText = `Vessel: ${name}`;
+
+                // Switch Views
+                document.getElementById('vesselListSection').classList.add('hidden');
+                document.getElementById('calculationDashboard').classList.remove('hidden');
+
+                // Render Data specific to this vessel
+                renderTripList();
+                renderHistory();
+                hideLoader();
+            }, 400);
+        }
+
+        function backToVessels() {
+            selectedVesselId = null;
+            document.getElementById('vesselListSection').classList.remove('hidden');
+            document.getElementById('calculationDashboard').classList.add('hidden');
+            document.getElementById('calculationSection').classList.add('hidden');
+
+            // Reset form
+            document.getElementById('tripSelect').value = "";
+            document.getElementById('tripSearchInput').value = "";
+            document.getElementById('tripDropdownList').classList.remove('show');
+
+            document.getElementById('totalRevenue').value = 0;
+            document.getElementById('totalExpenses').innerText = '0.00';
+            document.getElementById('netIncome').innerText = '0.00';
+            document.getElementById('crewTableBody').innerHTML = '';
+        }
+
+        // --- DATA LOGIC ---
+
+        let availableTrips = []; // Store for filtering
+
+        function renderTripList() {
+            if (!selectedVesselId) return;
+
+            const trips = JSON.parse(localStorage.getItem(TRIP_KEY)) || [];
+            // Filter by Vessel
+            const vesselTrips = trips.filter(t => String(t.vesselId) === String(selectedVesselId));
+
+            // Sort by date new -> old
+            vesselTrips.sort((a, b) => new Date(b.start) - new Date(a.start));
+
+            availableTrips = vesselTrips; // Save for search
+
+            // Check for Active Trip match
+            const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+            const assignedVesselId = localStorage.getItem('assignedVesselId');
+
+            let activeTripOption = null;
+            if (currentTripId && String(assignedVesselId) === String(selectedVesselId)) {
+                activeTripOption = {
+                    id: currentTripId,
+                    display: `Active Trip (Running)`,
+                    subtext: `Started: ${new Date().toLocaleDateString()}`
+                };
+            }
+
+            const dropdownList = document.getElementById('tripDropdownList');
+            const searchInput = document.getElementById('tripSearchInput');
+
+            // Setup Search Input Events
+            searchInput.onclick = () => {
+                filterTripDropdown(searchInput.value);
+                dropdownList.classList.add('show');
+            };
+
+            searchInput.oninput = () => {
+                filterTripDropdown(searchInput.value);
+                dropdownList.classList.add('show');
+            };
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!searchInput.contains(e.target) && !dropdownList.contains(e.target)) {
+                    dropdownList.classList.remove('show');
+                }
+            });
+
+            // Initial Populate (Hidden)
+            populateTripDropdown(availableTrips, activeTripOption);
+        }
+
+        function populateTripDropdown(trips, activeTrip) {
+            const list = document.getElementById('tripDropdownList');
+            list.innerHTML = "";
+            const salaryRecords = JSON.parse(localStorage.getItem(SALARY_KEY)) || [];
+
+            if (activeTrip) {
+                const item = document.createElement('div');
+                item.className = 'trip-option fw-bold text-success';
+                item.innerHTML = `<div>${activeTrip.display}</div><div class="small opacity-75">${activeTrip.subtext}</div>`;
+                item.onclick = () => selectTripItem(activeTrip.id, activeTrip.display);
+                list.appendChild(item);
+            }
+
+            trips.forEach(t => {
+                let displayId = t.id;
+                if (!isNaN(t.id) && String(t.id).length > 10) {
+                    displayId = new Date(Number(t.id)).toLocaleDateString() + '-' + String(t.id).substr(-4);
+                }
+                const dateStr = new Date(t.start).toLocaleDateString();
+                let display = `Trip #${displayId} (${dateStr})`;
+
+                // Check Settled Status
+                const isSettled = salaryRecords.some(r => String(r.tripId) === String(t.id));
+                let extraClass = "";
+                let statusBadge = "";
+
+                if (isSettled) {
+                    extraClass = "bg-light text-muted";
+                    statusBadge = `<span class="badge bg-success bg-opacity-10 text-success border border-success ms-2" style="font-size: 10px;">Settled</span>`;
+                }
+
+                const item = document.createElement('div');
+                item.className = `trip-option ${extraClass}`;
+                item.innerHTML = `<div class="d-flex justify-content-between align-items-center"><span>${display}</span>${statusBadge}</div>`;
+                item.onclick = () => selectTripItem(t.id, display);
+                list.appendChild(item);
+            });
+
+            if (list.children.length === 0) {
+                list.innerHTML = `<div class="p-3 text-muted small text-center">No trips found.</div>`;
+            }
+        }
+
+        function filterTripDropdown(query) {
+            const list = document.getElementById('tripDropdownList');
+            const items = list.getElementsByClassName('trip-option');
+            const q = query.toLowerCase();
+            let hasVisible = false;
+
+            Array.from(items).forEach(item => {
+                const text = item.innerText.toLowerCase();
+                if (text.includes(q)) {
+                    item.style.display = "block";
+                    hasVisible = true;
+                } else {
+                    item.style.display = "none";
+                }
+            });
+
+            // Handle no results message if we want to be fancy, but simple hiding works
+        }
+
+        function selectTripItem(tripId, displayText) {
+            document.getElementById('tripSelect').value = tripId;
+            document.getElementById('tripSearchInput').value = displayText;
+            document.getElementById('tripDropdownList').classList.remove('show');
+
+            initiateTripCalculation();
+        }
+
+        let currentTripExpenses = 0;
+        let currentTripData = null;
+        let currentCrewList = [];
+
+        function initiateTripCalculation() {
+            const tripId = document.getElementById('tripSelect').value;
+            if (!tripId) {
+                document.getElementById('calculationSection').classList.add('hidden');
+                return;
+            }
+
+            // CHECK IF ALREADY SETTLED
+            const salaryRecords = JSON.parse(localStorage.getItem(SALARY_KEY)) || [];
+            const isSettled = salaryRecords.some(r => String(r.tripId) === String(tripId));
+
+            if (isSettled) {
+                // Show standard bootstrap alert modal
+                const modalEl = document.getElementById('successModal');
+                const modalBody = modalEl.querySelector('.modal-body');
+
+                // Repurpose Success Modal for Info/Warning
+                modalBody.innerHTML = `
+                    <div class="mb-3 text-warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Already Settled</h5>
+                    <p class="text-muted mb-4">This trip has already been calculated and saved.<br>Please check the <b>Past Settlements</b> table below.</p>
+                    <div class="d-flex justify-content-center">
+                        <button type="button" class="btn btn-warning text-white px-4" data-bs-dismiss="modal">OK</button>
+                    </div>
+                `;
+
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+
+                // Reset Selection
+                resetTripSelection();
+                return;
+            }
+
+            console.log("Initiating Trip Calculation for Trip ID:", tripId);
+            showLoader();
+
+            setTimeout(() => {
+                // Hide calculation section initially until confirmed
+                document.getElementById('calculationSection').classList.add('hidden');
+
+                // Verify Warehouse Status
+                const catchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+                // Filter catchments: isWarehouse = true AND !auctioneerId AND vesselId matches
+                const pendingWarehouse = catchments.filter(c =>
+                    (c.isWarehouse === true || c.status === 'Warehouse') &&
+                    !c.auctioneerId &&
+                    String(c.vesselId) === String(selectedVesselId)
+                );
+
+                if (pendingWarehouse.length > 0) {
+                    const warningEl = document.getElementById('warehouseWarning');
+                    document.getElementById('pendingItemsCount').innerText = pendingWarehouse.length;
+                    warningEl.classList.remove('hidden');
+
+                    // Disable everything
+                    document.getElementById('btnSubmitItems').disabled = true;
+
+                    // Optionally disable inputs
+                    document.getElementById('totalRevenue').disabled = true;
+                    document.getElementById('ownerSharePercent').disabled = true;
+                } else {
+                    document.getElementById('warehouseWarning').classList.add('hidden');
+                    document.getElementById('btnSubmitItems').disabled = false;
+                    document.getElementById('totalRevenue').disabled = false;
+                    document.getElementById('ownerSharePercent').disabled = false;
+                }
+
+                // Prepare Data
+                prepareTripData(tripId);
+
+                // Skip modal, go direct
+                proceedToCalculation();
+                hideLoader();
+            }, 500);
+        }
+
+        function resetTripSelection() {
+            document.getElementById('tripSelect').value = "";
+            document.getElementById('tripSearchInput').value = "";
+            document.getElementById('calculationSection').classList.add('hidden');
+        }
+
+        function prepareTripData(tripId) {
+            // 1. Calculate Expenses (Background)
+            const allExpenses = JSON.parse(localStorage.getItem(EXPENSE_KEY)) || [];
+            const tripExpenses = allExpenses.filter(e => String(e.tripId) === String(tripId));
+            const totalExp = tripExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+            currentTripExpenses = totalExp;
+            document.getElementById('totalExpenses').innerText = `₹${totalExp.toLocaleString()}`;
+
+            // 2. Fetch Crew (Active OR Historical overlapping with trip)
+            const assignments = JSON.parse(localStorage.getItem(CREW_ASSIGN_KEY)) || [];
+            const allTrips = JSON.parse(localStorage.getItem(TRIP_KEY)) || [];
+
+            // Try to find the trip in history
+            const trip = allTrips.find(t => String(t.id) === String(tripId));
+
+            // Determine Trip Window
+            let tripStart = 0;
+            let tripEnd = Date.now(); // Default to now if running
+
+            if (trip) {
+                tripStart = new Date(trip.start).getTime();
+                if (trip.end && trip.end !== 'In Progress') {
+                    tripEnd = new Date(trip.end).getTime();
+                }
+            } else {
+                // Fallback: If picking "Active Trip" from dropdown but it's not in history yet (legacy?)
+                // Usually renderTripList puts IDs. If it's a running trip ID not in history, check LS
+                const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+                if (String(tripId) === String(currentTripId)) {
+                    const lsStart = localStorage.getItem('TRIP_START_TIME');
+                    if (lsStart) tripStart = new Date(lsStart).getTime();
+                }
+            }
+
+            currentCrewList = assignments.filter(a => {
+                // Must match vessel
+                if (String(a.vesselId) !== String(selectedVesselId)) return false;
+
+                // If checking the CURRENT RUNNING trip (active), return Active crew
+                const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+                if (String(tripId) === String(currentTripId) && a.status === 'Active') return true;
+
+                // For Past/Completed Trips (or overlapping checks)
+                const aStart = a.joiningDate ? new Date(a.joiningDate).getTime() : 0;
+                let aEnd = Date.now(); // default for active
+                if (a.status === 'Completed' && a.endDate) {
+                    aEnd = new Date(a.endDate).getTime();
+                }
+
+                // Check Overlap: 
+                // The crew member was present *during* the trip if:
+                // They joined BEFORE the trip ended AND they left AFTER the trip started.
+                // Using a 5 minute buffer (300000ms) to avoid edge case misses if logging happened practically same second
+                const buffer = 300000;
+
+                return (aStart <= (tripEnd + buffer)) && (aEnd >= (tripStart - buffer));
+            });
+
+
+
+            // 3. Calculate Revenue from Catchments Assigned Amounts
+            let totalRevenue = 0;
+            const catchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
+
+            // Filter catchments for this trip that have an assigned amount
+            const tripCatchments = catchments.filter(c => String(c.tripId) === String(tripId) && c.assignedAmount);
+
+            if (tripCatchments.length > 0) {
+                totalRevenue = tripCatchments.reduce((sum, c) => sum + (parseFloat(c.assignedAmount) || 0), 0);
+            }
+
+            // Set Revenue Input
+            const revenueInput = document.getElementById('totalRevenue');
+            if (revenueInput) {
+                revenueInput.value = totalRevenue;
+                // Trigger calculation to update Net Income immediately
+                // We'll call calculate() in proceedToCalculation anyway, so value set is enough here
+            }
+
+            console.log("Prepared Data:", {
+                tripId,
+                tripPeriod: { start: new Date(tripStart).toLocaleString(), end: new Date(tripEnd).toLocaleString() },
+                crewFound: currentCrewList.length,
+                revenueFound: totalRevenue
+            });
+        }
+
+
+
+        function proceedToCalculation() {
+            document.getElementById('calculationSection').classList.remove('hidden');
+            renderCrewTable(); // Render table with UPDATED percentages
+            calculate();
+        }
+
+        function renderCrewTable() {
+            const tbody = document.getElementById('crewTableBody');
+            tbody.innerHTML = "";
+
+            if (currentCrewList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted">No active crew found for this vessel.</td></tr>`;
+                return;
+            }
+
+            // Distribute equal shares by default if not set? 
+            // Or default to 0. Let's default to logic: 100 / count ideally, but user can edit.
+            // Let's just use what's in c.sharePercentage or 0.
+            currentCrewList.forEach(c => {
+                tbody.innerHTML += `
+                    <tr class="crew-row" data-id="${c.id}">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="${c.crewImage || 'steering.png'}" class="rounded-circle border" style="width:32px;height:32px;object-fit:cover;">
+                                <span class="fw-medium">${c.crewName}</span>
+                            </div>
+                        </td>
+                        <td class="text-muted small">${c.crewDesignation}</td>
+                        <td class="text-center">
+                            <input type="number" class="form-control form-control-sm text-center row-percent fw-bold" 
+                                   value="${c.sharePercentage || 0}" min="0" max="100" oninput="calculate()">
+                        </td>
+                        <td class="text-end fw-bold row-amount">₹0.00</td>
+                    </tr>
+                 `;
+            });
+        }
+
+        function calculate() {
+            const revenue = parseFloat(document.getElementById('totalRevenue').value) || 0;
+            const expenses = currentTripExpenses;
+            const net = Math.max(0, revenue - expenses);
+
+            document.getElementById('netIncome').innerText = `₹${net.toLocaleString()}`;
+
+            // 1. Owner Percent & Limit
+            const ownerPct = parseFloat(document.getElementById('ownerSharePercent').value) || 0;
+            const maxCrewPct = 100 - ownerPct;
+
+            // Calc Owner Amount (Fixed)
+            const ownerAmt = net * (ownerPct / 100);
+
+            // Update Distributable Label
+            document.getElementById('distributableLabel').innerText = `Distributable to Crew (Max ${maxCrewPct}%)`;
+
+            const maxCrewAmt = net * (maxCrewPct / 100);
+            document.getElementById('crewPotAmount').innerText = `₹${maxCrewAmt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // 2. Distribute to Crew based on % OF NET INCOME
+            let totalDistributedToCrew = 0;
+            let totalCrewPct = 0;
+
+            const rows = document.querySelectorAll('.crew-row');
+            rows.forEach(row => {
+                const pct = parseFloat(row.querySelector('.row-percent').value) || 0;
+                totalCrewPct += pct;
+
+                // Percent of Total Net Income
+                const share = net * (pct / 100);
+                totalDistributedToCrew += share;
+                row.querySelector('.row-amount').innerText = `₹${share.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            });
+
+            document.getElementById('totalDistributed').innerText = `₹${totalDistributedToCrew.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${totalCrewPct.toFixed(1)}%)`;
+
+            // 3. Validation
+            const warningEl = document.getElementById('distributionWarning');
+            const submitBtn = document.getElementById('btnSubmitItems');
+
+            // Floating point tolerance
+            if (totalCrewPct > (maxCrewPct + 0.01)) {
+                warningEl.classList.remove('hidden');
+                warningEl.innerHTML = `Warning: Total crew share (<b>${totalCrewPct}%</b>) exceeds the available limit of <b>${maxCrewPct}%</b>.`;
+                submitBtn.disabled = true;
+
+                // Highlight Total Red
+                document.getElementById('totalDistributed').classList.add('text-danger');
+            } else {
+                warningEl.classList.add('hidden');
+                submitBtn.disabled = false;
+                document.getElementById('totalDistributed').classList.remove('text-danger');
+            }
+
+            // 4. Final Balance
+            // Any amount NOT distributed to crew goes back to owner/vessel
+            // Owner Receives: Owner Fixed Share + (MaxCrewShare - ActualCrewShare)
+            const residue = Math.max(0, maxCrewAmt - totalDistributedToCrew);
+            const finalOwnerBalance = ownerAmt + residue;
+
+            document.getElementById('ownerBalance').innerText = `₹${finalOwnerBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function saveCalculation() {
+            const tripId = document.getElementById('tripSelect').value;
+            if (!tripId) return;
+
+            // Open Confirmation Modal
+            const modal = new bootstrap.Modal(document.getElementById('confirmSaveModal'));
+            modal.show();
+        }
+
+        function executeSave() {
+            const tripId = document.getElementById('tripSelect').value;
+            // Hide confirm modal
+            const confirmModal = bootstrap.Modal.getInstance(document.getElementById('confirmSaveModal'));
+            confirmModal.hide();
+
+            showLoader();
+
+            setTimeout(() => {
+                const records = JSON.parse(localStorage.getItem(SALARY_KEY)) || [];
+
+                const record = {
+                    id: Date.now(),
+                    tripId: tripId,
+                    vesselId: selectedVesselId, // Save Vessel ID
+                    date: new Date().toISOString(),
+                    revenue: parseFloat(document.getElementById('totalRevenue').value) || 0,
+                    expenses: currentTripExpenses,
+                    netIncome: parseFloat(document.getElementById('netIncome').innerText.replace(/[^\d.-]/g, '')) || 0,
+                    crewDetails: []
+                };
+
+                const rows = document.querySelectorAll('.crew-row');
+                rows.forEach(row => {
+                    const name = row.querySelector('.fw-medium').innerText;
+                    const role = row.querySelector('.text-muted').innerText;
+                    const pct = row.querySelector('.row-percent').value;
+                    const amt = row.querySelector('.row-amount').innerText;
+
+                    record.crewDetails.push({
+                        name, role, pct, amt
+                    });
+                });
+
+                // Check for duplicates before saving
+                const existing = records.find(r => String(r.tripId) === String(tripId));
+                if (existing) {
+                    hideLoader();
+                    alert("This trip has already been settled!");
+                    document.getElementById('calculationSection').classList.add('hidden');
+                    return;
+                }
+
+                console.log("Saving Salary Record:", record);
+
+                records.push(record);
+                localStorage.setItem(SALARY_KEY, JSON.stringify(records));
+
+                const modal = new bootstrap.Modal(document.getElementById('successModal'));
+                modal.show();
+                renderHistory();
+                hideLoader();
+
+                // Hide inputs to prevent double submission
+                document.getElementById('calculationSection').classList.add('hidden');
+            }, 600);
+        }
+
+        function renderHistory() {
+            if (!selectedVesselId) return;
+            const records = JSON.parse(localStorage.getItem(SALARY_KEY)) || [];
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = "";
+
+            // Filter by vessel
+            const vesselRecords = records.filter(r => String(r.vesselId) === String(selectedVesselId) || r.tripId === localStorage.getItem('CURRENT_TRIP_ID'));
+            // Note: tripId filtering above is loose fallback. Ideally all records have vesselId now.
+
+            if (vesselRecords.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">No records found</td></tr>`;
+                return;
+            }
+
+            // Sort newest first
+            vesselRecords.sort((a, b) => b.id - a.id);
+
+            vesselRecords.forEach(r => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${new Date(r.date).toLocaleDateString()}</td>
+                        <td><span class="badge bg-light text-dark border">#${String(r.tripId).substring(0, 8)}...</span></td>
+                        <td class="text-success fw-medium">₹${r.revenue.toLocaleString()}</td>
+                        <td class="text-primary fw-bold">₹${r.netIncome.toLocaleString()}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewSettlement(${r.id})">View</button>
+                        </td>
+                    </tr>
+                 `;
+            });
+        }
+
+        function viewSettlement(id) {
+            console.log("Viewing settlement:", id);
+            const records = JSON.parse(localStorage.getItem(SALARY_KEY)) || [];
+            // Use loose callback to match string/number differences
+            const record = records.find(r => r.id == id);
+
+            if (!record) {
+                console.error("Record not found");
+                return;
+            }
+
+            // Populate Modal
+            document.getElementById('viewRevenue').innerText = `₹${(record.revenue || 0).toLocaleString()}`;
+            document.getElementById('viewExpenses').innerText = `₹${(record.expenses || 0).toLocaleString()}`;
+            document.getElementById('viewNetIncome').innerText = `₹${(record.netIncome || 0).toLocaleString()}`;
+
+            const tbody = document.getElementById('viewCrewBody');
+            tbody.innerHTML = "";
+
+            if (record.crewDetails && record.crewDetails.length > 0) {
+                record.crewDetails.forEach(c => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>
+                                <span class="fw-medium">${c.name || 'Unknown'}</span>
+                            </td>
+                            <td class="text-muted small">${c.role || '-'}</td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border">${c.pct}%</span>
+                            </td>
+                            <td class="text-end fw-bold text-success">${c.amt || '₹0'}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted">No details available</td></tr>`;
+            }
+
+            // Show Modal
+            const modal = new bootstrap.Modal(document.getElementById('viewSettlementModal'));
+            modal.show();
+        }
+    </script>
+
+</body>
+
+</html>

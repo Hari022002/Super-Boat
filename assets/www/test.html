@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Global Postal Code Lookup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f4f7;
+      padding: 40px;
+    }
+
+    .card {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    select, input, button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      background: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #218838;
+    }
+
+    .result p {
+      margin: 6px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Global Postal Code Lookup</h2>
+
+  <select id="country">
+    <option value="us">United States</option>
+    <option value="gb">United Kingdom</option>
+    <option value="ca">Canada</option>
+    <option value="de">Germany</option>
+    <option value="fr">France</option>
+  </select>
+
+  <input type="text" id="postal" placeholder="Enter Postal Code" />
+  <button onclick="lookup()">Search</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+async function lookup() {
+  const country = document.getElementById("country").value;
+  const postal = document.getElementById("postal").value.trim();
+  const result = document.getElementById("result");
+
+  if (!postal) {
+    result.innerHTML = "<p style='color:red'>Enter a postal code</p>";
+    return;
+  }
+
+  result.innerHTML = "Loading...";
+
+  try {
+    const res = await fetch(`https://api.zippopotam.us/${country}/${postal}`);
+
+    if (!res.ok) {
+      result.innerHTML = "<p style='color:red'>No data found</p>";
+      return;
+    }
+
+    const data = await res.json();
+    const place = data.places[0];
+
+    result.innerHTML = `
+      <p><strong>Country:</strong> ${data.country}</p>
+      <p><strong>State:</strong> ${place.state}</p>
+      <p><strong>City:</strong> ${place['place name']}</p>
+      <p><strong>Postal Code:</strong> ${data['post code']}</p>
+    `;
+  } catch (e) {
+    result.innerHTML = "<p style='color:red'>Error fetching data</p>";
+    console.error(e);
+  }
+}
+</script>
+
+</body>
+</html>

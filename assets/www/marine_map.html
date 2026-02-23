@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Marine Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="favicon.ico" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: #eef2f7;
+        }
+
+        .hero {
+            height: 120px;
+            background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: -100px auto 60px;
+            padding: 0 16px;
+        }
+
+        .card-box {
+            background: #fff;
+            border-radius: 18px;
+            padding: 15px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        #map {
+            width: 100%;
+            height: 600px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            z-index: 1;
+            /* Ensure it stays below nav if needed, but Leaflet handles its own z-index */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero"></div>
+
+    <div class="page-container">
+        <div class="header_image" style="text-align:center;margin-bottom:24px">
+            <img src="image.png" alt="SuperBoat Logo" height="60">
+        </div>
+
+        <div class="card-box">
+            <div class="header">
+                <div>
+                    <h3 class="mb-0 fw-bold">Marine Data Map</h3>
+                    <span class="text-muted small">India EEZ & Potential Fishing Zones</span>
+                </div>
+                <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" data-bs-toggle="modal"
+                    data-bs-target="#windModal">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-wind" viewBox="0 0 16 16">
+                        <path
+                            d="M12.5 2A2.5 2.5 0 0 0 10 4.5a.5.5 0 0 1-1 0A3.5 3.5 0 1 1 12.5 8H.5a.5.5 0 0 1 0-1h12a2.5 2.5 0 0 0 0-5m-7 1a1 1 0 0 0-1 1 .5.5 0 0 1-1 0 2 2 0 1 1 2 2h-5a.5.5 0 0 1 0-1h5a1 1 0 0 0 0-2" />
+                    </svg>
+                    Live Wind Map
+                </button>
+            </div>
+
+            <div class="alert alert-info small mb-3">
+                <div class="d-flex gap-2">
+                    <i class="bi bi-info-circle-fill mt-1"></i>
+                    <div>
+                        <strong>How to use:</strong>
+                        <ul class="mb-0 ps-3">
+                            <li><strong>Red Lines:</strong> Exclusive Economic Zone (EEZ) boundaries.</li>
+                            <li><strong>Heatmaps:</strong> Toggle "Chlorophyll" & "SST" to see potential fish
+                                aggregation areas (high chlorophyll/temp gradients).</li>
+                            <li><strong>Wind:</strong> Click the button above for live wind animation.</li>
+                        </ul>
+                        <em class="text-muted" style="font-size: 0.85em;">Note: <strong>Yellow/Black lines</strong> are
+                            simulated Potential Fishing Zones (PFZ) for demonstration. Real-time PFZ lines are
+                            proprietary to INCOIS and not public.</em>
+                    </div>
+                </div>
+            </div>
+
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <!-- Live Wind Modal -->
+    <div class="modal fade" id="windModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content overflow-hidden" style="border-radius: 12px; height: 80vh;">
+                <div class="modal-header py-2" style="background: #f8fafc;">
+                    <h5 class="modal-title fs-6 fw-bold">Live Wind Visualization (Windy.com)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0 bg-dark">
+                    <iframe width="100%" height="100%"
+                        src="https://embed.windy.com/embed2.html?lat=12.0&lon=80.0&detailLat=12.0&detailLon=80.0&width=650&height=450&zoom=5&level=surface&overlay=wind&product=ecmwf&menu=&message=&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=default&metricTemp=default&radarRange=-1"
+                        frameborder="0" style="display: block;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Map focused on India
+            // Restricting bounds roughly to Indian Ocean region
+            const map = L.map('map', {
+                minZoom: 4,
+                maxBounds: [
+                    [-10, 50], // Southwest
+                    [35, 100]  // Northeast
+                ]
+            }).setView([14.5, 78.0], 5);
+
+            // 1. Base Layer: OpenStreetMap
+            const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap'
+            });
+
+            // 2. Base Layer: Satellite (Esri)
+            const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles © Esri'
+            });
+
+            // 3. Base Layer: Ocean (Esri)
+            const ocean = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles © Esri',
+                maxZoom: 13
+            }).addTo(map);
+
+            // 4. Overlay: OpenSeaMap (Sea Marks)
+            const openSeaMap = L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {
+                attribution: 'Map data: © OpenSeaMap contributors'
+            });
+
+            // 5. Overlay: EEZ Boundaries (Marine Regions WMS)
+            // MRGID 8480 is India's EEZ. We use the general boundaries layer.
+            const eezLayer = L.tileLayer.wms('https://geo.vliz.be/geoserver/MarineRegions/wms', {
+                layers: 'eez_boundaries',
+                format: 'image/png',
+                transparent: true,
+                opacity: 0.8,
+                styles: 'eez_boundaries', // Standard red lines usually
+                attribution: 'Marine Regions'
+            }).addTo(map);
+
+            // 6. NASA GIBS WMS: Sea Surface Temperature (SST)
+            const sstLayer = L.tileLayer.wms('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi', {
+                layers: 'GHRSST_L4_MUR_Sea_Surface_Temperature',
+                format: 'image/png',
+                transparent: true,
+                opacity: 0.5,
+                attribution: 'NASA GIBS'
+            });
+
+            // 7. NASA GIBS WMS: Chlorophyll A
+            const chlorLayer = L.tileLayer.wms('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi', {
+                layers: 'VIIRS_SNPP_Chlorophyll_A',
+                format: 'image/png',
+                transparent: true,
+                opacity: 0.6,
+                attribution: 'NASA GIBS'
+            });
+
+            // 7. INCOIS Advisory Demo Layer (Visual Replica)
+            // Demonstrates the 'High-Contrast Wavy Line' format used in Samudra App
+            const pfzData = {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": { "name": "Advisory: West Coast Sector", "depth": "30-100m" },
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [
+                                [68.2, 23.5], [68.4, 23.2], [68.8, 22.8], [69.0, 22.5], [69.2, 22.2], // Gujarat Tip
+                                [69.5, 22.0], [70.0, 21.8], [70.5, 21.2], [70.8, 20.8], [71.2, 20.8], // Saurashtra
+                                [71.8, 20.6], [72.2, 20.5], [72.5, 20.0], [72.7, 19.5], [72.6, 19.0], // Mumbai High
+                                [72.8, 18.5], [72.9, 18.0], [73.0, 17.5], [73.1, 17.0], [73.2, 16.5], // Konkan
+                                [73.3, 16.0], [73.5, 15.5], [73.6, 15.0], [73.8, 14.5], [74.0, 14.0], // Goa
+                                [74.2, 13.5], [74.4, 13.0], [74.6, 12.5], [74.9, 12.0], [75.2, 11.5], // Karnataka
+                                [75.5, 11.0], [75.8, 10.5], [76.0, 10.0], [76.3, 9.5], [76.6, 9.0],   // Kerala North
+                                [77.0, 8.5], [77.5, 8.2], [78.0, 8.4], [78.2, 8.8]                    // Kerala South / Cape
+                            ]
+                        }
+                    },
+                    {
+                        "type": "Feature",
+                        "properties": { "name": "Advisory: East Coast Sector", "depth": "40-100m" },
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [
+                                [78.5, 8.8], [78.8, 9.2], [79.2, 9.8], [79.6, 10.2], [79.9, 10.8],    // TN South
+                                [80.0, 11.5], [80.1, 12.2], [80.2, 13.0], [80.3, 13.8], [80.4, 14.5], // Chennai
+                                [80.8, 15.0], [81.5, 15.5], [82.2, 16.0], [82.8, 16.5], [83.5, 17.0], // Andhra South
+                                [84.0, 17.5], [84.5, 18.0], [85.0, 18.5], [85.5, 19.0], [86.0, 19.5], // Odisha
+                                [86.8, 20.0], [87.5, 20.5], [88.0, 21.0], [88.5, 21.5]                // Bengal
+                            ]
+                        }
+                    },
+                    {
+                        "type": "Feature",
+                        "properties": { "name": "Advisory: Andaman & Nicobar", "depth": "Deep Sea" },
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [
+                                [92.5, 13.5], [92.8, 13.0], [93.0, 12.5], [93.1, 12.0], [93.2, 11.5],
+                                [93.1, 11.0], [93.0, 10.5], [92.8, 10.0], [92.7, 9.5], [92.8, 9.0],
+                                [93.2, 8.5], [93.5, 8.0], [93.8, 7.5], [93.5, 7.0], [93.2, 6.8]
+                            ]
+                        }
+                    },
+                    {
+                        "type": "Feature",
+                        "properties": { "name": "Advisory: Lakshadweep", "depth": "Island Arc" },
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [
+                                [72.0, 12.0], [72.5, 11.5], [73.0, 11.0], [73.2, 10.5], [73.0, 10.0],
+                                [72.5, 10.0], [72.0, 10.5], [71.8, 11.0], [71.8, 11.5]
+                            ]
+                        }
+                    }
+                ]
+            };
+
+            // 1. Black Outline (Base)
+            const pfzBacking = L.geoJSON(pfzData, {
+                style: {
+                    color: "black",
+                    weight: 8,
+                    opacity: 0.9,
+                    lineCap: 'round',
+                    lineJoin: 'round'
+                }
+            });
+
+            // 2. Yellow Dotted Line (Overlay)
+            const pfzLayer = L.geoJSON(pfzData, {
+                style: {
+                    color: "#FFFF00",
+                    weight: 4,
+                    opacity: 1,
+                    dashArray: '0, 6',
+                    lineCap: 'round'
+                },
+                onEachFeature: function (feature, layer) {
+                    layer.bindPopup(`<strong>${feature.properties.name}</strong><br>Status: Active Advisory Demo<br>Depth Range: ${feature.properties.depth}`);
+                    layer.on('mouseover', function () { this.setStyle({ weight: 5, color: '#fff' }); });
+                    layer.on('mouseout', function () { this.setStyle({ weight: 4, color: '#FFFF00' }); });
+                }
+            });
+
+            // Group them for toggling
+            const pfzGroup = L.layerGroup([pfzBacking, pfzLayer]);
+
+
+            // 8. DATA IMPORT: Ports & Shipping Lanes (from captain_shipping_zones.html)
+            const portsData = [
+                { name: "Chennai Port", lat: 13.0827, lon: 80.2907, type: "Major" },
+                { name: "Ennore Port (Kamarajar)", lat: 13.2667, lon: 80.3410, type: "Major" },
+                { name: "Kattupalli Port", lat: 13.3100, lon: 80.3400, type: "Minor" },
+                { name: "Cuddalore Port", lat: 11.7000, lon: 79.7700, type: "Minor" },
+                { name: "Nagapattinam Port", lat: 10.7600, lon: 79.8500, type: "Minor" },
+                { name: "Thoothukudi (VOC) Port", lat: 8.7500, lon: 78.1700, type: "Major" },
+                { name: "Rameswaram", lat: 9.2800, lon: 79.3000, type: "Fishing" },
+                { name: "Kanyakumari", lat: 8.0780, lon: 77.5400, type: "Tourism/Fishing" },
+                { name: "Colachel", lat: 8.1700, lon: 77.2400, type: "Minor" }
+            ];
+
+            const portsLayer = L.layerGroup();
+            portsData.forEach(port => {
+                L.circleMarker([port.lat, port.lon], {
+                    radius: port.type === "Major" ? 6 : 4,
+                    fillColor: port.type === "Major" ? "#d63384" : "#6c757d",
+                    color: "#fff",
+                    weight: 2,
+                    fillOpacity: 0.9
+                }).bindPopup(`<b>${port.name}</b><br>Type: ${port.type}`).addTo(portsLayer);
+            });
+
+            // Comprehensive Pan-India Shipping Lanes
+            const indiaShippingLanes = [
+                // 1. WEST COAST ROUTE (Gujarat -> Kerala)
+                // Connects Kandla, Mumbai, Goa, Mangalore, Cochin
+                [
+                    [22.5, 69.5], [21.0, 70.0], [20.0, 71.0], // Gujarat Approaches
+                    [19.0, 72.0], // Off Mumbai
+                    [17.0, 72.5], // Off Ratnagiri
+                    [15.4, 73.2], // Off Goa
+                    [13.0, 74.0], // Off Mangalore
+                    [10.0, 75.5], // Off Cochin
+                    [8.0, 76.5],  // Approaching Trivandrum
+                    [7.5, 77.5]   // Joining Cape Comorin
+                ],
+                // 2. EAST COAST ROUTE (Bengal -> Tamil Nadu)
+                // Connects Kolkata, Paradip, Vizag, Chennai, Tuticorin
+                [
+                    [21.0, 88.0], // Off Haldia/Kolkata
+                    [20.0, 87.0], // Off Paradip
+                    [17.6, 83.8], // Off Vizag
+                    [15.0, 80.8], // Off Andhra Coast
+                    [13.5, 80.6], // Off Ennore/Chennai
+                    [12.0, 80.2], // Off Pondicherry
+                    [10.5, 80.0], // Off Nagapattinam
+                    [9.0, 79.5],  // Palk Strait/Gulf of Mannar North
+                    [8.5, 78.5],  // Off Tuticorin
+                    [7.8, 77.8]   // Cape Comorin Junction
+                ],
+                // 3. INTERNATIONAL TRUNK ROUTE (East-West Trade)
+                // The massive lane passing south of Sri Lanka
+                [
+                    [6.0, 70.0], // Arabian Sea Entry
+                    [5.8, 75.0], // South of Maldives/Lakshadweep
+                    [5.5, 80.0], // South of Sri Lanka (Dondra Head)
+                    [5.8, 85.0], // Bay of Bengal Entry
+                    [6.0, 90.0], // Towards Malacca Strait
+                    [10.0, 95.0] // Andaman Sea
+                ],
+                // 4. ANDAMAN CONNECTOR
+                [
+                    [13.0, 80.5], // Chennai
+                    [11.5, 92.5]  // Port Blair
+                ]
+            ];
+
+            const shippingLanesLayer = L.layerGroup();
+
+            indiaShippingLanes.forEach(route => {
+                L.polyline(route, {
+                    color: '#6610f2', // Purple for Shipping
+                    weight: 3,
+                    dashArray: '15, 10', // Longer dashes for major lanes
+                    opacity: 0.6
+                }).bindPopup("Major Shipping Lane").addTo(shippingLanesLayer);
+            });
+
+
+            // Layer Controls
+            const baseMaps = {
+                "Ocean Base": ocean,
+                "Satellite": satellite,
+                "OpenStreetMap": osm
+            };
+
+            const overlayMaps = {
+                "Potential Fishing Zones (PFZ)": pfzGroup,
+                "EEZ Boundaries": eezLayer,
+                "Shipping Lanes": shippingLanesLayer,
+                "Ports & Harbors": portsLayer,
+                "Sea Marks (Buoys/Lights)": openSeaMap,
+                "Sea Surface Temp (SST)": sstLayer,
+                "Chlorophyll": chlorLayer
+            };
+
+            L.control.layers(baseMaps, overlayMaps).addTo(map);
+
+            // Add important overlays by default
+            pfzGroup.addTo(map);
+            portsLayer.addTo(map);
+            shippingLanesLayer.addTo(map);
+
+            // Location Logic
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const { latitude, longitude } = position.coords;
+                    L.marker([latitude, longitude]).addTo(map)
+                        .bindPopup('Your Location')
+                        .openPopup();
+                });
+            }
+
+            // Test Cloud Push Logic
+            const pushBtn = document.getElementById('testPushBtn');
+            if (pushBtn) {
+                pushBtn.addEventListener('click', () => {
+
+                    // 1. Prepare dummy data
+                    const payload = {
+                        event: "test_cloud_push",
+                        app: "SuperBoat Marine Map",
+                        timestamp: new Date().toISOString(),
+                        location: {
+                            lat: 14.5,
+                            lng: 78.0
+                        },
+                        status: "active",
+                        message: "This is a test push to verify cloud connectivity."
+                    };
+
+                    // 2. User Feedback (Loading state)
+                    const originalText = pushBtn.innerHTML;
+                    pushBtn.innerHTML = 'Sending...';
+                    pushBtn.disabled = true;
+
+                    // 3. Send POST request
+                    fetch('https://webhook.site/90de815e-a47d-4517-a383-8669f4c64824', {
+                        method: 'POST',
+                        mode: 'no-cors', // Important for Webhook.site if CORS is an issue, though webhook.site usually handles it. 
+                        // actually webhook.site SUPPORTS CORS, so let's try standard mode first for better feedback, 
+                        // but 'no-cors' is safer if we just want to fire and forget.
+                        // However, 'no-cors' returns an opaque response so we can't check ok status.
+                        // Webhook.site headers usually allow *, so let's stick to default (cors).
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    })
+                        .then(response => {
+                            // restoration
+                            pushBtn.innerHTML = originalText;
+                            pushBtn.disabled = false;
+
+                            // Success Feedback
+                            alert('✅ Data successfully pushed to Cloud! Check your Webhook.site tab.');
+                            console.log('Push success:', response);
+                        })
+                        .catch(error => {
+                            // restoration
+                            pushBtn.innerHTML = originalText;
+                            pushBtn.disabled = false;
+
+                            // Error Feedback
+                            alert('❌ Failed to push data. Check console for details.');
+                            console.error('Push error:', error);
+                        });
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

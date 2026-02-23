@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Fish Catchment</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="favicon.ico" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: #eef2f7;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .hero {
+            height: 120px;
+            background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: -100px auto 60px;
+            padding: 0 16px;
+        }
+
+        .card-box {
+            background: #fff;
+            border-radius: 18px;
+            padding: 15px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select,
+        textarea {
+            border: 1px solid #ccd6e0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 15px;
+            width: 100%;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #0d5bd8;
+            box-shadow: none;
+        }
+
+        .upload-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 24px;
+            min-height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: #f8fafc;
+            transition: 0.25s ease;
+            text-align: center;
+        }
+
+        .upload-box:hover {
+            border-color: #3b82f6;
+            background: #f0f7ff;
+        }
+
+        .upload-content {
+            text-align: center;
+        }
+
+        .upload-icon {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .upload-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .upload-sub {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .preview-img {
+            width: 100%;
+            height: 140px;
+            border-radius: 10px;
+            object-fit: contain;
+            display: none;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .dropdown-wrapper {
+            position: relative;
+        }
+
+        .dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid #ccd6e0;
+            border-top: none;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 0 0 8px 8px;
+        }
+
+        .dropdown-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dropdown-item:hover {
+            background: #f0f7ff;
+            color: #0d5bd8;
+        }
+
+        .dropdown-item img {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .table thead {
+            background-color: #ced4dc;
+            color: #000000;
+        }
+
+        .table thead th {
+            background-color: #ced4dc;
+            color: #000000;
+            border: none;
+            padding: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .table tbody td {
+            padding: 12px;
+            vertical-align: middle;
+            white-space: nowrap;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 4px;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #1974fd;
+        }
+
+        .waves {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #1e92ff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .waves::before,
+        .waves::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -75%);
+        }
+
+        .waves::before {
+            background: #fff;
+            border-radius: 45%;
+            animation: wave 5s linear infinite;
+        }
+
+        .waves::after {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 40%;
+            animation: wave 10s linear infinite;
+        }
+
+        @keyframes wave {
+            to {
+                transform: translate(-50%, -75%) rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: span 1;
+            }
+
+            .card-box {
+                padding: 24px 16px;
+            }
+
+            .header {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+
+            .header .btn {
+                width: auto;
+                margin-left: 0 !important;
+            }
+        }
+
+        @media (min-width: 769px) {
+            #filterRow {
+                max-width: 65%;
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table th,
+            table td {
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .view-body {
+                padding: 16px;
+            }
+        }
+
+        .error-message {
+            display: none;
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-group input.error,
+        .form-group select.error,
+        .form-group textarea.error {
+            border-bottom: 2px solid #dc3545 !important;
+        }
+
+        .upload-box.error {
+            border-color: #dc3545 !important;
+        }
+
+        .form-group .form-control.error {
+            border-bottom-color: #dc3545 !important;
+        }
+
+        /* Modal View Image */
+        .view-img-wrap {
+            text-align: center;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed #e2e8f0;
+        }
+
+        #viewImg {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            object-fit: contain;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Updated Modal Detail Styles */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .detail-card {
+            background: #fff;
+            border: 1px solid #edf2f7;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .detail-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            border-color: #dbeafe;
+        }
+
+        .detail-card.full {
+            grid-column: span 2;
+            align-items: flex-start;
+        }
+
+        .detail-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Icon Colors */
+        .icon-blue {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .icon-green {
+            background: #f0fdf4;
+            color: #22c55e;
+        }
+
+        .icon-purple {
+            background: #f3e8ff;
+            color: #a855f7;
+        }
+
+        .icon-orange {
+            background: #fff7ed;
+            color: #f97316;
+        }
+
+        .icon-gray {
+            background: #f8fafc;
+            color: #64748b;
+        }
+
+        .detail-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #94a3b8;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .detail-val {
+            font-size: 15px;
+            color: #1e293b;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .detail-card.full .detail-val {
+            font-size: 14px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        /* Modal Header Tweaks */
+        .view-modal-content {
+            border-radius: 20px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Fix modal scrolling */
+        #viewModal .modal-body {
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        #viewImgWrap {
+            margin: 0 0 20px 0;
+            border-radius: 0;
+            border: none;
+            background: #f1f5f9;
+            width: 100%;
+        }
+
+        /* Card View Styles */
+        .catchment-card {
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+        }
+
+        .catchment-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .catchment-img {
+            height: 160px;
+            width: 100%;
+            object-fit: cover;
+            background: #f1f5f9;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .catchment-body {
+            padding: 16px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0f9ff;
+            color: #0d5bd8;
+            border: 1px solid #bae6fd;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            width: fit-content;
+            margin-bottom: 8px;
+            text-decoration: none;
+        }
+
+        .cat-badge img {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+
+        .catchment-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 6px;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .catchment-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .catchment-unit {
+            font-weight: 600;
+            color: #16a34a;
+            background: #dcfce7;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .header-title-row {
+                width: 100%;
+                justify-content: space-between !important;
+                margin-bottom: 12px;
+                gap: 8px;
+            }
+
+            .header-title-row h3 {
+                font-size: 1.2rem;
+            }
+
+            /* Adjust Badge and Add Button container */
+            .header-title-row .d-flex {
+                gap: 8px !important;
+            }
+
+            #overallBadge {
+                font-size: 0.85rem !important;
+                padding: 0 12px !important;
+                white-space: nowrap;
+                height: 38px;
+                display: flex;
+                align-items: center;
+            }
+
+            /* Align Add Button with Badge */
+            .header-title-row .btn {
+                padding: 0 16px !important;
+                height: 38px;
+                font-size: 0.9rem;
+                margin-left: 0 !important;
+                white-space: nowrap;
+                display: flex;
+                align-items: center;
+            }
+
+            /* Filter Control Row - Single Line */
+            #filterControls {
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                width: 100% !important;
+                gap: 8px !important;
+                margin-top: 0 !important;
+            }
+
+            /* Hide Date Input */
+            #headerDateFilter {
+                display: none !important;
+            }
+
+            /* Search Group - Takes available space */
+            .search-group {
+                width: auto !important;
+                flex-grow: 1;
+                /* Reset order */
+                order: unset !important;
+                margin-top: 0 !important;
+            }
+
+            .search-group input {
+                border-radius: 0 8px 8px 0 !important;
+            }
+
+            /* Force height consistency */
+            .search-group .form-control,
+            .search-group .input-group-text,
+            #filterControls .dropdown button {
+                height: 42px !important;
+            }
+
+            /* Filter Dropdown */
+            #filterControls .dropdown {
+                width: auto !important;
+            }
+
+            #filterControls .dropdown button {
+                width: auto !important;
+                padding: 0 12px !important;
+            }
+
+            /* Hide 'Filters' text on mobile, keep icon */
+            #filterControls .dropdown button span {
+                display: none;
+            }
+
+            /* Center the icon */
+            #filterControls .dropdown button {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table th,
+            table td {
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .view-body {
+                padding: 16px;
+            }
+        }
+
+        /* Modern Pagination */
+        .pagination {
+            gap: 5px;
+        }
+
+        .page-item .page-link {
+            border-radius: 8px;
+            border: none;
+            color: #64748b;
+            background: #f1f5f9;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .page-item .page-link:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .page-item .page-link.active {
+            background: #0d5bd8;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(13, 91, 216, 0.2);
+        }
+
+        .page-item .page-link.disabled {
+            background: #f8fafc;
+            color: #cbd5e1;
+            pointer-events: none;
+        }
+
+        /* Custom Back Button Style */
+        .btn-back-custom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 54px;
+            padding: 4px;
+            line-height: 1;
+            border-radius: 10px;
+            background-color: #6c757d;
+            color: #fff;
+            flex-shrink: 0;
+            transition: 0.2s;
+            border: none;
+        }
+
+        .btn-back-custom:hover {
+            background-color: #5a6268;
+            color: #fff;
+        }
+
+        .btn-back-custom svg {
+            width: 18px;
+            height: 18px;
+            margin-bottom: 2px;
+        }
+
+        .btn-back-custom span {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .add-header-title {
+            line-height: 1.1;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        @media (max-width: 400px) {
+            .add-header-title {
+                font-size: 1.35rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero"></div>
+
+    <div class="page-container">
+        <div class="header_image" style="text-align:center;margin-bottom:24px">
+            <img src="image.png" alt="SuperBoat Logo" height="60">
+        </div>
+
+        <div class="card-box">
+
+            <section id="listSection">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
+                    <div class="d-flex align-items-center justify-content-between gap-2 header-title-row">
+                        <h3 class="mb-0 fw-bold"> Catchment</h3>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-success" style="font-size: 0.9rem; padding: 11px 10px;"
+                                id="overallBadge">Total: 0 KGs</span>
+                            <button class="btn btn-primary d-flex d-md-none align-items-center gap-2 px-3"
+                                onclick="openAdd()">
+                                <span>+ Add</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="filterControls"
+                        class="d-flex gap-2 align-items-center w-100 w-md-auto justify-content-end flex-wrap">
+
+                        <!-- Header Date Filter -->
+                        <input type="text" id="headerDateFilter" class="form-control" placeholder="Filter Date"
+                            onfocus="(this.type='date')" onblur="(this.value ? this.type='date' : this.type='text')"
+                            style="width: auto; height: 42px;" onchange="onFilterChange()">
+
+                        <!-- Filters Dropdown -->
+                        <div class="dropdown">
+                            <button class="btn bg-white border d-flex align-items-center gap-2" type="button"
+                                data-bs-toggle="dropdown" aria-expanded="false" style="height: 42px;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+                                    class="bi bi-funnel-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5z" />
+                                </svg>
+                                <span>Filters</span>
+                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg border-0" style="width: 300px;"
+                                onclick="event.stopPropagation()">
+                                <h6 class="dropdown-header px-0 text-uppercase small fw-bold mb-2"
+                                    style="letter-spacing: 0.5px;">Filter By</h6>
+
+                                <!-- Date (Visible on Mobile only) -->
+                                <div class="mb-3 d-block d-md-none">
+                                    <label class="form-label small text-muted mb-1">Date</label>
+                                    <input type="date" id="filterDate" class="form-control" onchange="onFilterChange()">
+                                </div>
+
+                                <!-- Vessel (Removed per request) -->
+
+                                <!-- Category -->
+                                <div class="mb-0">
+                                    <label class="form-label small text-muted mb-1">Category</label>
+                                    <div class="dropdown-wrapper position-relative">
+                                        <input type="text" id="filterCatInput" class="form-control"
+                                            placeholder="All Categories" autocomplete="off" oninput="onFilterChange()">
+                                        <input type="hidden" id="filterCatId">
+                                        <div id="filterCatList" class="dropdown-list"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Search -->
+                        <div class="input-group search-group" style="width: 220px;">
+                            <span class="input-group-text bg-white border-end-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+                                    class="bi bi-search" viewBox="0 0 16 16">
+                                    <path
+                                        d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                                </svg>
+                            </span>
+                            <input type="text" id="searchTerm" class="form-control border-start-0 ps-0"
+                                placeholder="Search..." oninput="onFilterChange()" style="border-radius: 0 6px 6px 0;">
+                        </div>
+
+                        <button class="btn btn-primary d-none d-md-flex align-items-center gap-2 px-3"
+                            onclick="openAdd()">
+                            <span>+ Add</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3" style="width: 60px;">Id</th>
+                                <th>Category</th>
+                                <th>Name</th>
+                                <th>Unit (KGs)</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th class="text-end pe-3">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catchmentTable"></tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <ul class="pagination mb-0" id="pagination"></ul>
+                </div>
+            </section>
+
+            <section id="addSection" class="hidden">
+                <div class="header align-items-start align-items-md-center">
+                    <div class="d-flex align-items-center flex-wrap gap-2 me-auto">
+                        <h3 class="mb-0 add-header-title">Add <br class="d-md-none">Catchment</h3>
+                        <div class="badge bg-white text-info border border-info rounded-pill px-3 py-2 ms-0 ms-md-2"
+                            style="background-color: #f0fdff !important; border-color: #67e8f9 !important; color: #0891b2 !important;">
+                            <span class="fw-bold small" id="addVesselBadgeName"></span>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="openList()">← Back</button>
+
+                </div>
+
+                <form onsubmit="handleSave(event)" novalidate>
+                    <!-- Restored Hidden Input for Logic -->
+                    <input type="hidden" id="vesselId">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label>Catchment Category <span class="text-danger">*</span></label>
+                            <div class="dropdown-wrapper">
+                                <input type="text" id="catSearch" class="form-control" placeholder="Select Category"
+                                    autocomplete="off" required oninput="clearError(this)">
+                                <input type="hidden" id="catId">
+                                <div id="catList" class="dropdown-list"></div>
+                            </div>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <!-- <div class="form-group full">
+                            <label>Vessel</label>
+                            <input type="text" id="vesselNameDisplay" class="form-control bg-light" readonly>
+                            <input type="hidden" id="vesselId">
+                        </div> -->
+
+
+
+                        <div class="form-group">
+                            <label>Catchment Name <span class="text-danger">*</span></label>
+                            <input type="text" id="catchmentName" required oninput="clearError(this)">
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Unit Type <span class="text-danger">*</span></label>
+                            <div class="d-flex gap-2">
+                                <div class="dropdown-wrapper" style="width: 120px;">
+                                    <input type="text" id="unitType" class="form-control" placeholder="Unit"
+                                        autocomplete="off" value="KGs" onfocus="openUnitDropdown('unitList')"
+                                        oninput="filterUnitDropdown(this, 'unitList')">
+                                    <div id="unitList" class="dropdown-list"></div>
+                                </div>
+                                <input type="number" id="unitCaptured" required min="0" step="0.01" class="form-control"
+                                    placeholder="Qty" oninput="clearError(this)">
+                            </div>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Date <span class="text-danger">*</span></label>
+                            <input type="date" id="captureDate" required oninput="clearError(this)">
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Time <span class="text-danger">*</span></label>
+                            <input type="time" id="captureTime" required oninput="clearError(this)">
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Description</label>
+                            <textarea id="catchmentDesc" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group full">
+                            <label class="upload-label">Catchment Image <span class="text-danger">*</span></label>
+                            <div class="upload-box" id="addUploadBox"
+                                onclick="document.getElementById('fileInput').click()">
+                                <input type="file" id="fileInput" accept="image/*" hidden
+                                    onchange="previewImage(event, 'imgPreview', 'uploadContent'); clearError(document.getElementById('addUploadBox'))">
+                                <div class="upload-content" id="uploadContent">
+                                    <div class="upload-icon">☁️</div>
+                                    <p class="upload-title">Upload your attachments</p>
+                                    <p class="upload-sub">Drag and drop your files here</p>
+                                </div>
+                                <img id="imgPreview" class="preview-img">
+                            </div>
+                            <div class="error-message" id="addImageError">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                Please upload an image
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" onclick="openList()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="editSection" class="hidden">
+                <div class="header">
+                    <h3>Edit Catchment</h3>
+                    <button class="btn btn-secondary" onclick="openList()">← Back</button>
+                </div>
+
+                <form onsubmit="handleUpdate(event)" novalidate>
+                    <input type="hidden" id="editId">
+                    <div class="form-grid">
+
+                        <div class="form-group full">
+                            <label>Vessel</label>
+                            <input type="text" id="editVesselNameDisplay" class="form-control bg-light" readonly>
+                            <input type="hidden" id="editVesselId">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Catchment Category <span class="text-danger">*</span></label>
+                            <div class="dropdown-wrapper">
+                                <input type="text" id="editCatSearch" class="form-control" placeholder="Select Category"
+                                    autocomplete="off" required oninput="clearError(this)">
+                                <input type="hidden" id="editCatId">
+                                <div id="editCatList" class="dropdown-list"></div>
+                            </div>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Catchment Name <span class="text-danger">*</span></label>
+                            <input type="text" id="editCatchmentName" required oninput="clearError(this)">
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Unit Type <span class="text-danger">*</span></label>
+                            <div class="d-flex gap-2">
+                                <div class="dropdown-wrapper" style="width: 120px;">
+                                    <input type="text" id="editUnitType" class="form-control" placeholder="Unit"
+                                        autocomplete="off" onfocus="openUnitDropdown('editUnitList')"
+                                        oninput="filterUnitDropdown(this, 'editUnitList')">
+                                    <div id="editUnitList" class="dropdown-list"></div>
+                                </div>
+                                <input type="number" id="editUnitCaptured" required min="0" step="0.01"
+                                    class="form-control" placeholder="Qty" oninput="clearError(this)">
+                            </div>
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Date <span class="text-danger">*</span></label>
+                            <input type="date" id="editDate" required oninput="clearError(this)">
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Time <span class="text-danger">*</span></label>
+                            <input type="time" id="editTime" required oninput="clearError(this)">
+                            <div class="error-message">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                This field is mandatory
+                            </div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Description</label>
+                            <textarea id="editCatchmentDesc" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-group full">
+                            <label class="upload-label">Catchment Image <span class="text-danger">*</span></label>
+                            <div class="upload-box" id="editUploadBox"
+                                onclick="document.getElementById('editFileInput').click()">
+                                <input type="file" id="editFileInput" accept="image/*" hidden
+                                    onchange="previewImage(event, 'editImgPreview', 'editUploadContent'); clearError(document.getElementById('editUploadBox'))">
+                                <div class="upload-content" id="editUploadContent">
+                                    <div class="upload-icon">☁️</div>
+                                    <p class="upload-title">Upload your attachments</p>
+                                    <p class="upload-sub">Drag and drop your files here</p>
+                                </div>
+                                <img id="editImgPreview" class="preview-img">
+                            </div>
+                            <div class="error-message" id="editImageError">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                    class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                                    <path
+                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                                </svg>
+                                Please upload an image
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-danger" onclick="openList()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </div>
+                </form>
+            </section>
+
+            <script>
+                function updatePlaceholder() {
+                    // Optional: Change input step or placeholder based on unit type selection if needed
+                    // for now keeping it simple.
+                }
+
+                // ... (rest of logic handles saving unitType)
+            </script>
+            </section>
+
+        </div>
+    </div>
+
+    <div id="pageLoader" class="loader-overlay hidden">
+        <div class="loader">
+            <div class="waves"></div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="viewModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content view-modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="viewName"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="viewImgWrap" class="view-img-wrap">
+                        <img id="viewImg" src="">
+                    </div>
+                    <div class="view-body" style="margin:13px;">
+                        <div class="text-center mb-3">
+                            <h5 id="viewName" class="mt-2 mb-0" style="font-weight: 700; color: #1e293b;"></h5>
+                        </div>
+
+                        <div class="details-grid">
+                            <div class="detail-card">
+                                <div class="detail-icon icon-blue">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                                        class="bi bi-tag-fill" viewBox="0 0 16 16">
+                                        <path
+                                            d="M2 1a1 1 0 0 0-1 1v4.586a1 1 0 0 0 .293.707l7 7a1 1 0 0 0 1.414 0l4.586-4.586a1 1 0 0 0 0-1.414l-7-7A1 1 0 0 0 6.586 1H2zm4 3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z" />
+                                    </svg>
+                                </div>
+                                <div class="detail-info">
+                                    <div class="detail-label">Category</div>
+                                    <div class="detail-val" id="viewCategory"></div>
+                                </div>
+                            </div>
+
+                            <div class="detail-card">
+                                <div class="detail-icon icon-green">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                                        class="bi bi-box-seam-fill" viewBox="0 0 16 16">
+                                        <path
+                                            d="M11 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h2.438v-3.333a1.5 1.5 0 0 1 .43-1.09l.869-.87a.3.3 0 0 0 0-.424l-.87-.87a1.5 1.5 0 0 1-.43-1.09V2zM5.625 2h4.75V1H5.625v1z" />
+                                        <path fill-rule="evenodd"
+                                            d="M15.528 2.973a.75.75 0 0 1 .472.696v8.662a.75.75 0 0 1-.472.696l-7.25 2.9a.75.75 0 0 1-.557 0l-7.25-2.9A.75.75 0 0 1 0 12.331V3.669a.75.75 0 0 1 .471-.696L7.443.184l.004-.001.274-.11a.75.75 0 0 1 .558 0l.274.11.004.001 6.971 2.789Zm-1.374.527L8 5.962 1.846 3.5 1 3.839v.4l6.5 2.6v7.922l.5.2.5-.2V6.84l6.5-2.6v-.4l-.846-.339Z" />
+                                    </svg>
+                                </div>
+                                <div class="detail-info">
+                                    <div class="detail-label">Quantity & Unit</div>
+                                    <div class="detail-val" id="viewUnit"></div>
+                                </div>
+                            </div>
+
+                            <div class="detail-card">
+                                <div class="detail-icon icon-orange">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                                        class="bi bi-calendar-event-fill" viewBox="0 0 16 16">
+                                        <path
+                                            d="M4 .5a.5.5 0 0 0-1 0V1H2a2 2 0 0 0-2 2v1h16V3a2 2 0 0 0-2-2h-1V.5a.5.5 0 0 0-1 0V1H4V.5zM16 14V5H0v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2z" />
+                                    </svg>
+                                </div>
+                                <div class="detail-info">
+                                    <div class="detail-label">Date</div>
+                                    <div class="detail-val" id="viewDate"></div>
+                                </div>
+                            </div>
+
+                            <div class="detail-card">
+                                <div class="detail-icon icon-purple">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                                        class="bi bi-clock-fill" viewBox="0 0 16 16">
+                                        <path
+                                            d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z" />
+                                    </svg>
+                                </div>
+                                <div class="detail-info">
+                                    <div class="detail-label">Time</div>
+                                    <div class="detail-val" id="viewTime"></div>
+                                </div>
+                            </div>
+
+                            <div class="detail-card full">
+                                <div class="detail-icon icon-gray">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                                        class="bi bi-file-text-fill" viewBox="0 0 16 16">
+                                        <path
+                                            d="M12 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM5 4h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zM5 8h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1 0-1zm0 2h3a.5.5 0 0 1 0 1H5a.5.5 0 0 1 0-1z" />
+                                    </svg>
+                                </div>
+                                <div class="detail-info">
+                                    <div class="detail-label">Description</div>
+                                    <div class="detail-val" id="viewDesc"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- <div class="text-end border-top pt-3">
+                        <button class="btn btn-secondary me-2" onclick="openEditFromView()">
+                            Edit
+                        </button>
+                        <button class="btn btn-danger" onclick="handleDeleteFromView()">
+                            Delete
+                        </button>
+                    </div> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="mb-3 text-danger">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                            class="bi bi-trash3" viewBox="0 0 16 16">
+                            <path
+                                d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5ZM11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H2.506a.58.58 0 0 0-.01 0H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1h-.995a.59.59 0 0 0-.01 0H11Zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5h9.916Zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47ZM8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5Z" />
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Are you sure?</h5>
+                    <p class="text-muted mb-4">You want to delete this catchment?</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center p-4">
+                <div class="modal-body">
+                    <div class="mb-3 text-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                            class="bi bi-check-circle-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+                        </svg>
+                    </div>
+                    <h5 class="mb-2">Success!</h5>
+                    <p class="text-muted mb-4" id="successMessage">Operation completed successfully.</p>
+                    <div class="d-flex justify-content-center">
+                        <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="nav.js"></script>
+
+    <script>
+        const KEY_CATCHMENT = "CATCHMENTS";
+        const KEY_CAT_STORE = "CATCHMENT_CATEGORIES";
+
+        let imgData = "";
+        let editImgData = "";
+        let viewId = null;
+        let deleteTargetId = null;
+
+        function clearError(input) {
+            if (input.classList.contains('upload-box')) {
+                input.style.borderColor = "#cbd5e1";
+                const err = input.nextElementSibling;
+                if (err && err.classList.contains('error-message')) err.style.display = 'none';
+            } else {
+                input.classList.remove('error');
+                if (input.id === 'catSearch' || input.id === 'editCatSearch' || input.id === 'filterCatInput') {
+                    const wrapper = input.closest('.dropdown-wrapper');
+                    if (wrapper) {
+                        const err = wrapper.querySelector('.error-message');
+                        if (err) err.style.display = 'none';
+                    }
+                } else {
+                    const err = input.nextElementSibling;
+                    if (err && err.classList.contains('error-message')) err.style.display = 'none';
+                }
+            }
+        }
+
+        function validateField(input) {
+            const val = input.value.trim();
+            if (!val) {
+                input.classList.add('error');
+                let err = null;
+                if (input.id === 'catSearch' || input.id === 'editCatSearch' || input.id === 'filterCatInput') {
+                    const wrapper = input.closest('.dropdown-wrapper');
+                    if (wrapper) {
+                        err = wrapper.querySelector('.error-message');
+                    }
+                } else {
+                    err = input.nextElementSibling;
+                }
+                if (err) err.style.display = 'flex';
+                return false;
+            }
+            return true;
+        }
+        let currentPage = 1;
+        const itemsPerPage = 6;
+
+        const pageLoader = document.getElementById("pageLoader");
+        const showLoader = () => pageLoader.classList.remove("hidden");
+        const hideLoader = () => pageLoader.classList.add("hidden");
+
+        function openList() {
+            showLoader();
+            setTimeout(() => {
+                addSection.classList.add("hidden");
+                editSection.classList.add("hidden");
+                listSection.classList.remove("hidden");
+                renderList();
+                hideLoader();
+            }, 400);
+        }
+
+        function openAdd() {
+            // New Requirement: Block adding if no trip is active
+            const activeTripStart = localStorage.getItem('TRIP_START_TIME');
+            if (!activeTripStart) {
+                // Silently return (Button is visually disabled, so no need for alert)
+                return;
+            }
+
+            showLoader();
+            setTimeout(() => {
+                const form = document.querySelector("#addSection form");
+                form.reset();
+
+                form.querySelectorAll('.error').forEach(e => e.classList.remove('error'));
+                form.querySelectorAll('.error-message').forEach(e => e.style.display = 'none');
+                document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
+
+                imgData = "";
+                document.getElementById("uploadContent").style.display = "block";
+                const img = document.getElementById("imgPreview");
+                img.src = "";
+                img.style.display = "none";
+
+                catId.value = "";
+                catSearch.value = "";
+
+                // Reset Unit Type to KGs
+                document.getElementById('unitType').value = "KGs";
+                document.getElementById('unitCaptured').value = "";
+
+                // Auto-select assigned vessel
+                // Auto-select assigned vessel
+                const assignedId = localStorage.getItem('assignedVesselId');
+
+                if (assignedId) {
+                    document.getElementById('vesselId').value = assignedId;
+                    const vessels = JSON.parse(localStorage.getItem("VESSELS")) || [];
+                    const v = vessels.find(x => x.id == assignedId);
+
+                    if (document.getElementById('vesselNameDisplay')) {
+                        document.getElementById('vesselNameDisplay').value = v ? v.name : "Unknown";
+                    }
+                    // Keep badge for backward compat if exists
+                    const badge = document.getElementById('addVesselBadgeName');
+                    if (badge) badge.textContent = v ? `Vessel: ${v.name}` : 'Unknown Vessel';
+
+
+
+                    availableTrips = [];
+                } else {
+                    document.getElementById('vesselId').value = "";
+                    if (document.getElementById('vesselNameDisplay')) document.getElementById('vesselNameDisplay').value = "";
+                    availableTrips = [];
+                }
+
+                // Restrict Date to Current Date Only
+                const today = new Date().toISOString().split('T')[0];
+                const dateInput = document.getElementById('captureDate');
+                dateInput.value = today;
+                dateInput.setAttribute('min', today);
+                dateInput.setAttribute('max', today);
+
+                // Set Time to Current Time & Readonly
+                const now = new Date();
+                const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+                const timeInput = document.getElementById('captureTime');
+                timeInput.value = timeStr;
+                timeInput.setAttribute('readonly', true);
+
+                listSection.classList.add("hidden");
+                editSection.classList.add("hidden");
+                addSection.classList.remove("hidden");
+                hideLoader();
+            }, 400);
+        }
+
+        function openEditFromView() {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('viewModal'));
+            if (modal) modal.hide();
+            openEdit(viewId);
+        }
+
+        function openEdit(id) {
+            showLoader();
+            setTimeout(() => {
+                const form = document.querySelector("#editSection form");
+                form.querySelectorAll('.error').forEach(e => e.classList.remove('error'));
+                form.querySelectorAll('.error-message').forEach(e => e.style.display = 'none');
+                document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
+
+                const data = JSON.parse(localStorage.getItem(KEY_CATCHMENT)) || [];
+                const item = data.find(x => x.id === id);
+
+                if (!item) {
+                    hideLoader();
+                    alert("Item not found");
+                    return;
+                }
+
+                console.log("Opening Edit for:", item);
+
+                editId.value = item.id;
+                editCatchmentName.value = item.name;
+                editCatchmentName.value = item.name;
+                document.getElementById("editUnitCaptured").value = item.unitCaptured || 0;
+                document.getElementById("editUnitType").value = item.unitType || "KGs";
+                document.getElementById("editDate").value = item.date || "";
+
+                // Set Time to Current Time (Overwrite old time) & Readonly
+                const now = new Date();
+                const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+                const editTimeInput = document.getElementById('editTime');
+                editTimeInput.value = timeStr;
+                editTimeInput.setAttribute('readonly', true);
+
+                editCatchmentDesc.value = item.desc || "";
+
+                // Restrict Date to Current Date Only
+                const today = new Date().toISOString().split('T')[0];
+                const editDateInput = document.getElementById('editDate');
+                editDateInput.setAttribute('min', today);
+                editDateInput.setAttribute('max', today);
+
+                editCatId.value = item.categoryId;
+                editCatSearch.value = getCategoryName(item.categoryId);
+
+                const vessels = JSON.parse(localStorage.getItem("VESSELS")) || [];
+                const v = vessels.find(x => x.id == item.vesselId);
+                if (v) {
+                    editVesselId.value = v.id;
+                    document.getElementById('editVesselNameDisplay').value = v.name;
+                } else {
+                    editVesselId.value = "";
+                    document.getElementById('editVesselNameDisplay').value = "Unknown";
+                }
+
+                editImgData = item.image || "";
+                if (editImgData) {
+                    editImgPreview.src = editImgData;
+                    editImgPreview.style.display = 'block';
+                    editUploadContent.style.display = 'none';
+                } else {
+                    editImgPreview.style.display = 'none';
+                    editUploadContent.style.display = 'block';
+                }
+
+                listSection.classList.add("hidden");
+                addSection.classList.add("hidden");
+                editSection.classList.remove("hidden");
+                hideLoader();
+            }, 400);
+        }
+
+        function handleSave(e) {
+            e.preventDefault();
+
+            let valid = true;
+            // Vessel is auto-assigned (hidden ID)
+            if (!validateField(catSearch)) valid = false;
+            // Trip ID optional? User said "show the last ended trip ID in that". 
+            // It implies reference. Let's make it optional but good to have.
+            // if (!validateField(document.getElementById('tripSearch'))) valid = false; 
+
+            if (!validateField(catchmentName)) valid = false;
+            if (!validateField(unitCaptured)) valid = false;
+            if (!validateField(captureDate)) valid = false;
+            if (!validateField(captureTime)) valid = false;
+
+            if (!imgData) {
+                document.getElementById('addUploadBox').style.borderColor = "#dc3545";
+                document.getElementById('addImageError').style.display = 'flex';
+                valid = false;
+            } else {
+                document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
+                document.getElementById('addImageError').style.display = 'none';
+            }
+
+            if (!valid) return;
+
+            const name = catchmentName.value.trim();
+            const cat = catId.value;
+            const uType = document.getElementById('unitType').value.trim();
+
+            // Save custom unit if new
+            saveUnitOption(uType);
+
+            showLoader();
+            setTimeout(() => {
+                const newItem = {
+                    id: Date.now(),
+                    vesselId: document.getElementById('vesselId').value,
+                    vesselId: document.getElementById('vesselId').value,
+                    tripId: determineTripId(document.getElementById('vesselId').value), // Auto-calculated
+                    categoryId: catId.value,
+                    name: catchmentName.value.trim(),
+                    unitType: uType,
+                    unitCaptured: unitCaptured.value,
+                    date: captureDate.value,
+                    time: captureTime.value,
+                    desc: catchmentDesc.value.trim(),
+                    image: imgData
+                };
+
+                const data = JSON.parse(localStorage.getItem(KEY_CATCHMENT)) || [];
+                data.push(newItem);
+                localStorage.setItem(KEY_CATCHMENT, JSON.stringify(data));
+
+                console.log("SAVE SUCCESS:", newItem);
+                console.log("NEW DATA:", data);
+
+                openList();
+                hideLoader();
+                showSuccessModal("Catchment added successfully!");
+            }, 500);
+        }
+
+        function handleUpdate(e) {
+            e.preventDefault();
+
+            let valid = true;
+            if (!validateField(editCatSearch)) valid = false;
+            if (!validateField(editCatchmentName)) valid = false;
+            if (!validateField(editUnitCaptured)) valid = false;
+            if (!validateField(editDate)) valid = false;
+            if (!validateField(editTime)) valid = false;
+
+            if (!editImgData) {
+                document.getElementById('editUploadBox').style.borderColor = "#dc3545";
+                document.getElementById('editImageError').style.display = 'flex';
+                valid = false;
+            } else {
+                document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
+                document.getElementById('editImageError').style.display = 'none';
+            }
+
+            if (!valid) return;
+
+            const id = Number(editId.value);
+            const name = editCatchmentName.value.trim();
+            const cat = editCatId.value;
+            const uType = document.getElementById('editUnitType').value.trim();
+
+            saveUnitOption(uType);
+
+            showLoader();
+            setTimeout(() => {
+                const data = JSON.parse(localStorage.getItem(KEY_CATCHMENT)) || [];
+                const idx = data.findIndex(x => x.id === id);
+
+                if (idx > -1) {
+                    data[idx].name = name;
+                    data[idx].vesselId = document.getElementById('editVesselId').value;
+                    data[idx].categoryId = cat;
+                    data[idx].unitType = uType;
+                    data[idx].unitCaptured = document.getElementById("editUnitCaptured").value;
+                    data[idx].date = document.getElementById("editDate").value;
+                    data[idx].time = document.getElementById("editTime").value;
+                    data[idx].desc = editCatchmentDesc.value;
+                    data[idx].image = editImgData;
+
+                    localStorage.setItem(KEY_CATCHMENT, JSON.stringify(data));
+                    console.log("UPDATE SUCCESS:", data[idx]);
+                } else {
+                    console.error("Update failed: Item not found");
+                }
+
+                openList();
+                hideLoader();
+                showSuccessModal("Catchment updated successfully!");
+            }, 500);
+        }
+
+        function handleDeleteFromView() {
+            if (!viewId) return;
+
+            const modal = bootstrap.Modal.getInstance(document.getElementById('viewModal'));
+            if (modal) modal.hide();
+
+            deleteTargetId = viewId;
+            const confirmModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            confirmModal.show();
+        }
+
+        function deleteItem(id) {
+            deleteTargetId = id;
+            const confirmModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            confirmModal.show();
+        }
+
+        function confirmDelete() {
+            if (!deleteTargetId) return;
+            const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+            if (modal) modal.hide();
+
+            showLoader();
+            setTimeout(() => {
+                let data = JSON.parse(localStorage.getItem(KEY_CATCHMENT)) || [];
+                const beforeLen = data.length;
+                data = data.filter(x => x.id !== deleteTargetId);
+
+                if (data.length < beforeLen) {
+                    localStorage.setItem(KEY_CATCHMENT, JSON.stringify(data));
+                    console.log("DELETE SUCCESS ID:", deleteTargetId);
+                }
+
+                renderList();
+                hideLoader();
+                deleteTargetId = null;
+            }, 500);
+        }
+
+        function determineTripId(vesselId) {
+            // 1. Check if ACTIVE trip
+            const activeStart = localStorage.getItem('TRIP_START_TIME');
+            const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+            const assignedId = localStorage.getItem('assignedVesselId'); // Captain's vessel
+
+            // If captain is on the correct vessel and trip is active
+            if (activeStart && String(assignedId) === String(vesselId)) {
+                return currentTripId || 'ACTIVE'; // Prefer ID, fallback to 'ACTIVE' for legacy compatibility
+            }
+
+            // 2. If NO active trip, use the Last Ended Trip from History
+            const history = JSON.parse(localStorage.getItem('TRIPS_HISTORY')) || [];
+            const vesselTrips = history.filter(t => String(t.vesselId) === String(vesselId));
+
+            if (vesselTrips.length > 0) {
+                // Sort by ID desc (assuming larger ID = newer) or End Time
+                // Usually ID is timestamp, so sort desc
+                vesselTrips.sort((a, b) => Number(b.id) - Number(a.id));
+                return vesselTrips[0].id; // Last Ended Trip
+            }
+
+            return null; // Orphaned if no history
+        }
+
+        function showSuccessModal(msg) {
+            document.getElementById('successMessage').innerText = msg;
+            const m = new bootstrap.Modal(document.getElementById('successModal'));
+            m.show();
+        }
+
+        function viewItem(id) {
+            showLoader();
+            setTimeout(() => {
+                const data = JSON.parse(localStorage.getItem(KEY_CATCHMENT)) || [];
+                const item = data.find(x => x.id === id);
+
+                if (item) {
+                    viewId = item.id;
+                    console.log("VIEW ITEM:", item);
+
+                    document.getElementById('viewName').innerText = item.name;
+                    document.getElementById('viewCategory').innerText = getCategoryName(item.categoryId);
+                    document.getElementById('viewDesc').innerText = item.desc || "No description";
+
+                    const displayUnit = item.unitType || "KGs";
+                    document.getElementById('viewUnit').innerText = (item.unitCaptured || 0) + " " + displayUnit;
+
+                    document.getElementById('viewDate').innerText = item.date || "N/A";
+                    document.getElementById('viewTime').innerText = item.time ? formatTime(item.time) : "N/A";
+
+                    const img = document.getElementById('viewImg');
+                    const imgWrap = document.getElementById('viewImgWrap');
+                    if (item.image) {
+                        img.src = item.image;
+                        img.style.display = "block";
+                        if (imgWrap) imgWrap.style.display = "flex";
+                    } else {
+                        img.style.display = "none";
+                        if (imgWrap) imgWrap.style.display = "none";
+                    }
+
+                    const modal = new bootstrap.Modal(document.getElementById('viewModal'));
+                    modal.show();
+                }
+                hideLoader();
+            }, 300);
+        }
+
+        // Explicitly attach setPage to window to prevent scope issues
+        window.setPage = function (p) {
+            console.log("Setting page to:", p);
+            currentPage = Number(p);
+            renderList();
+        };
+
+        function getCategoryImage(id) {
+            const cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+            const cat = cats.find(c => String(c.id) === String(id));
+            if (cat && cat.image) return cat.image;
+            return "https://via.placeholder.com/40?text=?";
+        }
+
+        function getCategoryName(id) {
+            const cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+            const cat = cats.find(c => String(c.id) === String(id));
+            return cat ? cat.name : "Unknown";
+        }
+
+        function formatTime(timeStr) {
+            if (!timeStr) return "";
+            const [hours, minutes] = timeStr.split(':');
+            const h = parseInt(hours, 10);
+            const m = parseInt(minutes, 10);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 || 12;
+            const mStr = m < 10 ? '0' + m : m;
+            return `${h12}:${mStr} ${ampm}`;
+        }
+
+        function onFilterChange() {
+            currentPage = 1;
+            renderList();
+        }
+
+
+
+        // --- Existing Unit Dropdown Logic ---
+        const UNIT_STORE_KEY = "CATCHMENT_UNIT_TYPES";
+        const DEFAULT_UNITS = ["KGs", "Tons", "Crates", "Pcs"];
+
+        function getUnitOptions() {
+            return JSON.parse(localStorage.getItem(UNIT_STORE_KEY)) || DEFAULT_UNITS;
+        }
+
+        function saveUnitOption(newUnit) {
+            if (!newUnit) return;
+            const units = getUnitOptions();
+            // Case-insensitive check to avoid duplicates like "Basket" vs "basket"
+            const exists = units.some(u => u.toLowerCase() === newUnit.toLowerCase());
+            if (!exists) {
+                units.push(newUnit);
+                localStorage.setItem(UNIT_STORE_KEY, JSON.stringify(units));
+            }
+        }
+
+        function openUnitDropdown(listId) {
+            const list = document.getElementById(listId);
+            renderUnitList(listId);
+            list.style.display = 'block';
+        }
+
+        function renderUnitList(listId, filterText = "") {
+            const list = document.getElementById(listId);
+            list.innerHTML = "";
+            const inputId = listId === 'unitList' ? 'unitType' : 'editUnitType';
+
+            const options = getUnitOptions();
+            const filtered = options.filter(u => u.toLowerCase().includes(filterText.toLowerCase()));
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="dropdown-item text-muted" style="cursor:default;">Type to add custom unit</div>`;
+            } else {
+                filtered.forEach(u => {
+                    const div = document.createElement("div");
+                    div.className = "dropdown-item";
+                    div.innerText = u;
+                    div.onclick = () => selectUnit(u, inputId, listId);
+                    list.appendChild(div);
+                });
+            }
+        }
+
+        function filterUnitDropdown(input, listId) {
+            renderUnitList(listId, input.value);
+        }
+
+        function selectUnit(value, inputId, listId) {
+            document.getElementById(inputId).value = value;
+            document.getElementById(listId).style.display = 'none';
+        }
+
+        // Close dropdowns if clicked outside
+        document.addEventListener('click', function (e) {
+            const wrappers = document.querySelectorAll('.dropdown-wrapper');
+            wrappers.forEach(wrapper => {
+                if (!wrapper.contains(e.target)) {
+                    const list = wrapper.querySelector('.dropdown-list');
+                    if (list) list.style.display = 'none';
+                }
+            });
+        });
+
+        function renderList() {
+            console.log("Rendering List... Page:", currentPage);
+            const data = JSON.parse(localStorage.getItem(KEY_CATCHMENT)) || [];
+            const cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+
+            const searchVal = document.getElementById('searchTerm').value.toLowerCase();
+            const filterCat = document.getElementById('filterCatId').value;
+            const filterIds = filterCat ? filterCat.split(',') : [];
+
+            // Logic: Enforce Assigned Vessel & Selected Date
+            const assignedVesselId = localStorage.getItem('assignedVesselId');
+
+            // NEW "Active Trip" Flow Logic
+            const activeTripStart = localStorage.getItem('TRIP_START_TIME');
+            const dateInput = document.getElementById('headerDateFilter');
+            const filterDateInput = document.getElementById('filterDate');
+            let targetDate = dateInput.value || filterDateInput.value;
+
+            // Basic setup: Defaults
+            const today = new Date().toISOString().split('T')[0];
+
+            if (activeTripStart) {
+                // ACTIVE TRIP MODE:
+                // Hide Date Input completely as it is irrelevant (Automatic filtering)
+                dateInput.type = "hidden";
+                dateInput.style.display = 'none';
+            } else {
+                // STANDARD MODE (No Active Trip):
+                // User Request: If trip ends, show NO data.
+
+                // 1. Hide Date Input (No filtering allowed if no trip)
+                dateInput.type = "hidden";
+                dateInput.style.display = 'none';
+            }
+
+            // Toggle Add Button Visibility based on Active Trip
+            const addBtn = document.querySelector('button[onclick="openAdd()"]');
+            if (addBtn) {
+                if (activeTripStart) {
+                    addBtn.disabled = false;
+                    addBtn.style.opacity = "1";
+                    addBtn.style.cursor = "pointer";
+                    addBtn.title = "";
+                } else {
+                    addBtn.disabled = true;
+                    addBtn.style.opacity = "0.6";
+                    addBtn.style.cursor = "not-allowed";
+                    addBtn.title = "Start a trip to add catchments";
+                }
+            }
+
+            let filtered = data.filter(item => {
+                const matchName = item.name.toLowerCase().includes(searchVal);
+                const matchCat = filterIds.length === 0 || filterIds.includes(String(item.categoryId));
+
+                // Vessel Check
+                if (!assignedVesselId) return false;
+                const matchVessel = String(item.vesselId) === String(assignedVesselId);
+
+                // Date/Trip Filtering
+                let matchTrip = false;
+
+                if (activeTripStart) {
+                    const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
+
+                    // 1. Explicit Trip Match
+                    const isExplicit = (currentTripId && String(item.tripId) === String(currentTripId)) || item.tripId === 'ACTIVE';
+
+                    // 2. Time Match
+                    const tripStartDate = new Date(activeTripStart);
+                    const itemDate = new Date(item.date + 'T' + (item.time || '00:00'));
+                    const isTimeMatch = itemDate >= tripStartDate;
+
+                    // 3. Orphan Match (Uploaded by Owner or Pre-trip)
+                    // If it has NO trip ID, NO auctioneer, NO warehouse, and matches vessel -> Include it
+                    const isOrphan = !item.tripId && !item.auctioneerId && !item.isWarehouse;
+
+                    matchTrip = isExplicit || isTimeMatch || isOrphan;
+                } else {
+                    // Filter: No Active Trip -> Show NOTHING
+                    matchTrip = false;
+                }
+
+                return matchName && matchCat && matchVessel && matchTrip;
+            });
+
+            console.log("Filtered Data:", filtered);
+            console.log("Filtered count:", filtered.length);
+
+            const totalPages = Math.ceil(filtered.length / itemsPerPage);
+            if (currentPage > totalPages) currentPage = totalPages || 1;
+            if (currentPage < 1) currentPage = 1;
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const pageData = filtered.slice(start, start + itemsPerPage);
+
+            console.log(`Slice: ${start} to ${start + itemsPerPage}. Showing ${pageData.length} items.`);
+
+            const tbody = document.getElementById('catchmentTable');
+            tbody.innerHTML = "";
+
+            const totalKgs = filtered.reduce((sum, item) => sum + Number(item.unitCaptured || 0), 0);
+            document.getElementById("overallBadge").innerText = `Total: ${totalKgs.toFixed(2)} KGs`;
+
+            if (pageData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted p-5"><img src="no_data.png" alt="No Data" height="200"></td></tr>`;
+            } else {
+                let rows = "";
+                pageData.forEach((item, index) => {
+                    const catName = getCategoryName(item.categoryId);
+                    const catImg = getCategoryImage(item.categoryId);
+
+                    rows += `
+                    <tr>
+                       <td class="ps-3">${start + index + 1}</td>
+                       <td>
+                           <img src="${catImg}" alt="${catName}" style="width: 36px; height: 36px; border-radius: 6px; object-fit: cover; border: 1px solid #dee2e6;">
+                       </td>
+                       <td>
+                           <span class="fw-bold text-dark">${item.name}</span>
+                       </td>
+                       <td>
+                          <span class="badge bg-success rounded-pill px-3 py-2">${item.unitCaptured || 0} KGs</span>
+                       </td>
+                       <td>${item.date || '-'}</td>
+                       <td>${item.time ? formatTime(item.time) : '-'}</td>
+                       <td class="text-end pe-3">
+                           <div class="d-inline-flex gap-1 justify-content-end">
+                                <button class="btn btn-secondary btn-sm d-flex align-items-center justify-content-center p-0" style="width:32px; height:32px;" onclick="viewItem(${item.id})">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                                        <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                                        <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8zm8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/>
+                                    </svg>
+                                </button>
+                                <button class="btn btn-primary btn-sm d-flex align-items-center justify-content-center p-0" style="width:32px; height:32px;" onclick="openEdit(${item.id})">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+                                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                                        <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+                                    </svg>
+                                </button>
+                                <button class="btn btn-danger btn-sm d-flex align-items-center justify-content-center p-0" style="width:32px; height:32px;" onclick="deleteItem(${item.id})">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
+                                        <path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1H2.5zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5zM8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5zm3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0z"/>
+                                    </svg>
+                                </button>
+                           </div>
+                       </td>
+                    </tr>
+                  `;
+                });
+                tbody.innerHTML = rows;
+            }
+            const pagEl = document.getElementById('pagination');
+            pagEl.innerHTML = "";
+
+            if (totalPages > 1) {
+                for (let i = 1; i <= totalPages; i++) {
+                    pagEl.innerHTML += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <button type="button" class="page-link" onclick="window.setPage(${i})">${i}</button>
+                    </li>`;
+                }
+            }
+        }
+
+        function formatTime(timeStr) {
+            if (!timeStr) return "";
+            const [hours, minutes] = timeStr.split(':');
+            const h = parseInt(hours, 10);
+            const m = parseInt(minutes, 10);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 || 12;
+            const mStr = m < 10 ? '0' + m : m;
+            return `${h12}:${mStr} ${ampm}`;
+        }
+
+        function previewImage(e, imgId, contentId) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const r = new FileReader();
+            r.onload = () => {
+                const res = r.result;
+                if (imgId === 'imgPreview') imgData = res;
+                if (imgId === 'editImgPreview') editImgData = res;
+
+                const img = document.getElementById(imgId);
+                const content = document.getElementById(contentId);
+                img.src = res;
+                img.style.display = 'block';
+                content.style.display = 'none';
+            };
+            r.readAsDataURL(file);
+        }
+
+        function setupDropdown(inputId, hiddenId, listId, isFilter = false) {
+            const input = document.getElementById(inputId);
+            const hidden = document.getElementById(hiddenId);
+            const list = document.getElementById(listId);
+
+            const renderItems = (filter = "") => {
+                let cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+
+                if (filter) {
+                    cats = cats.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+                }
+
+                list.innerHTML = "";
+                if (cats.length === 0) {
+                    list.innerHTML = `<div class="p-2 text-muted text-center small">No results</div>`;
+                    return;
+                }
+
+                if (isFilter && !filter) {
+                    const allDiv = document.createElement("div");
+                    allDiv.className = "dropdown-item";
+                    allDiv.innerHTML = "<span>All Categories</span>";
+                    allDiv.onclick = () => {
+                        input.value = "";
+                        hidden.value = "";
+                        list.style.display = "none";
+                        onFilterChange();
+                    };
+                    list.appendChild(allDiv);
+                }
+
+                cats.forEach(c => {
+                    const div = document.createElement("div");
+                    div.className = "dropdown-item";
+                    div.innerHTML = `
+                  <img src="${c.image || 'https://via.placeholder.com/32'}">
+                  <span>${c.name}</span>
+               `;
+                    div.onclick = () => {
+                        input.value = c.name;
+                        hidden.value = c.id;
+                        list.style.display = "none";
+                        if (isFilter) onFilterChange();
+                    };
+                    list.appendChild(div);
+                });
+            };
+
+            input.addEventListener('focus', () => {
+                renderItems();
+                list.style.display = 'block';
+            });
+
+            input.addEventListener('input', () => {
+                renderItems(input.value);
+                list.style.display = 'block';
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !list.contains(e.target)) {
+                    list.style.display = 'none';
+                }
+            });
+        }
+
+        function setupMultiSelectDropdown(inputId, hiddenId, listId) {
+            const input = document.getElementById(inputId);
+            const hidden = document.getElementById(hiddenId);
+            const list = document.getElementById(listId);
+            let selectedIds = [];
+
+            const updateInputDisplay = () => {
+                const cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+                if (selectedIds.length === 0) {
+                    input.value = "";
+                } else {
+                    const names = selectedIds.map(id => {
+                        const c = cats.find(x => String(x.id) === String(id));
+                        return c ? c.name : "";
+                    }).filter(n => n).join(", ");
+                    input.value = names;
+                }
+                hidden.value = selectedIds.join(",");
+                onFilterChange();
+            };
+
+            const renderItems = (filter = "") => {
+                let cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+                if (filter) {
+                    cats = cats.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+                }
+
+                list.innerHTML = "";
+                if (cats.length === 0) {
+                    list.innerHTML = `<div class="p-2 text-muted text-center small">No results</div>`;
+                    return;
+                }
+
+                cats.forEach(c => {
+                    const isSelected = selectedIds.includes(String(c.id));
+                    const div = document.createElement("div");
+                    div.className = "dropdown-item";
+
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.className = "form-check-input me-2";
+                    checkbox.checked = isSelected;
+                    checkbox.onclick = (e) => e.stopPropagation();
+
+                    div.innerHTML = `
+                      <input type="checkbox" class="form-check-input me-2" ${isSelected ? "checked" : ""} style="pointer-events:none">
+                      <img src="${c.image || 'https://via.placeholder.com/32'}">
+                      <span>${c.name}</span>
+                    `;
+
+                    div.onclick = (e) => {
+                        e.stopPropagation();
+                        const strId = String(c.id);
+                        if (selectedIds.includes(strId)) {
+                            selectedIds = selectedIds.filter(id => id !== strId);
+                        } else {
+                            selectedIds.push(strId);
+                        }
+                        updateInputDisplay();
+                        renderItems(input.value);
+                        input.focus();
+                    };
+                    list.appendChild(div);
+                });
+            };
+
+            input.addEventListener('focus', () => {
+                const cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+                const currentNames = selectedIds.map(id => {
+                    const c = cats.find(x => String(x.id) === String(id));
+                    return c ? c.name : "";
+                }).filter(n => n).join(", ");
+
+                if (input.value === currentNames) {
+                    input.value = "";
+                }
+
+                renderItems();
+                list.style.display = 'block';
+            });
+
+            input.addEventListener('blur', () => {
+                setTimeout(() => {
+                    if (input.value.trim() === "") {
+                        updateInputDisplay();
+                    }
+                }, 200);
+            });
+
+            input.addEventListener('input', () => {
+                renderItems(input.value);
+                list.style.display = 'block';
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !list.contains(e.target)) {
+                    if (list.style.display === 'block') {
+                        list.style.display = 'none';
+                        updateInputDisplay();
+                    }
+                }
+            });
+        }
+
+
+        function setupVesselDropdown(inputId, hiddenId, listId, isFilter = false) {
+            const input = document.getElementById(inputId);
+            const hidden = document.getElementById(hiddenId);
+            const list = document.getElementById(listId);
+
+            const renderItems = (filter = "") => {
+                let vessels = JSON.parse(localStorage.getItem("VESSELS")) || [];
+                const assignedId = localStorage.getItem('assignedVesselId');
+
+                // If not admin/filter and assignId exists, restrict (optional based on logic, but request implies list filter)
+                // For Add/Edit, we might restrict. For List filter, we might show all or restrict.
+                // Assuming standard list behavior.
+
+                if (filter) {
+                    vessels = vessels.filter(v => v.name.toLowerCase().includes(filter.toLowerCase()));
+                }
+
+                list.innerHTML = "";
+                if (vessels.length === 0) {
+                    list.innerHTML = `<div class="p-2 text-muted text-center small">No results</div>`;
+                    return;
+                }
+
+                if (isFilter && !filter) {
+                    const allDiv = document.createElement("div");
+                    allDiv.className = "dropdown-item";
+                    allDiv.innerHTML = "<span>All Vessels</span>";
+                    allDiv.onclick = () => {
+                        input.value = "";
+                        hidden.value = "";
+                        list.style.display = "none";
+                        onFilterChange();
+                    };
+                    list.appendChild(allDiv);
+                }
+
+                vessels.forEach(v => {
+                    const div = document.createElement("div");
+                    div.className = "dropdown-item";
+                    div.innerHTML = `<span>${v.name}</span> <small class="text-muted ms-auto">${v.regNo}</small>`;
+                    div.onclick = () => {
+                        input.value = v.name;
+                        hidden.value = v.id;
+                        list.style.display = "none";
+                        if (isFilter) onFilterChange();
+                    };
+                    list.appendChild(div);
+                });
+            };
+
+            input.addEventListener('focus', () => { renderItems(); list.style.display = 'block'; });
+            input.addEventListener('input', () => { renderItems(input.value); list.style.display = 'block'; });
+            document.addEventListener('click', (e) => { if (!input.contains(e.target) && !list.contains(e.target)) list.style.display = 'none'; });
+        }
+
+        setupDropdown('catSearch', 'catId', 'catList');
+        setupDropdown('editCatSearch', 'editCatId', 'editCatList');
+        setupMultiSelectDropdown('filterCatInput', 'filterCatId', 'filterCatList');
+
+        // setupVesselDropdown('vesselSearch', 'vesselId', 'vesselList'); // Removed from UI
+        // setupVesselDropdown('editVesselSearch', 'editVesselId', 'editVesselList'); // Removed from Edit UI
+
+        // Initialize Header Badge for Captain's Vessel
+        function initCaptainHeader() {
+            const assignedId = localStorage.getItem('assignedVesselId');
+            if (assignedId) {
+                const vessels = JSON.parse(localStorage.getItem("VESSELS")) || [];
+                const v = vessels.find(x => x.id == assignedId);
+                if (v) {
+                    const badge = document.getElementById('vesselBadge');
+                    const badgeText = document.getElementById('vesselBadgeName');
+                    if (badge && badgeText) {
+                        badge.classList.remove('d-none');
+                        badgeText.textContent = `Vessel: ${v.name}`;
+                    }
+                }
+            }
+        }
+        initCaptainHeader();
+        // setupVesselDropdown('filterVesselInput', 'filterVesselId', 'filterVesselList', true); // Removed per request
+
+        renderList();
+
+    </script>
+</body>
+
+</html>
