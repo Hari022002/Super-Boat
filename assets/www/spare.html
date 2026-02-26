@@ -615,7 +615,7 @@
             </div>
 
             <div class="form-group full">
-              <label class="upload-label">Spare Image <span class="text-danger">*</span></label>
+              <label class="upload-label">Spare Image (Optional)</label>
 
               <div class="upload-box" id="addUploadBox" onclick="document.getElementById('fileInput').click()">
                 <input type="file" id="fileInput" accept="image/*" hidden
@@ -779,7 +779,7 @@
 
             <div class="col-12">
               <div class="form-group">
-                <label class="form-label">Spare Image <span class="text-danger">*</span></label>
+                <label class="form-label">Spare Image (Optional)</label>
                 <div class="upload-box" id="editUploadBox" onclick="editFile.click()">
                   <input type="file" id="editFile" hidden accept="image/*"
                     onchange="previewEditImage(event); clearError(document.getElementById('editUploadBox'))">
@@ -1075,14 +1075,7 @@
       if (!validateField(gearboxMake)) valid = false;
       if (!validateField(gearboxModel)) valid = false;
 
-      if (!imgData) {
-        document.getElementById('addUploadBox').style.borderColor = "#dc3545";
-        document.getElementById('addImageError').style.display = 'flex';
-        valid = false;
-      } else {
-        document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
-        document.getElementById('addImageError').style.display = 'none';
-      }
+
 
       if (!valid) return;
 
@@ -1292,14 +1285,7 @@
       if (!validateField(editGearboxMake)) valid = false;
       if (!validateField(editGearboxModel)) valid = false;
 
-      if (!imgData) {
-        document.getElementById('editUploadBox').style.borderColor = "#dc3545";
-        document.getElementById('editImageError').style.display = 'flex';
-        valid = false;
-      } else {
-        document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
-        document.getElementById('editImageError').style.display = 'none';
-      }
+
 
       if (!valid) return;
 

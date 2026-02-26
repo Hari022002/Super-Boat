@@ -437,7 +437,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label>Image <span class="text-danger">*</span></label>
+                            <label>Image (Optional)</label>
                             <div class="upload-box" id="addUploadBox" onclick="imgInput.click()">
                                 <input type="file" id="imgInput" hidden accept="image/*" onchange="previewImage(event)">
                                 <div class="upload-content" id="uploadContent">
@@ -539,7 +539,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label>Image <span class="text-danger">*</span></label>
+                            <label>Image (Optional)</label>
                             <div class="upload-box" id="editUploadBox" onclick="imgEdit.click()">
                                 <input type="file" id="imgEdit" hidden accept="image/*" onchange="previewEdit(event)">
                                 <div id="editPreview"></div>
@@ -740,16 +740,7 @@
             const uploadBox = isAdd ? document.getElementById('addUploadBox') : document.getElementById('editUploadBox');
             const imgError = isAdd ? document.getElementById('addImageError') : document.getElementById('editImageError');
 
-            let hasImage = !!imgData;
 
-            if (!hasImage) {
-                uploadBox.classList.add('error');
-                imgError.style.display = 'flex';
-                isValid = false;
-            } else {
-                uploadBox.classList.remove('error');
-                imgError.style.display = 'none';
-            }
 
             return isValid;
         }

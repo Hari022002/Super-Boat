@@ -989,7 +989,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label class="upload-label">Catchment Image <span class="text-danger">*</span></label>
+                            <label class="upload-label">Catchment Image (Optional)</label>
                             <div class="upload-box" id="addUploadBox"
                                 onclick="document.getElementById('fileInput').click()">
                                 <input type="file" id="fileInput" accept="image/*" hidden
@@ -1120,7 +1120,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label class="upload-label">Catchment Image <span class="text-danger">*</span></label>
+                            <label class="upload-label">Catchment Image (Optional)</label>
                             <div class="upload-box" id="editUploadBox"
                                 onclick="document.getElementById('editFileInput').click()">
                                 <input type="file" id="editFileInput" accept="image/*" hidden
@@ -1552,14 +1552,7 @@
             if (!validateField(captureDate)) valid = false;
             if (!validateField(captureTime)) valid = false;
 
-            if (!imgData) {
-                document.getElementById('addUploadBox').style.borderColor = "#dc3545";
-                document.getElementById('addImageError').style.display = 'flex';
-                valid = false;
-            } else {
-                document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
-                document.getElementById('addImageError').style.display = 'none';
-            }
+
 
             if (!valid) return;
 
@@ -1610,14 +1603,7 @@
             if (!validateField(editDate)) valid = false;
             if (!validateField(editTime)) valid = false;
 
-            if (!editImgData) {
-                document.getElementById('editUploadBox').style.borderColor = "#dc3545";
-                document.getElementById('editImageError').style.display = 'flex';
-                valid = false;
-            } else {
-                document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
-                document.getElementById('editImageError').style.display = 'none';
-            }
+
 
             if (!valid) return;
 

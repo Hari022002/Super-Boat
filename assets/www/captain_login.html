@@ -221,92 +221,72 @@
             <div id="errorMsg" class="error-msg"></div>
         </form>
 
-        <div class="back-link">
-            <a href="owner_login.html">
-                Owner Portal Login
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                    class="bi bi-arrow-right" viewBox="0 0 16 16">
-                    <path fill-rule="evenodd"
-                        d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z" />
-                </svg>
-            </a>
-        </div>
 
 
-    </div>
+        <script>
+            function handleLogin(e) {
+                e.preventDefault();
+                const phone = document.getElementById('phone').value.trim();
+                const errorEl = document.getElementById('errorMsg');
 
-    <script>
-        function handleLogin(e) {
-            e.preventDefault();
-            const phone = document.getElementById('phone').value.trim();
-            const errorEl = document.getElementById('errorMsg');
+                errorEl.style.display = 'none';
 
-            errorEl.style.display = 'none';
+                // 1. Get Crew List
+                const crewList = JSON.parse(localStorage.getItem('CREW')) || [];
 
-            // 1. Get Crew List
-            const crewList = JSON.parse(localStorage.getItem('CREW')) || [];
+                // 2. Find Captain
+                const captain = crewList.find(c => c.mobile === phone);
 
-            // 2. Find Captain
-            const captain = crewList.find(c => c.mobile === phone);
+                if (!captain) {
+                    showError("No crew member registered with this number.");
+                    return;
+                }
 
-            // Simple hardcoded check for demo purposes
-            if (phone === '1234') {
+                // 3. Verify Designation
+                const des = (captain.designation || '').toLowerCase();
+                const isCaptain = des.includes('captain') || des.includes('master') || des.includes('skipper');
+
+                if (!isCaptain) {
+                    showError("Access Denied: This account is not authorized as a Captain.");
+                    return;
+                }
+
+                // 4. Find Assigned Vessel
+                const logs = JSON.parse(localStorage.getItem('ASSIGNMENT_LOGS')) || [];
+                const assignments = logs.filter(l => l.captainId == captain.id && l.status === 'Active');
+
+                if (assignments.length > 0) {
+                    localStorage.setItem('assignedVesselId', assignments[0].vesselId);
+                } else {
+                    localStorage.removeItem('assignedVesselId');
+                }
+
+                // 5. Success
                 localStorage.setItem('userRole', 'Captain');
+                localStorage.setItem('captainId', captain.id);
+                localStorage.setItem('captainName', captain.name);
+                localStorage.setItem('captainMobile', captain.mobile);
+
+                // Clear ad seen flag so they see the add again on fresh login
                 sessionStorage.removeItem("LAST_SEEN_AD");
+
                 window.location.href = 'captain_dashboard.html';
-                return;
             }
 
-            if (!captain) {
-                showError("No crew member registered with this number.");
-                return;
+            function showError(msg) {
+                const el = document.getElementById('errorMsg');
+                el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-exclamation-circle-fill me-2" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>${msg}`;
+                el.style.display = 'block';
             }
 
-            // 3. Verify Designation
-            const des = (captain.designation || '').toLowerCase();
-            const isCaptain = des.includes('captain') || des.includes('master') || des.includes('skipper');
-
-            if (!isCaptain) {
-                showError("Access Denied: This account is not authorized as a Captain.");
-                return;
+            function goBack() {
+                // Default to Owner dashboard if going back, or main selection if exists
+                // Since we came from "Selection", we can assume vessel.html or a landing.
+                // But for safety, let's clear role and go to index or vessel
+                localStorage.setItem('userRole', 'All');
+                window.location.href = 'login_selection.html';
             }
-
-            // 4. Find Assigned Vessel
-            const logs = JSON.parse(localStorage.getItem('ASSIGNMENT_LOGS')) || [];
-            const assignments = logs.filter(l => l.captainId == captain.id && l.status === 'Active');
-
-            if (assignments.length > 0) {
-                localStorage.setItem('assignedVesselId', assignments[0].vesselId);
-            } else {
-                localStorage.removeItem('assignedVesselId');
-            }
-
-            // 5. Success
-            localStorage.setItem('userRole', 'Captain');
-            localStorage.setItem('captainId', captain.id);
-            localStorage.setItem('captainName', captain.name);
-            localStorage.setItem('captainMobile', captain.mobile);
-
-            // Clear ad seen flag so they see the add again on fresh login
-            sessionStorage.removeItem("LAST_SEEN_AD");
-
-            window.location.href = 'captain_dashboard.html';
-        }
-
-        function showError(msg) {
-            const el = document.getElementById('errorMsg');
-            el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-exclamation-circle-fill me-2" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>${msg}`;
-            el.style.display = 'block';
-        }
-
-        function goBack() {
-            // Default to Owner dashboard if going back, or main selection if exists
-            // Since we came from "Selection", we can assume vessel.html or a landing.
-            // But for safety, let's clear role and go to index or vessel
-            localStorage.setItem('userRole', 'All');
-            window.location.href = 'vessel.html';
-        }
-    </script>
+        </script>
 </body>
 
 </html>

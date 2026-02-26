@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Selection - SuperBoat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: #eef2f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative Background Elements */
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(13, 91, 216, 0.15);
+            top: -100px;
+            left: -100px;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(11, 79, 184, 0.1);
+            bottom: -50px;
+            right: -50px;
+        }
+
+        .selection-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.1);
+            border: 1px solid #fff;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand-logo img {
+            height: 70px;
+            margin-bottom: 20px;
+            object-fit: contain;
+        }
+
+        .brand-logo h4 {
+            color: #0f172a;
+            font-weight: 700;
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .brand-logo p {
+            color: #64748b;
+            font-size: 15px;
+            margin-top: 8px;
+        }
+
+        .role-btn {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 16px;
+            border-radius: 16px;
+            text-decoration: none;
+            color: #0f172a;
+            transition: all 0.3s;
+            margin-bottom: 16px;
+        }
+
+        .role-btn:last-child {
+            margin-bottom: 0;
+        }
+
+        .role-btn:hover {
+            border-color: #0d5bd8;
+            background: #f0f7ff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(13, 91, 216, 0.1);
+        }
+
+        .role-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #eef2f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0d5bd8;
+            transition: all 0.3s;
+        }
+
+        .role-btn:hover .role-icon {
+            background: #0d5bd8;
+            color: #fff;
+        }
+
+        .role-content {
+            flex-grow: 1;
+        }
+
+        .role-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .role-desc {
+            font-size: 13px;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .arrow-icon {
+            color: #cbd5e1;
+            transition: transform 0.3s;
+        }
+
+        .role-btn:hover .arrow-icon {
+            transform: translateX(4px);
+            color: #0d5bd8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <div class="selection-card">
+        <div class="brand-logo">
+            <img src="image.png" alt="SuperBoat Logo">
+            <h4>Welcome to SuperBoat</h4>
+            <p>Please select your login role to continue</p>
+        </div>
+
+        <a href="owner_login.html" class="role-btn">
+            <div class="role-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                    class="bi bi-person-fill" viewBox="0 0 16 16">
+                    <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3Zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+                </svg>
+            </div>
+            <div class="role-content">
+                <span class="role-title">Owner</span>
+                <p class="role-desc">Manage vessels, spares, and expenses</p>
+            </div>
+            <div class="arrow-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                    class="bi bi-chevron-right" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd"
+                        d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
+                </svg>
+            </div>
+        </a>
+
+        <a href="captain_login.html" class="role-btn">
+            <div class="role-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-water"
+                    viewBox="0 0 16 16">
+                    <path
+                        d="M.036 3.314a.5.5 0 0 1 .65-.278l1.757.703a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.858 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.858 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.757-.703a.5.5 0 1 1 .372.928l-1.758.703a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.115 0l-1.014.406a2.5 2.5 0 0 1-1.858 0l-1.015-.406a1.5 1.5 0 0 0-1.114 0l-1.014.406a2.5 2.5 0 0 1-1.858 0l-1.757-.703a.5.5 0 0 1-.278-.65zm0 3a.5.5 0 0 1 .65-.278l1.757.703a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.858 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.858 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.757-.703a.5.5 0 1 1 .372.928l-1.758.703a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.115 0l-1.014.406a2.5 2.5 0 0 1-1.858 0l-1.015-.406a1.5 1.5 0 0 0-1.114 0l-1.014.406a2.5 2.5 0 0 1-1.858 0l-1.757-.703a.5.5 0 0 1-.278-.65zm0 3a.5.5 0 0 1 .65-.278l1.757.703a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.858 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.014-.406a2.5 2.5 0 0 1 1.858 0l1.015.406a1.5 1.5 0 0 0 1.114 0l1.757-.703a.5.5 0 1 1 .372.928l-1.758.703a2.5 2.5 0 0 1-1.857 0l-1.014-.406a1.5 1.5 0 0 0-1.115 0l-1.014.406a2.5 2.5 0 0 1-1.858 0l-1.015-.406a1.5 1.5 0 0 0-1.114 0l-1.014.406a2.5 2.5 0 0 1-1.858 0l-1.757-.703a.5.5 0 0 1-.278-.65z" />
+                </svg>
+            </div>
+            <div class="role-content">
+                <span class="role-title">Captain</span>
+                <p class="role-desc">Access vessel controls and trip logs</p>
+            </div>
+            <div class="arrow-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                    class="bi bi-chevron-right" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd"
+                        d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
+                </svg>
+            </div>
+        </a>
+
+        <a href="backend_dev_login.html" class="role-btn">
+            <div class="role-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                    class="bi bi-gear-fill" viewBox="0 0 16 16">
+                    <path
+                        d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z" />
+                </svg>
+            </div>
+            <div class="role-content">
+                <span class="role-title">Backend Dev</span>
+                <p class="role-desc">Admin operations & configurations</p>
+            </div>
+            <div class="arrow-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                    class="bi bi-chevron-right" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd"
+                        d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
+                </svg>
+            </div>
+        </a>
+    </div>
+
+</body>
+
+</html>

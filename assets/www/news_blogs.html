@@ -567,7 +567,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label>Image <span class="text-danger">*</span></label>
+                            <label>Image (Optional)</label>
                             <div class="upload-box" id="addUploadBox"
                                 onclick="document.getElementById('addFile').click()">
                                 <input type="file" id="addFile" hidden accept="image/*"
@@ -621,7 +621,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label>Image <span class="text-danger">*</span></label>
+                            <label>Image (Optional)</label>
                             <div class="upload-box" id="editUploadBox"
                                 onclick="document.getElementById('editFile').click()">
                                 <input type="file" id="editFile" hidden accept="image/*"
@@ -815,14 +815,7 @@
             if (!validateField(addType)) valid = false;
             if (!validateField(addDesc)) valid = false;
 
-            if (!tempImgData) {
-                document.getElementById('addUploadBox').style.borderColor = "#dc3545";
-                document.getElementById('addImageError').style.display = 'flex';
-                valid = false;
-            } else {
-                document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
-                document.getElementById('addImageError').style.display = 'none';
-            }
+
 
             if (!valid) return;
 

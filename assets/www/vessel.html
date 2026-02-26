@@ -688,7 +688,7 @@
             </div>
 
             <div class="form-group full">
-              <label class="upload-label">Vessel Image <span class="text-danger">*</span></label>
+              <label class="upload-label">Vessel Image (Optional)</label>
 
               <div class="upload-box" id="addUploadBox" onclick="document.getElementById('fileInput').click()">
                 <input type="file" id="fileInput" accept="image/*" style="display:none;"
@@ -845,7 +845,7 @@
             </div>
 
             <div class="form-group full">
-              <label class="upload-label">Vessel Image <span class="text-danger">*</span></label>
+              <label class="upload-label">Vessel Image (Optional)</label>
 
               <div class="upload-box" id="editUploadBox" onclick="document.getElementById('editFileInput').click()">
                 <input type="file" id="editFileInput" accept="image/*" hidden
@@ -1325,14 +1325,7 @@
 
       // Removed strict ID checks for custom entries
 
-      if (!imageBase64) {
-        document.getElementById('addUploadBox').style.borderColor = "#dc3545";
-        document.getElementById('addImageError').style.display = 'flex';
-        valid = false;
-      } else {
-        document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
-        document.getElementById('addImageError').style.display = 'none';
-      }
+
 
       if (!valid) return;
 

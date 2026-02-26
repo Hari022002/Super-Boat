@@ -319,7 +319,7 @@
                     </div>
 
                     <div class="form-group mt-3">
-                        <label class="form-label">Promotional Image <span class="text-danger">*</span></label>
+                        <label class="form-label">Promotional Image (Optional)</label>
                         <div class="upload-box" id="addUploadBox"
                             onclick="document.getElementById('addFileInput').click()">
                             <input type="file" id="addFileInput" accept="image/*" hidden
@@ -370,7 +370,7 @@
                     </div>
 
                     <div class="form-group mt-3">
-                        <label class="form-label">Promotional Image <span class="text-danger">*</span></label>
+                        <label class="form-label">Promotional Image (Optional)</label>
                         <div class="upload-box" id="editUploadBox"
                             onclick="document.getElementById('editFileInput').click()">
                             <input type="file" id="editFileInput" accept="image/*" hidden
@@ -686,10 +686,7 @@
         function handleAdd(e) {
             e.preventDefault();
 
-            if (!currentImgData) {
-                document.getElementById('addImgError').classList.remove('hidden');
-                return;
-            }
+
 
             showLoader();
             const title = document.getElementById('addTitle').value.trim();
