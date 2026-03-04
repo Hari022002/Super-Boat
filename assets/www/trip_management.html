@@ -22,7 +22,7 @@
 
     body {
       font-family: system-ui, sans-serif;
-      background: #eef2f7
+      background: #ffffff
     }
 
     .hidden {
@@ -37,14 +37,14 @@
     .page-container {
       max-width: 1200px;
       margin: -100px auto 60px;
-      padding: 0 16px
+      padding: 0 0px
     }
 
     .main-card {
       background: #fff;
       border-radius: 18px;
       padding: 32px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, .15)
+      box-shadow: none;
     }
 
     @media (max-width: 768px) {
@@ -143,10 +143,91 @@
       animation: wave 5s linear infinite;
     }
 
-    .waves::after {
-      background: rgba(255, 255, 255, .5);
-      border-radius: 40%;
-      animation: wave 10s linear infinite;
+    .hero {
+      height: 120px;
+      background: linear-gradient(180deg, #0d5bd8, #0b4fb8);
+    }
+
+    .page-container {
+      max-width: 1200px;
+      margin: -100px auto 60px;
+      padding: 0 16px;
+      transition: 0.3s ease;
+      position: relative;
+      z-index: 10;
+    }
+
+    .main-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    /* ===== DESKTOP-ONLY OVERRIDES ===== */
+    @media (min-width: 769px) {
+      body {
+        margin: 0;
+        background: #eef2f7;
+      }
+
+      /* Desktop content wrapper header mimicking the screenshot */
+      .web-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .web-header h4 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+      }
+
+      .web-header .search-group {
+        width: 350px;
+        display: flex;
+        gap: 12px;
+      }
+
+      /* Vessel cards: 4-col on desktop */
+      #vesselList .col-6 {
+        flex: 0 0 25%;
+        max-width: 25%;
+      }
+
+      /* History & Detail sections: reset card paddings */
+      #historySection,
+      #tripDetailSection {
+        background: transparent;
+        border-radius: 0;
+        border: none;
+        padding: 0;
+      }
+
+      #historySection .page-header,
+      #tripDetailSection .page-header {
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding-bottom: 16px !important;
+        margin-bottom: 24px !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .web-header {
+        display: none !important;
+      }
+
+      .page-container {
+        padding: 0 14px;
+      }
+
+      .main-card {
+        padding: 24px 16px;
+        border-radius: 14px;
+      }
     }
 
     @keyframes wave {
@@ -233,8 +314,6 @@
 
 <body>
 
-  <div class="hero"></div>
-
   <!-- View Proof Modal -->
   <div class="modal fade" id="viewProofModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
@@ -262,15 +341,64 @@
     </div>
   </div>
 
+  <!-- Amount Entry Modal -->
+  <div class="modal fade" id="amountEntryModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content rounded-4 border-0 shadow-lg" style="max-width: 350px; margin: 0 auto;">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold">Enter Amount</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+            onclick="cancelAmountEntry()"></button>
+        </div>
+        <div class="modal-body p-4 text-center">
+          <input type="hidden" id="entryCatchmentId">
+          <div class="mb-3 text-start">
+            <label class="form-label text-muted small fw-bold">Catchment Item</label>
+            <div id="entryCatchmentName" class="fw-bold fs-6 text-dark p-2 bg-light rounded border">-</div>
+          </div>
+          <div class="form-group text-start mb-3">
+            <label class="form-label text-muted small fw-bold">Amount (₹)</label>
+            <input type="number" id="entryAmountInput" class="form-control form-control-lg" placeholder="Enter amount">
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-light border fw-medium px-4"
+              onclick="cancelAmountEntry()">Cancel</button>
+            <button type="button" class="btn btn-primary fw-bold px-4" onclick="confirmAmountEntry()">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero"></div>
+
   <div class="page-container">
     <div class="header_image" style="text-align:center;margin-bottom:24px">
-      <img src="image.png" alt="SuperBoat Logo" height="60">
+      <img src="image.png" alt="SuperBoat Logo" height="60"
+        style="background: white; border-radius: 50%; padding: 5px;">
     </div>
     <div class="main-card">
 
+      <!-- Desktop Header Content -->
+      <div class="web-header" style="display:none;">
+        <h4>Trip Management</h4>
+        <div class="search-group">
+          <div class="position-relative w-100">
+            <input type="text" id="searchInputDesktop" class="form-control ps-5" placeholder="Search Vessel..."
+              oninput="document.getElementById('searchInput').value=this.value; renderList();">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+              class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" viewBox="0 0 16 16">
+              <path
+                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
       <section id="listSection">
 
-        <div class="page-header">
+        <!-- Mobile page-header -->
+        <div class="page-header d-md-none">
           <h4 class="mb-0">Trip Management</h4>
 
           <div class="position-relative search-group">
@@ -298,7 +426,8 @@
             </div> -->
             <h4 class="mb-0" style="font-size:13px;">
               Trip History <span class="text-muted">/</span> <span class="text-primary"
-                id="historyBreadcrumbVessel">Vessel Name</span>
+                id="historyBreadcrumbVessel">Vessel
+                Name</span>
             </h4>
           </div>
           <button class="btn btn-secondary border" onclick="closeHistory()">
@@ -310,9 +439,7 @@
         <div class="row g-3 mb-4">
           <div class="col-md-3">
             <label class="form-label small text-muted">Date Filter</label>
-            <input type="text" id="historyDate" class="form-control" placeholder="Select Date"
-              onfocus="(this.type='date')" onblur="(this.value ? this.type='date' : this.type='text')"
-              onchange="renderTripTable()">
+            <input type="date" id="historyDate" class="form-control" onchange="renderTripTable()">
           </div>
           <div class="col-md-3">
             <label class="form-label small text-muted">Filter Type</label>
@@ -367,8 +494,8 @@
             </div> -->
             <h4 class="mb-0 text-break" style="font-size:13px;">
               Trip History <span class="text-muted">/</span> <span class="text-primary"
-                id="detailVesselName">Vessel</span> <span class="text-muted">/</span> #<span
-                id="detailTripId">---</span>
+                id="detailVesselName">Vessel</span>
+              <span class="text-muted">/</span> #<span id="detailTripId">---</span>
             </h4>
           </div>
           <button class="btn btn-secondary border" onclick="closeTripDetail()">
@@ -640,6 +767,7 @@
     ];
 
     let currentVesselId = null;
+    let currentViewedTripId = null;
 
     function openHistory(vesselId, vesselName) {
       currentVesselId = vesselId;
@@ -849,8 +977,7 @@
         originalStart: h.start,
         originalEnd: h.end,
         captain: activeCaptainName, // Or h.captainId if stored
-        status: 'Completed',
-        crewSnapshot: h.crewSnapshot // Include Snapshot
+        status: 'Completed'
       }));
       allTrips = allTrips.concat(mappedHistory);
 
@@ -894,6 +1021,7 @@
 
     function viewTrip(tripId) {
       console.log("VIEW TRIP CLICKED - ID:", tripId);
+      currentViewedTripId = tripId;
 
       const allTrips = getCombinedTrips();
       const trip = allTrips.find(t => String(t.id) === String(tripId));
@@ -968,75 +1096,74 @@
       const assignments = JSON.parse(localStorage.getItem('CREW_ASSIGNMENTS')) || [];
       const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
 
-      // 1. Try to fetch Trip Object directly to check for Snapshot
-      const allTrips = getCombinedTrips();
-      const trip = allTrips.find(t => String(t.id) === String(tripId));
-      let distinctCrew = [];
-
       console.log("--- RENDER TRIP CREW DEBUG ---");
       console.log("Target Vessel ID:", vesselId);
       console.log("Target Trip ID:", tripId);
-      console.log("Total Assignments Found:", assignments.length); // This count is for the fallback logic
+      console.log("Total Assignments Found:", assignments.length);
 
-      if (trip && trip.crewSnapshot && trip.crewSnapshot.length > 0) {
-        console.log("Using Crew Snapshot from Trip History for Trip:", tripId);
-        distinctCrew = trip.crewSnapshot.map(c => ({
-          crewName: c.crewName || c.name,
-          crewDesignation: c.crewDesignation || c.role || c.designation,
-          crewImage: c.crewImage || c.image
-        }));
+      // Filter Logic:
+      // 1. Must match Vessel ID
+      // 2. Must be RELEVANT to the trip:
+      //    a. Explicit tripId match in assignment (if we store it)
+      //    b. 'Active' status (Current crew) - Fallback for now if no history stored
+      //    c. If tripId is 'ACTIVE', show 'Active' status
+
+      const allTrips = JSON.parse(localStorage.getItem('TRIPS_HISTORY')) || [];
+      const trip = allTrips.find(t => String(t.id) === String(tripId));
+      let tripStart = 0;
+      let tripEnd = Date.now();
+
+      if (trip) {
+        tripStart = new Date(trip.start).getTime() || 0;
+        if (trip.end && trip.end !== 'In Progress') {
+          tripEnd = new Date(trip.end).getTime() || Date.now();
+        }
       } else {
-        console.log("No Snapshot found. Using valid assignment fallback.");
+        if (tripId === 'ACTIVE' || (currentTripId && String(tripId) === String(currentTripId))) {
+          const lsStart = localStorage.getItem('TRIP_START_TIME');
+          if (lsStart) tripStart = new Date(lsStart).getTime();
+        }
+      }
 
-        // Fallback: Existing Logic (checking assignments)
-        distinctCrew = assignments.filter(a => {
-          const matchVessel = String(a.vesselId) === String(vesselId);
-          if (!matchVessel) return false;
+      let distinctCrew = assignments.filter(a => {
+        const matchVessel = String(a.vesselId) === String(vesselId);
+        if (!matchVessel) return false;
 
-          // Check for specific trip link
-          if (a.tripId && String(a.tripId) === String(tripId)) return true;
+        // Check for specific trip link (legacy support)
+        if (a.tripId && String(a.tripId) === String(tripId)) return true;
 
-          // If viewing the "Active" trip (or current one), show Active crew
-          if (tripId === 'ACTIVE' || (currentTripId && String(tripId) === String(currentTripId))) {
-            return a.status === 'Active';
-          }
+        // Determine if crew was on the vessel during this time frame
+        const aStart = a.joiningDate ? new Date(a.joiningDate).getTime() : 0;
+        let aEnd = Date.now(); // default for active crew
 
-          // For historical trips, if we lack historical crew records, we effectively have a problem.
+        if (a.status === 'Completed' && a.endDate) {
+          aEnd = new Date(a.endDate).getTime();
+        }
 
-          // 1. Current Active Crew (fallback for recent trips or glitches)
-          if (a.status === 'Active') return true;
+        // Check Overlap: they joined before trip ended AND left after trip started.
+        const buffer = 300000; // 5 min buffer
+        return (aStart <= (tripEnd + buffer)) && (aEnd >= (tripStart - buffer));
+      });
 
-          // 2. Completed Assignments matching Trip End Time (Legacy Fix)
-          if (a.status === 'Completed' && trip && trip.end) {
-            const assignEnd = a.endDate ? new Date(a.endDate).getTime() : 0;
-            const tripEnd = new Date(trip.end).getTime();
-            // Allow 5 minute window for sync discrepancies
-            if (Math.abs(assignEnd - tripEnd) < 300000) {
-              return true;
-            }
-          }
+      // --- FALLBACK: Check Salary Records for Historical Context ---
+      // If we found no crew from assignments (or even if we did, maybe Salary is more accurate for PAST trips),
+      // and this is NOT an active trip, try to pull from Salary Snapshot.
+      if (tripId !== 'ACTIVE' && (!currentTripId || String(tripId) !== String(currentTripId))) {
+        const salaryRecords = JSON.parse(localStorage.getItem('SALARY_MOM')) || [];
+        const salaryRec = salaryRecords.find(r => String(r.tripId) === String(tripId));
 
-          return false;
-        });
-
-        // Fallback 2: Salary Records (if no crew found from assignments and not an active trip)
-        if (distinctCrew.length === 0 && tripId !== 'ACTIVE' && (!currentTripId || String(tripId) !== String(currentTripId))) {
-          const salaryRecords = JSON.parse(localStorage.getItem('SALARY_MOM')) || [];
-          const salaryRec = salaryRecords.find(r => String(r.tripId) === String(tripId));
-
-          if (salaryRec && salaryRec.crewDetails && salaryRec.crewDetails.length > 0) {
-            console.log("Found Salary Record Crew. Using as primary info for this trip.");
-            // Map Salary Crew to Display Format
-            distinctCrew = salaryRec.crewDetails.map(c => {
-              // Try to lookup image from assignments (Best Effort)
-              const existingProfile = assignments.find(a => a.crewName === c.name);
-              return {
-                crewName: c.name,
-                crewDesignation: c.role,
-                crewImage: existingProfile ? existingProfile.crewImage : ''
-              };
-            });
-          }
+        if (salaryRec && salaryRec.crewDetails && salaryRec.crewDetails.length > 0) {
+          console.log("Found Salary Record Crew. Using as primary info for this trip.");
+          // Map Salary Crew to Display Format
+          distinctCrew = salaryRec.crewDetails.map(c => {
+            // Try to lookup image from assignments (Best Effort)
+            const existingProfile = assignments.find(a => a.crewName === c.name);
+            return {
+              crewName: c.name,
+              crewDesignation: c.role,
+              crewImage: existingProfile ? existingProfile.crewImage : ''
+            };
+          });
         }
       }
 
@@ -1361,12 +1488,16 @@
                           <td><span class="fw-medium">${item.name}</span></td>
                           <td class="text-end fw-bold">${Number(item.unitCaptured).toFixed(2)}</td>
                           <td class="text-end">
-                             <input type="number" class="form-control form-control-sm text-end" 
-                                    style="min-width: 80px;"
-                                    value="${item.assignedAmount || ''}" 
-                                    placeholder="0.00"
-                                    ${disabledAttr}
-                                    onchange="updateAssignedAmount('${item.id}', this.value)">
+                             <button class="btn btn-light border btn-sm w-100 py-1 d-flex align-items-center justify-content-center gap-1"
+                                  style="min-width: 80px; font-size: 13px; opacity: ${disabledAttr ? '0.6' : '1'};"
+                                  ${disabledAttr}
+                                  onclick="openAmountEntryModal('${item.id}', '${item.assignedAmount || ''}', '${(item.name || '').replace(/'/g, "\\'")}')">
+                                <span class="fw-bold">${item.assignedAmount ? item.assignedAmount : '+ Add'}</span>
+                                ${item.assignedAmount ?
+            `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="#dc3545" class="bi bi-pencil-fill" viewBox="0 0 16 16">
+                                  <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z"/>
+                                </svg>` : ''}
+                             </button>
                           </td>
                       </tr>
                   `).join('');
@@ -1457,19 +1588,47 @@
       document.body.removeChild(a);
     }
 
-    function updateAssignedAmount(catchmentId, amount) {
-      console.log(`Updating Assigned Amount for Catchment ${catchmentId}: ${amount}`);
+    let amountEntryModalInstance = null;
+
+    function openAmountEntryModal(catchmentId, currentAmount, catchmentName) {
+      document.getElementById('entryCatchmentId').value = catchmentId;
+      document.getElementById('entryAmountInput').value = currentAmount || '';
+      document.getElementById('entryCatchmentName').textContent = catchmentName || 'Catchment Item';
+
+      if (!amountEntryModalInstance) {
+        amountEntryModalInstance = new bootstrap.Modal(document.getElementById('amountEntryModal'));
+      }
+      amountEntryModalInstance.show();
+      setTimeout(() => {
+        document.getElementById('entryAmountInput').focus();
+      }, 500);
+    }
+
+    function confirmAmountEntry() {
+      const catchmentId = document.getElementById('entryCatchmentId').value;
+      const amount = document.getElementById('entryAmountInput').value;
+
+      if (!catchmentId) return;
+
       const catchments = JSON.parse(localStorage.getItem('CATCHMENTS')) || [];
       const index = catchments.findIndex(c => String(c.id) === String(catchmentId));
-
       if (index !== -1) {
         catchments[index].assignedAmount = amount;
         localStorage.setItem('CATCHMENTS', JSON.stringify(catchments));
+      }
 
-        // Optional: Visual feedback or toast could be added here
-        // renderTripAuction(currentVesselId, catchments[index].tripId); // Re-render if needed, but input stays focus so maybe not
-      } else {
-        console.error("Catchment not found for update");
+      if (amountEntryModalInstance) {
+        amountEntryModalInstance.hide();
+      }
+
+      if (currentVesselId && currentViewedTripId) {
+        renderTripAuction(currentVesselId, currentViewedTripId);
+      }
+    }
+
+    function cancelAmountEntry() {
+      if (amountEntryModalInstance) {
+        amountEntryModalInstance.hide();
       }
     }
 

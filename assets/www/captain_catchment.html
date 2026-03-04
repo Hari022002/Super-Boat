@@ -794,9 +794,8 @@
                         class="d-flex gap-2 align-items-center w-100 w-md-auto justify-content-end flex-wrap">
 
                         <!-- Header Date Filter -->
-                        <input type="text" id="headerDateFilter" class="form-control" placeholder="Filter Date"
-                            onfocus="(this.type='date')" onblur="(this.value ? this.type='date' : this.type='text')"
-                            style="width: auto; height: 42px;" onchange="onFilterChange()">
+                        <input type="date" id="headerDateFilter" class="form-control" style="width: auto; height: 42px;"
+                            onchange="onFilterChange()">
 
                         <!-- Filters Dropdown -->
                         <div class="dropdown">
@@ -989,7 +988,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label class="upload-label">Catchment Image (Optional)</label>
+                            <label class="upload-label">Catchment Image </label>
                             <div class="upload-box" id="addUploadBox"
                                 onclick="document.getElementById('fileInput').click()">
                                 <input type="file" id="fileInput" accept="image/*" hidden
@@ -1120,7 +1119,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label class="upload-label">Catchment Image (Optional)</label>
+                            <label class="upload-label">Catchment Image </label>
                             <div class="upload-box" id="editUploadBox"
                                 onclick="document.getElementById('editFileInput').click()">
                                 <input type="file" id="editFileInput" accept="image/*" hidden
@@ -1552,7 +1551,10 @@
             if (!validateField(captureDate)) valid = false;
             if (!validateField(captureTime)) valid = false;
 
-
+            if (imgData) {
+                document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
+                document.getElementById('addImageError').style.display = 'none';
+            }
 
             if (!valid) return;
 
@@ -1603,7 +1605,10 @@
             if (!validateField(editDate)) valid = false;
             if (!validateField(editTime)) valid = false;
 
-
+            if (editImgData) {
+                document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
+                document.getElementById('editImageError').style.display = 'none';
+            }
 
             if (!valid) return;
 
@@ -1750,10 +1755,11 @@
             }, 300);
         }
 
-        // Explicitly attach setPage to window to prevent scope issues
-        window.setPage = function (p) {
-            console.log("Setting page to:", p);
-            currentPage = Number(p);
+        window.goToPage = function (p) {
+            let pageNum = Number(p);
+            if (pageNum < 1) pageNum = 1;
+            currentPage = pageNum;
+            console.log("Navigated to page:", currentPage);
             renderList();
         };
 
@@ -2010,12 +2016,27 @@
             pagEl.innerHTML = "";
 
             if (totalPages > 1) {
+                // Previous
+                const prevDisabled = currentPage === 1 ? 'disabled' : '';
+                pagEl.innerHTML += `
+                <li class="page-item ${prevDisabled}">
+                    <button type="button" class="page-link ${prevDisabled}" onclick="window.goToPage(${currentPage - 1})">←</button>
+                </li>`;
+
                 for (let i = 1; i <= totalPages; i++) {
+                    const isActive = i === currentPage ? 'active' : '';
                     pagEl.innerHTML += `
-                    <li class="page-item ${i === currentPage ? 'active' : ''}">
-                        <button type="button" class="page-link" onclick="window.setPage(${i})">${i}</button>
+                    <li class="page-item ${isActive}">
+                        <button type="button" class="page-link ${isActive}" onclick="window.goToPage(${i})">${i}</button>
                     </li>`;
                 }
+
+                // Next
+                const nextDisabled = currentPage === totalPages ? 'disabled' : '';
+                pagEl.innerHTML += `
+                <li class="page-item ${nextDisabled}">
+                    <button type="button" class="page-link ${nextDisabled}" onclick="window.goToPage(${currentPage + 1})">→</button>
+                </li>`;
             }
         }
 
@@ -2131,8 +2152,11 @@
                     }).filter(n => n).join(", ");
                     input.value = names;
                 }
+                const oldVal = hidden.value;
                 hidden.value = selectedIds.join(",");
-                onFilterChange();
+                if (oldVal !== hidden.value) {
+                    onFilterChange();
+                }
             };
 
             const renderItems = (filter = "") => {

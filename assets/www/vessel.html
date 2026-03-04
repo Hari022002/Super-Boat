@@ -530,6 +530,43 @@
     .upload-box.error {
       border-color: #dc3545 !important;
     }
+
+    /* Modern Pagination */
+    .pagination {
+      gap: 5px;
+      margin-top: 20px;
+    }
+
+    .page-item .page-link {
+      border-radius: 8px;
+      border: none;
+      color: #64748b;
+      background: #f1f5f9;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .page-item .page-link:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .page-item .page-link.active {
+      background: #0d5bd8;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(13, 91, 216, 0.2);
+    }
+
+    .page-item .page-link.disabled {
+      background: #f8fafc;
+      color: #cbd5e1;
+      pointer-events: none;
+    }
   </style>
 </head>
 
@@ -688,10 +725,10 @@
             </div>
 
             <div class="form-group full">
-              <label class="upload-label">Vessel Image (Optional)</label>
+              <label class="upload-label">Vessel Image</label>
 
               <div class="upload-box" id="addUploadBox" onclick="document.getElementById('fileInput').click()">
-                <input type="file" id="fileInput" accept="image/*" style="display:none;"
+                <input type="file" id="fileInput" accept="image/*" hidden
                   onchange="previewImage(event); clearError(document.getElementById('addUploadBox'))" />
 
                 <div class="upload-content" id="uploadContent">
@@ -845,7 +882,7 @@
             </div>
 
             <div class="form-group full">
-              <label class="upload-label">Vessel Image (Optional)</label>
+              <label class="upload-label">Vessel Image</label>
 
               <div class="upload-box" id="editUploadBox" onclick="document.getElementById('editFileInput').click()">
                 <input type="file" id="editFileInput" accept="image/*" hidden
@@ -887,7 +924,7 @@
     </div>
   </div>
 
-  <div class="modal fade" id="vesselModal" tabindex="-1">
+  <div class="modal" id="vesselModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content vessel-modal">
         <div class="modal-header border-0 pb-0 d-flex align-items-center justify-content-between" style="margin: 6px;">
@@ -949,7 +986,7 @@
     </div>
   </div>
 
-  <div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal" id="deleteModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content text-center p-4">
         <div class="modal-body">
@@ -971,7 +1008,7 @@
     </div>
   </div>
 
-  <div class="modal fade" id="successModal" tabindex="-1">
+  <div class="modal" id="successModal" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content text-center p-4">
         <div class="modal-body">
@@ -1044,9 +1081,25 @@
 
 
     const pageLoader = document.getElementById("pageLoader");
+    const listSection = document.getElementById("listSection");
+    const addSection = document.getElementById("addSection");
+    const editSection = document.getElementById("editSection");
 
-    function showLoader() { pageLoader.classList.remove("hidden"); }
-    function hideLoader() { pageLoader.classList.add("hidden"); }
+    let successModalInst = null;
+
+    function forceClearModals() {
+      try {
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.paddingRight = '';
+        document.body.style.overflow = '';
+      } catch (e) {
+        console.error("Cleanup failed:", e);
+      }
+    }
+
+    function showLoader() { if (pageLoader) pageLoader.classList.remove("hidden"); }
+    function hideLoader() { if (pageLoader) pageLoader.classList.add("hidden"); }
 
     function openAdd() {
       showLoader();
@@ -1060,6 +1113,7 @@
     }
 
     function openList() {
+      forceClearModals();
       showLoader();
       setTimeout(() => {
         addSection.classList.add("hidden");
@@ -1228,33 +1282,18 @@
     }
 
     function previewImage(e) {
-      console.log("File input changed");
       const file = e.target.files[0];
-      if (!file) {
-        console.log("No file selected");
-        return;
-      }
-
-      console.log("File selected:", file.name, file.type, file.size);
+      if (!file) return;
 
       showLoader();
       const reader = new FileReader();
-
       reader.onload = () => {
-        console.log("File read successfully");
         imageBase64 = reader.result;
         imgPreview.src = imageBase64;
         imgPreview.style.display = "block";
         uploadContent.style.display = "none";
         hideLoader();
       };
-
-      reader.onerror = (error) => {
-        console.error("Error reading file:", error);
-        hideLoader();
-        alert("Error reading file");
-      };
-
       reader.readAsDataURL(file);
     }
 
@@ -1325,7 +1364,10 @@
 
       // Removed strict ID checks for custom entries
 
-
+      if (imageBase64) {
+        document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
+        if (document.getElementById('addImageError')) document.getElementById('addImageError').style.display = 'none';
+      }
 
       if (!valid) return;
 
@@ -1364,9 +1406,21 @@
         vessels.push(newVessel);
 
         localStorage.setItem(VESSEL_KEY, JSON.stringify(vessels));
-        openList();
+
+        forceClearModals();
+
+        // Switch View Directly
+        addSection.classList.add("hidden");
+        editSection.classList.add("hidden");
+        listSection.classList.remove("hidden");
+        renderList();
+
         hideLoader();
-        showSuccessModal("Vessel added successfully!");
+
+        // Show success with a small delay
+        setTimeout(() => {
+          showSuccessModal("Vessel added successfully!");
+        }, 400);
       }, 500);
     }
 
@@ -1413,15 +1467,17 @@
       });
 
       for (let i = 1; i <= pages; i++) {
+        const isActive = i === currentPage ? 'active' : '';
         pagination.innerHTML += `
-          <li class="page-item ${i === currentPage ? 'active' : ''}">
-            <button class="page-link" onclick="goPage(${i})">${i}</button>
+          <li class="page-item ${isActive}">
+            <button class="page-link ${isActive}" onclick="goPage(${i})">${i}</button>
           </li>`;
       }
     }
 
     function goPage(p) {
-      currentPage = p;
+      console.log("Navigating to page:", p);
+      currentPage = Number(p);
       renderList();
     }
 
@@ -1522,13 +1578,9 @@
 
       // Relaxed validation (no strict ID check)
 
-      if (!editImageBase64) {
-        document.getElementById('editUploadBox').style.borderColor = "#dc3545";
-        document.getElementById('editImageError').style.display = 'flex';
-        valid = false;
-      } else {
+      if (editImageBase64) {
         document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
-        document.getElementById('editImageError').style.display = 'none';
+        if (document.getElementById('editImageError')) document.getElementById('editImageError').style.display = 'none';
       }
 
       if (!valid) return;
@@ -1569,9 +1621,21 @@
         console.log("Updated Vessel:", vessels[idx]);
 
         localStorage.setItem(VESSEL_KEY, JSON.stringify(vessels));
-        openList();
+
+        forceClearModals();
+
+        // Switch View Directly
+        addSection.classList.add("hidden");
+        editSection.classList.add("hidden");
+        listSection.classList.remove("hidden");
+        renderList();
+
         hideLoader();
-        showSuccessModal("Vessel updated successfully!");
+
+        // Show success with a small delay
+        setTimeout(() => {
+          showSuccessModal("Vessel updated successfully!");
+        }, 400);
       }, 500);
     }
 
@@ -1584,8 +1648,10 @@
 
     function showSuccessModal(msg) {
       document.getElementById('successMessage').innerText = msg;
-      const m = new bootstrap.Modal(document.getElementById('successModal'));
-      m.show();
+      if (!successModalInst) {
+        successModalInst = new bootstrap.Modal(document.getElementById('successModal'));
+      }
+      successModalInst.show();
     }
 
     function confirmDelete() {

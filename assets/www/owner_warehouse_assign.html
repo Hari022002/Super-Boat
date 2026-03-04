@@ -137,9 +137,7 @@
                         <label class="form-check-label fw-bold small ms-2" for="directSaleToggle">
                             Direct Sale (No Auctioneer)
                         </label>
-                        <div class="text-muted smaller ms-4" style="font-size: 11px;">
-                            Enable this to close items directly by entering a sale value.
-                        </div>
+                     
                     </div>
 
                     <!-- Auctioneer Select -->
@@ -343,11 +341,17 @@
                 let validAmounts = true;
                 selectedIds.forEach(id => {
                     const val = document.getElementById(`amount_${id}`).value;
-                    if (!val || Number(val) < 0) {
-                        // validAmounts = false; // Optionally enforce validation
+                    if (!val || Number(val) <= 0) {
+                        validAmounts = false;
                     }
                     amountsMap[id] = val ? Number(val) : 0;
                 });
+
+                if (!validAmounts) {
+                    errorEl.textContent = "Please enter an amount for the selected catchments.";
+                    errorEl.style.display = 'block';
+                    return;
+                }
 
                 auctioneerId = 'DIRECT';
                 auctioneerName = 'Direct Sale';

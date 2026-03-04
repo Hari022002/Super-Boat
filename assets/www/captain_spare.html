@@ -471,6 +471,43 @@
       font-weight: 500;
       word-break: break-word;
     }
+
+    /* Modern Pagination */
+    .pagination {
+      gap: 5px;
+      margin-top: 20px;
+    }
+
+    .page-item .page-link {
+      border-radius: 8px;
+      border: none;
+      color: #64748b;
+      background: #f1f5f9;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .page-item .page-link:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .page-item .page-link.active {
+      background: #0d5bd8;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(13, 91, 216, 0.2);
+    }
+
+    .page-item .page-link.disabled {
+      background: #f8fafc;
+      color: #cbd5e1;
+      pointer-events: none;
+    }
   </style>
 </head>
 
@@ -596,7 +633,7 @@
               <textarea id="spareDesc"></textarea>
             </div>
             <div class="form-group full">
-              <label class="upload-label">Spare Image (Optional)</label>
+              <label class="upload-label">Spare Image </label>
 
               <div class="upload-box" id="addUploadBox" onclick="document.getElementById('fileInput').click()">
                 <input type="file" id="fileInput" accept="image/*" hidden
@@ -740,7 +777,7 @@
             </div>
             <div class="col-12">
               <div class="form-group">
-                <label class="form-label">Spare Image (Optional)</label>
+                <label class="form-label">Spare Image </label>
                 <div class="upload-box" id="editUploadBox" onclick="editFile.click()">
                   <input type="file" id="editFile" hidden accept="image/*"
                     onchange="previewEditImage(event); clearError(document.getElementById('editUploadBox'))">
@@ -1010,7 +1047,10 @@
       if (!validateField(gearboxMake)) valid = false;
       if (!validateField(gearboxModel)) valid = false;
 
-
+      if (imgData) {
+        document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
+        document.getElementById('addImageError').style.display = 'none';
+      }
 
       if (!valid) return;
 
@@ -1085,15 +1125,17 @@
       });
 
       for (let i = 1; i <= pages; i++) {
+        const isActive = i === currentPage ? 'active' : '';
         pagination.innerHTML += `
-          <li class="page-item ${i === currentPage ? 'active' : ''}">
-            <button class="page-link" onclick="goPage(${i})">${i}</button>
+          <li class="page-item ${isActive}">
+            <button class="page-link ${isActive}" onclick="goPage(${i})">${i}</button>
           </li>`;
       }
     }
 
     function goPage(p) {
-      currentPage = p;
+      console.log("Navigating to page:", p);
+      currentPage = Number(p);
       renderSpares();
     }
 
@@ -1206,7 +1248,10 @@
       if (!validateField(editGearboxMake)) valid = false;
       if (!validateField(editGearboxModel)) valid = false;
 
-
+      if (imgData) {
+        document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
+        document.getElementById('editImageError').style.display = 'none';
+      }
 
       if (!valid) return;
 

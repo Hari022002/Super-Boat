@@ -565,9 +565,6 @@
                 const startTime = localStorage.getItem('TRIP_START_TIME');
                 const existingTripId = localStorage.getItem('CURRENT_TRIP_ID');
 
-                // --- DEFINE CREW ASSIGNMENTS FIRST ---
-                const crewAssignments = JSON.parse(localStorage.getItem('CREW_ASSIGNMENTS')) || [];
-
                 const tripData = {
                     action: "TRIP_ENDED",
                     vesselId: assignedVesselId,
@@ -575,34 +572,9 @@
                     localTime: now.toLocaleString()
                 };
 
-                // --- CAPTURE CREW SNAPSHOT ---
-                // Capture active crew before marking them completed
-                const activeCrewSnapshot = crewAssignments
-                    .filter(a => String(a.vesselId) === String(assignedVesselId) && a.status === 'Active')
-                    .map(a => ({
-                        crewId: a.crewId,
-                        crewName: a.crewName,
-                        crewDesignation: a.crewDesignation || a.role, // Handle legacy 'role' key if present
-                        crewImage: a.crewImage,
-                        crewMobile: a.crewMobile // Optional, if available
-                    }));
-
                 // --- UPDATE CREW STATUS (End Trip = Unassign Crew) ---
-                let crewUpdated = false;
-                const assignedIdForCrew = String(assignedVesselId);
-
-                crewAssignments.forEach(assign => {
-                    if (String(assign.vesselId) === assignedIdForCrew && assign.status === 'Active') {
-                        assign.status = 'Completed';
-                        assign.endDate = now.toISOString();
-                        crewUpdated = true;
-                    }
-                });
-
-                if (crewUpdated) {
-                    localStorage.setItem('CREW_ASSIGNMENTS', JSON.stringify(crewAssignments));
-                    console.log("Active crew marked as Completed for vessel:", assignedVesselId);
-                }
+                // Removed: We no longer unassign crew automatically when a trip ends. 
+                // Crew remains on the vessel until manually unassigned.
 
                 // --- SAVE TO PERMANENT HISTORY ---
                 const tripsHistory = JSON.parse(localStorage.getItem('TRIPS_HISTORY')) || [];
@@ -616,8 +588,7 @@
                     start: startTime || new Date().toISOString(),
                     end: now.toISOString(),
                     status: 'Completed',
-                    captainId: localStorage.getItem('assignedCaptId') || 'Unknown',
-                    crewSnapshot: activeCrewSnapshot // Persist the crew list for this trip
+                    captainId: localStorage.getItem('assignedCaptId') || 'Unknown'
                 };
 
                 tripsHistory.push(newTripRecord);
@@ -711,6 +682,7 @@
                             // --- SHOW CREW LIST FOR CONFIRMATION ---
                             const assignedVesselId = localStorage.getItem('assignedVesselId');
                             const assignments = JSON.parse(localStorage.getItem('CREW_ASSIGNMENTS')) || [];
+                            const assignmentLogs = JSON.parse(localStorage.getItem('ASSIGNMENT_LOGS')) || [];
                             const allCrew = JSON.parse(localStorage.getItem('CREW')) || [];
 
                             // Filter active crew for this vessel
@@ -718,9 +690,18 @@
                                 .filter(a => String(a.vesselId) === String(assignedVesselId) && a.status === 'Active')
                                 .map(a => {
                                     const crewMember = allCrew.find(c => String(c.id) === String(a.crewId));
-                                    return crewMember ? { ...crewMember, role: a.role || crewMember.designation } : null;
+                                    return crewMember ? { ...crewMember, role: a.crewDesignation || a.role || crewMember.designation } : null;
                                 })
                                 .filter(c => c !== null);
+
+                            // Add Active Captain from ASSIGNMENT_LOGS
+                            const activeCaptainLog = assignmentLogs.find(a => String(a.vesselId) === String(assignedVesselId) && a.status === 'Active');
+                            if (activeCaptainLog) {
+                                activeCrew.unshift({
+                                    name: activeCaptainLog.captainName,
+                                    role: 'Captain'
+                                });
+                            }
 
                             let crewHtml = '';
                             if (activeCrew.length > 0) {

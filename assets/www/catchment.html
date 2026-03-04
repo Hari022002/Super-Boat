@@ -460,6 +460,42 @@
             font-weight: 500;
         }
 
+        /* Modern Pagination */
+        .pagination {
+            gap: 5px;
+        }
+
+        .page-item .page-link {
+            border-radius: 8px;
+            border: none;
+            color: #64748b;
+            background: #f1f5f9;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .page-item .page-link:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .page-item .page-link.active {
+            background: #0d5bd8;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(13, 91, 216, 0.2);
+        }
+
+        .page-item .page-link.disabled {
+            background: #f8fafc;
+            color: #cbd5e1;
+            pointer-events: none;
+        }
+
         /* Modal Header Tweaks */
         .view-modal-content {
             border-radius: 20px;
@@ -560,9 +596,8 @@
                         class="d-flex gap-2 align-items-center w-100 w-md-auto justify-content-end flex-wrap">
 
                         <!-- Header Date Filter -->
-                        <input type="text" id="headerDateFilter" class="form-control" placeholder="Filter Date"
-                            onfocus="(this.type='date')" onblur="(this.value ? this.type='date' : this.type='text')"
-                            style="width: auto; height: 42px;" onchange="onFilterChange()">
+                        <input type="date" id="headerDateFilter" class="form-control" style="width: auto; height: 42px;"
+                            onchange="onFilterChange()">
 
                         <!-- Filters Dropdown -->
                         <div class="dropdown">
@@ -747,7 +782,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label class="upload-label">Catchment Image (Optional)</label>
+                            <label class="upload-label">Catchment Image </label>
                             <div class="upload-box" id="addUploadBox"
                                 onclick="document.getElementById('fileInput').click()">
                                 <input type="file" id="fileInput" accept="image/*" hidden
@@ -875,7 +910,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label class="upload-label">Catchment Image (Optional)</label>
+                            <label class="upload-label">Catchment Image </label>
                             <div class="upload-box" id="editUploadBox"
                                 onclick="document.getElementById('editFileInput').click()">
                                 <input type="file" id="editFileInput" accept="image/*" hidden
@@ -1230,7 +1265,10 @@
             if (!validateField(captureDate)) valid = false;
             if (!validateField(captureTime)) valid = false;
 
-
+            if (imgData) {
+                document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
+                document.getElementById('addImageError').style.display = 'none';
+            }
 
             if (!valid) return;
 
@@ -1276,7 +1314,10 @@
             if (!validateField(editDate)) valid = false;
             if (!validateField(editTime)) valid = false;
 
-
+            if (editImgData) {
+                document.getElementById('editUploadBox').style.borderColor = "#cbd5e1";
+                document.getElementById('editImageError').style.display = 'none';
+            }
 
             if (!valid) return;
 
@@ -1475,17 +1516,36 @@
             pagEl.innerHTML = "";
 
             if (totalPages > 1) {
+                // Previous
+                const prevDisabled = currentPage === 1 ? 'disabled' : '';
+                pagEl.innerHTML += `
+                <li class="page-item ${prevDisabled}">
+                    <button type="button" class="page-link ${prevDisabled}" onclick="window.goToPage(${currentPage - 1})">←</button>
+                </li>`;
+
                 for (let i = 1; i <= totalPages; i++) {
+                    const isActive = i === currentPage ? 'active' : '';
                     pagEl.innerHTML += `
-                    <li class="page-item ${i === currentPage ? 'active' : ''}">
-                        <button type="button" class="page-link" onclick="window.setPage(${i})">${i}</button>
+                    <li class="page-item ${isActive}">
+                        <button type="button" class="page-link ${isActive}" onclick="window.goToPage(${i})">${i}</button>
                     </li>`;
                 }
+
+                // Next
+                const nextDisabled = currentPage === totalPages ? 'disabled' : '';
+                pagEl.innerHTML += `
+                <li class="page-item ${nextDisabled}">
+                    <button type="button" class="page-link ${nextDisabled}" onclick="window.goToPage(${currentPage + 1})">→</button>
+                </li>`;
             }
         }
 
-        window.setPage = function (p) {
-            currentPage = p;
+        window.goToPage = function (p) {
+            let pageNum = Number(p);
+            // Default total pages fallback to 1 if we can't calculate it instantly
+            if (pageNum < 1) pageNum = 1;
+            currentPage = pageNum;
+            console.log("Navigated to page:", currentPage);
             renderList();
         };
 
@@ -1670,8 +1730,11 @@
                     }).filter(n => n).join(", ");
                     input.value = names;
                 }
+                const oldVal = hidden.value;
                 hidden.value = selectedIds.join(",");
-                onFilterChange();
+                if (oldVal !== hidden.value) {
+                    onFilterChange();
+                }
             };
 
             const renderItems = (filter = "") => {

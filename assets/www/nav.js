@@ -34,6 +34,11 @@ const navStyles = `
         display: none !important;
     }
 
+    /* Remove unwanted space originally meant for bottom nav */
+    .page-container {
+        margin-bottom: 16px !important;
+    }
+
     /* Mobile Action Bar */
     .mobile-navbar {
         position: fixed;
@@ -272,8 +277,6 @@ const menuItems = [
     { name: 'Trip Management', link: 'trip_management.html', icon: '<path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-6a.5.5 0 0 0-.5.5v2a.5.5 0 0 1-1 0v-2a.5.5 0 0 0-1 0v2a.5.5 0 0 1-1 0v-2a.5.5 0 0 0-1 0v2a.5.5 0 0 1-1 0v-2a.5.5 0 0 0-1 0v2a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2a.5.5 0 0 1-1 0v-2a.5.5 0 0 0-.5-.5H1a.5.5 0 0 0 0 1h.5v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2h.5a.5.5 0 0 0 0-1z"/>' },
     { name: 'Upload PFZ', link: 'owner_pfz_upload.html', icon: '<path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>' },
     { name: 'Warehouse Assign', link: 'owner_warehouse_assign.html', icon: '<path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2l-2.218-.887zm3.564 1.426L5.596 5 8 5.961 14.154 3.5l-2.404-.961zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923l6.5 2.6zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185-2.874a.5.5 0 0 1-.629-.928V6.838L1 4.239v7.923l6.5 2.6z"/>' },
-
-
 ];
 
 function initNavigation() {

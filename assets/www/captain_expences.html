@@ -296,6 +296,43 @@
             align-items: center;
             gap: 8px;
         }
+
+        /* Modern Pagination */
+        .pagination {
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .page-item .page-link {
+            border-radius: 8px;
+            border: none;
+            color: #64748b;
+            background: #f1f5f9;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .page-item .page-link:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .page-item .page-link.active {
+            background: #0d5bd8;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(13, 91, 216, 0.2);
+        }
+
+        .page-item .page-link.disabled {
+            background: #f8fafc;
+            color: #cbd5e1;
+            pointer-events: none;
+        }
     </style>
 </head>
 
@@ -314,13 +351,11 @@
                     <h4 class="mb-0">Expenses</h4>
 
                     <div class="date-filter-group">
-                        <input type="text" id="dateFrom" class="form-control" placeholder="From Date"
-                            onfocus="(this.type='date')" onblur="(this.value ? this.type='date' : this.type='text')"
-                            onchange="render()" style="height: 38px;">
+                        <input type="date" id="dateFrom" class="form-control" placeholder="From" onchange="render()"
+                            style="height: 38px;">
                         <span class="text-muted d-none d-md-inline">-</span>
-                        <input type="text" id="dateTo" class="form-control" placeholder="To Date"
-                            onfocus="(this.type='date')" onblur="(this.value ? this.type='date' : this.type='text')"
-                            onchange="render()" style="height: 38px;">
+                        <input type="date" id="dateTo" class="form-control" placeholder="To" onchange="render()"
+                            style="height: 38px;">
                     </div>
 
                     <div class="position-relative search-group">
@@ -333,17 +368,7 @@
                                 d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
                         </svg>
                     </div>
-                    <button class="btn btn-outline-primary d-none" id="btnAssign" onclick="openAssignModal()">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                            class="bi bi-folder-symlink me-2" viewBox="0 0 16 16">
-                            <path
-                                d="m11.798 8.217-3.187 2.941a.5.5 0 1 1-.711-.706l2.356-2.176H1.5a.5.5 0 0 1 0-1h8.756l-2.356-2.176a.5.5 0 1 1 .711-.706l3.187 2.941a.5.5 0 0 1 0 .706" />
-                            <path
-                                d="m3.843 8.329-3.235 2.986a.5.5 0 0 0 0 .706l3.235 2.986a.5.5 0 0 0 .73-.678l-2.422-2.235h11.235a.5.5 0 0 0 0-1H2.15l2.422-2.235a.5.5 0 0 0-.73-.678z"
-                                style="display:none" />
-                        </svg>
-                        Assign to Trip
-                    </button>
+                    <!-- Assign btn removed -->
                     <button class="btn btn-primary add-btn" onclick="openAdd()">+ Add</button>
                 </div>
 
@@ -351,13 +376,12 @@
                     <table class="table align-middle table-hover">
                         <thead>
                             <tr>
-                                <th><input type="checkbox" id="checkAll" onchange="toggleAll(this)"></th>
-                                <th>Id</th>
+                                <th>#</th>
                                 <th>Transaction Type</th>
                                 <th>Category</th>
                                 <th>Expense Type</th>
+                                <th>Shop Name</th>
                                 <th>Amount</th>
-                                <th>Status</th>
                                 <th style="text-align: center;">Actions</th>
                             </tr>
                         </thead>
@@ -380,7 +404,7 @@
                             <select id="transactionType" class="form-control" required>
                                 <option value="" selected disabled>Select Transaction Type</option>
                                 <option value="Credit">Credit</option>
-                                <option value="Debit">Debit</option>
+                                <option value="Cash">Cash</option>
                             </select>
                             <div class="error-message">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
@@ -424,6 +448,21 @@
                         </div>
 
                         <div class="form-group">
+                            <label>Shop Name / Vendor </label>
+                            <input id="shopName" class="form-control" placeholder="Optional">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Invoice / Bill No. </label>
+                            <input id="invoiceNo" class="form-control" placeholder="Optional">
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Description / Notes </label>
+                            <textarea id="notes" class="form-control" rows="2" placeholder="Optional"></textarea>
+                        </div>
+
+                        <div class="form-group">
                             <label>Amount <span class="text-danger">*</span></label>
                             <input id="amount" type="number" class="form-control" required>
                             <div class="error-message">
@@ -437,7 +476,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label>Image (Optional)</label>
+                            <label>Image </label>
                             <div class="upload-box" id="addUploadBox" onclick="imgInput.click()">
                                 <input type="file" id="imgInput" hidden accept="image/*" onchange="previewImage(event)">
                                 <div class="upload-content" id="uploadContent">
@@ -482,7 +521,7 @@
                             <select id="eTransactionType" class="form-control" required>
                                 <option value="" selected disabled>Select Transaction Type</option>
                                 <option value="Credit">Credit</option>
-                                <option value="Debit">Debit</option>
+                                <option value="Cash">Cash</option>
                             </select>
                             <div class="error-message">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
@@ -526,6 +565,21 @@
                         </div>
 
                         <div class="form-group">
+                            <label>Shop Name / Vendor </label>
+                            <input id="eShopName" class="form-control" placeholder="Optional">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Invoice / Bill No. </label>
+                            <input id="eInvoiceNo" class="form-control" placeholder="Optional">
+                        </div>
+
+                        <div class="form-group full">
+                            <label>Description / Notes </label>
+                            <textarea id="eNotes" class="form-control" rows="2" placeholder="Optional"></textarea>
+                        </div>
+
+                        <div class="form-group">
                             <label>Amount <span class="text-danger">*</span></label>
                             <input id="eAmount" type="number" class="form-control" required>
                             <div class="error-message">
@@ -539,7 +593,7 @@
                         </div>
 
                         <div class="form-group full">
-                            <label>Image (Optional)</label>
+                            <label>Image </label>
                             <div class="upload-box" id="editUploadBox" onclick="imgEdit.click()">
                                 <input type="file" id="imgEdit" hidden accept="image/*" onchange="previewEdit(event)">
                                 <div id="editPreview"></div>
@@ -576,6 +630,7 @@
 
                 <div class="modal-body p-0">
                     <img id="vImg" class="img-fluid" style="width: 100%; height: auto; display: block;padding: 20px;" />
+
                 </div>
 
                 <div class="modal-footer border-0 d-flex justify-content-end pt-0">
@@ -616,30 +671,7 @@
         </div>
     </div>
 
-    <div class="modal fade" id="assignModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Assign to Trip</h5>
-                    <button class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="text-muted mb-3">Assign <strong class="text-primary" id="assignCount">0</strong> selected
-                        expenses to a trip grouping.</p>
-                    <div class="form-group mb-3">
-                        <label class="fw-bold small mb-2">Select Trip</label>
-                        <select id="assignTripSelect" class="form-control">
-                            <option value="" disabled selected>Loading trips...</option>
-                        </select>
-                    </div>
-                    <div class="d-flex justify-content-end gap-2">
-                        <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-                        <button class="btn btn-primary" onclick="confirmAssignment()">Assign & Group</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- Assign modal removed -->
 
     <div class="modal fade" id="successModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
@@ -740,7 +772,16 @@
             const uploadBox = isAdd ? document.getElementById('addUploadBox') : document.getElementById('editUploadBox');
             const imgError = isAdd ? document.getElementById('addImageError') : document.getElementById('editImageError');
 
+            let hasImage = !!imgData;
 
+            if (!hasImage) {
+                uploadBox.classList.add('error');
+                imgError.style.display = 'flex';
+                isValid = false;
+            } else {
+                uploadBox.classList.remove('error');
+                imgError.style.display = 'none';
+            }
 
             return isValid;
         }
@@ -755,7 +796,6 @@
             show();
             setTimeout(() => {
                 const list = JSON.parse(localStorage.getItem(KEY) || "[]");
-
                 const currentVessel = localStorage.getItem('assignedVesselId');
                 // const tId = determineTripId(currentVessel); // REMOVED AUTOMATIC ASSIGNMENT
 
@@ -764,10 +804,13 @@
                     transactionType: transactionType.value,
                     category: category.value,
                     type: type.value,
+                    shopName: document.getElementById('shopName').value,
+                    invoiceNo: document.getElementById('invoiceNo').value,
+                    notes: document.getElementById('notes').value,
                     amount: amount.value,
                     image: addImg,
                     vesselId: currentVessel || null,
-                    tripId: 'UNASSIGNED' // Default to Unassigned (Normal Expense)
+                    tripId: 'ACTIVE' // Maps to the active unended trip / pool 
                 };
                 list.push(newExpense);
                 localStorage.setItem(KEY, JSON.stringify(list));
@@ -841,9 +884,12 @@
                     return false;
                 }
 
-                const matchSearch = x.type.toLowerCase().includes(search) || (x.category && x.category.toLowerCase().includes(search));
+                const matchSearch = x.type.toLowerCase().includes(search) || (x.category && x.category.toLowerCase().includes(search)) || (x.shopName && x.shopName.toLowerCase().includes(search));
 
-                // Date/Trip Filtering
+                // Hide expenses mapped to past trips so that Captain only sees current ACTIVE ones or UNASSIGNED ones.
+                if (x.tripId && x.tripId !== 'ACTIVE' && x.tripId !== 'UNASSIGNED') {
+                    return false;
+                }
                 // Date/Trip Filtering
                 let matchDate = true;
                 const dateFromVal = document.getElementById('dateFrom').value;
@@ -887,57 +933,48 @@
             }
 
             paginated.forEach((x, i) => {
-                const isAssigned = x.tripId && x.tripId !== 'UNASSIGNED';
-                const statusBadge = isAssigned
-                    ? `<span class="badge bg-success bg-opacity-10 text-success">Trip #${x.tripId}</span>`
-                    : `<span class="badge bg-secondary bg-opacity-10 text-secondary">Normal</span>`;
-
-                const checkboxHTML = isAssigned
-                    ? `<input type="checkbox" class="row-check form-check-input" disabled>`
-                    : `<input type="checkbox" class="row-check form-check-input" value="${x.id}" onchange="checkSelection()">`;
-
                 expenseTable.innerHTML += `
-            <tr>
-            <td>${checkboxHTML}</td>
-            <td>${start + i + 1}</td>
-            <td>${x.transactionType || '-'}</td>
-            <td>${x.category || '-'}</td>
-            <td>${x.type}</td>
-            <td>₹${x.amount}</td>
-            <td>${statusBadge}</td>
-            <td class="text-center" style="width: 140px;">
-            <div class="d-flex justify-content-center gap-2">
-                    <button class="btn btn-sm btn-secondary" onclick="view(${x.id})"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
-                        <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
-                        <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7"/>
-                    </svg></button>
-                    <button class="btn btn-sm btn-primary" onclick="edit(${x.id})"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                        fill="currentColor" class="bi bi-pencil-square"
-                        viewBox="0 0 16 16">
-                        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
-                        <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" />
-                    </svg></button>
-                    <button class="btn btn-sm btn-danger" onclick="del(${x.id})"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                        fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
-                        <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
-                    </svg></button>
-                </div>
-            </td>
-            </tr>`
+                <tr>
+                    <td>${start + i + 1}</td>
+                    <td>${x.transactionType || '-'}</td>
+                    <td>${x.category || '-'}</td>
+                    <td>${x.type}</td>
+                    <td>${x.shopName || '-'}</td>
+                    <td>₹${x.amount}</td>
+                    <td class="text-center" style="width: 140px;">
+                        <div class="d-flex justify-content-center gap-2">
+                            <button class="btn btn-sm btn-secondary" onclick="view(${x.id})"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                                <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0" />
+                                <path d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7" />
+                            </svg></button>
+                            <button class="btn btn-sm btn-primary" onclick="edit(${x.id})"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                fill="currentColor" class="bi bi-pencil-square"
+                                viewBox="0 0 16 16">
+                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
+                                <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" />
+                            </svg></button>
+                            <button class="btn btn-sm btn-danger" onclick="del(${x.id})"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                            </svg></button>
+                        </div>
+                    </td>
+                </tr>`
             });
-            checkSelection(); // Update button state
 
             for (let i = 1; i <= pages; i++) {
+                const isActive = i === currentPage ? 'active' : '';
                 pagination.innerHTML += `
-                <li class="page-item ${i === currentPage ? 'active' : ''}">
-                    <button class="page-link" onclick="goPage(${i})">${i}</button>
-                </li>`;
+                    <li class="page-item ${isActive}">
+                        <button class="page-link ${isActive}" onclick="goPage(${i})">${i}</button>
+                    </li>`;
             }
         }
 
         function goPage(p) {
-            currentPage = p;
+            console.log("Navigating to page:", p);
+            currentPage = Number(p);
             render();
         }
 
@@ -947,6 +984,9 @@
                 const x = JSON.parse(localStorage.getItem(KEY)).find(a => a.id === id)
                 console.log("Viewing Expense:", x);
                 document.getElementById("vImg").src = x.image || "https://via.placeholder.com/120";
+
+
+
                 hide()
                 new bootstrap.Modal(viewModal).show()
             }, 300)
@@ -982,9 +1022,12 @@
                 eTransactionType.value = x.transactionType || ""
                 eCategory.value = x.category || ""
                 eType.value = x.type
+                document.getElementById('eShopName').value = x.shopName || ""
+                document.getElementById('eInvoiceNo').value = x.invoiceNo || ""
+                document.getElementById('eNotes').value = x.notes || ""
                 eAmount.value = x.amount
                 editImg = x.image || ""
-                editPreview.innerHTML = editImg ? `<img src="${editImg}" class="avatar">` : ""
+                editPreview.innerHTML = editImg ? `< img src = "${editImg}" class="avatar" > ` : ""
                 listSection.classList.add("hidden")
                 editSection.classList.remove("hidden")
                 hide()
@@ -999,7 +1042,7 @@
             const reader = new FileReader();
             reader.onload = () => {
                 editImg = reader.result;
-                editPreview.innerHTML = `<img src="${editImg}" class="avatar">`;
+                editPreview.innerHTML = `< img src = "${editImg}" class="avatar" >`;
                 document.getElementById('editUploadBox').classList.remove('error');
                 document.getElementById('editImageError').style.display = 'none';
             };
@@ -1018,7 +1061,17 @@
             setTimeout(() => {
                 let list = JSON.parse(localStorage.getItem(KEY))
                 const i = list.findIndex(x => x.id == editId.value)
-                list[i] = { ...list[i], transactionType: eTransactionType.value, category: eCategory.value, type: eType.value, amount: eAmount.value, image: editImg || list[i].image }
+                list[i] = {
+                    ...list[i],
+                    transactionType: eTransactionType.value,
+                    category: eCategory.value,
+                    type: eType.value,
+                    shopName: document.getElementById('eShopName').value,
+                    invoiceNo: document.getElementById('eInvoiceNo').value,
+                    notes: document.getElementById('eNotes').value,
+                    amount: eAmount.value,
+                    image: editImg || list[i].image
+                }
                 console.log("Updated Expense:", list[i]);
                 localStorage.setItem(KEY, JSON.stringify(list))
                 openList()
@@ -1080,102 +1133,7 @@
             console.log("Document Loaded and Expenses Rendered");
         });
 
-        // --- ASSIGNMENT LOGIC ---
-        function toggleAll(source) {
-            const checkboxes = document.querySelectorAll('.row-check:not(:disabled)');
-            checkboxes.forEach(c => c.checked = source.checked);
-            checkSelection();
-        }
-
-        function checkSelection() {
-            const checkboxes = document.querySelectorAll('.row-check:checked');
-            const btn = document.getElementById('btnAssign');
-            if (checkboxes.length > 0) {
-                btn.classList.remove('d-none');
-                btn.innerText = `Assign (${checkboxes.length}) to Trip`;
-            } else {
-                btn.classList.add('d-none');
-            }
-        }
-
-        async function openAssignModal() {
-            const checkboxes = document.querySelectorAll('.row-check:checked');
-            if (checkboxes.length === 0) return;
-
-            document.getElementById('assignCount').innerText = checkboxes.length;
-
-            // Load Trips (Active & History)
-            const select = document.getElementById('assignTripSelect');
-            select.innerHTML = '<option disabled selected>Select a Trip...</option>';
-
-            const assignedVesselId = localStorage.getItem('assignedVesselId');
-
-            // 1. Check Active Trip
-            const activeStart = localStorage.getItem('TRIP_START_TIME');
-            const currentTripId = localStorage.getItem('CURRENT_TRIP_ID');
-
-            if (activeStart && currentTripId) {
-                select.innerHTML += `<option value="${currentTripId}" class="fw-bold">🟢 Active Trip #${currentTripId} (Started: ${new Date(activeStart).toLocaleDateString()})</option>`;
-            }
-
-            // 2. Load History
-            const history = JSON.parse(localStorage.getItem('TRIPS_HISTORY')) || [];
-            // Filter history by current vessel if strictly required, but for safety show all for this captain/vessel context
-            const vesselTrips = history.filter(t => !assignedVesselId || String(t.vesselId) === String(assignedVesselId));
-
-            vesselTrips.sort((a, b) => Number(b.id) - Number(a.id)); // Newer first
-
-            vesselTrips.forEach(t => {
-                // Don't duplicate active if exists (though usually history contains ended ONLY)
-                if (t.id !== currentTripId) {
-                    const dateStr = t.start ? new Date(t.start).toLocaleDateString() + ' ' + new Date(t.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Unknown Date';
-                    select.innerHTML += `<option value="${t.id}">Trip #${t.id} - ${dateStr} (${t.status || 'Completed'})</option>`;
-                }
-            });
-
-            if (vesselTrips.length === 0 && !activeStart) {
-                select.innerHTML += `<option disabled>No trips found. Start a trip first.</option>`;
-            }
-
-            const modal = new bootstrap.Modal(document.getElementById('assignModal'));
-            modal.show();
-        }
-
-        function confirmAssignment() {
-            const tripId = document.getElementById('assignTripSelect').value;
-            if (!tripId || tripId === 'Select a Trip...') {
-                alert("Please select a valid trip.");
-                return;
-            }
-
-            show();
-            const checkboxes = document.querySelectorAll('.row-check:checked');
-            const idsToUpdate = Array.from(checkboxes).map(c => Number(c.value));
-
-            setTimeout(() => {
-                let list = JSON.parse(localStorage.getItem(KEY) || "[]");
-
-                let updatedCount = 0;
-                list = list.map(item => {
-                    if (idsToUpdate.includes(item.id)) {
-                        item.tripId = tripId;
-                        updatedCount++;
-                    }
-                    return item;
-                });
-
-                localStorage.setItem(KEY, JSON.stringify(list));
-
-                const modalEl = document.getElementById('assignModal');
-                const modal = bootstrap.Modal.getInstance(modalEl);
-                modal.hide();
-                hide();
-
-                showSuccessModal(`${updatedCount} expenses successfully assigned to Trip #${tripId}.`);
-                document.getElementById('checkAll').checked = false;
-                render();
-            }, 300);
-        }
+        // Removed ASSIGNMENT LOGIC
     </script>
 
 </body>

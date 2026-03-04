@@ -355,11 +355,12 @@
                         <!-- Populated by JS -->
                     </div>
                 </div>
-                <div id="warehouseWarning" class="alert alert-warning mt-3 hidden" role="alert">
+                <div id="warehouseWarning" class="alert mt-3 mb-4 hidden" role="alert"
+                    style="background-color: #fff3cd; border: 1px solid #ffe69c; border-radius: 8px; padding: 20px;">
                     <div class="d-flex align-items-center">
-                        <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
                         <div>
-                            <strong><span id="pendingItemsCount" class="fw-bold">0</span> Catchment Pending</strong>
+                            <span id="pendingItemsCount" class="fw-bold fs-6 text-dark"
+                                style="color: #664d03 !important;">0 Catchment Pending</span>
                         </div>
                     </div>
                 </div>
@@ -774,27 +775,24 @@
 
                 if (pendingWarehouse.length > 0) {
                     const warningEl = document.getElementById('warehouseWarning');
-                    document.getElementById('pendingItemsCount').innerText = pendingWarehouse.length;
+                    document.getElementById('pendingItemsCount').innerText = pendingWarehouse.length + (pendingWarehouse.length === 1 ? ' Catchment Pending' : ' Catchments Pending');
                     warningEl.classList.remove('hidden');
 
-                    // Disable everything
-                    document.getElementById('btnSubmitItems').disabled = true;
-
-                    // Optionally disable inputs
-                    document.getElementById('totalRevenue').disabled = true;
-                    document.getElementById('ownerSharePercent').disabled = true;
+                    // Completely hide the calculation and submission box
+                    document.getElementById('calculationSection').classList.add('hidden');
                 } else {
                     document.getElementById('warehouseWarning').classList.add('hidden');
+                    document.getElementById('calculationSection').classList.remove('hidden');
                     document.getElementById('btnSubmitItems').disabled = false;
                     document.getElementById('totalRevenue').disabled = false;
                     document.getElementById('ownerSharePercent').disabled = false;
+
+                    // Prepare Data
+                    prepareTripData(tripId);
+
+                    // Skip modal, go direct
+                    proceedToCalculation();
                 }
-
-                // Prepare Data
-                prepareTripData(tripId);
-
-                // Skip modal, go direct
-                proceedToCalculation();
                 hideLoader();
             }, 500);
         }

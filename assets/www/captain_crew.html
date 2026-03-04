@@ -397,6 +397,43 @@
                 transform: translate(-50%, -75%) rotate(360deg);
             }
         }
+
+        /* Modern Pagination */
+        .pagination {
+            gap: 5px;
+            margin-top: 20px;
+        }
+
+        .page-item .page-link {
+            border-radius: 8px;
+            border: none;
+            color: #64748b;
+            background: #f1f5f9;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .page-item .page-link:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .page-item .page-link.active {
+            background: #0d5bd8;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(13, 91, 216, 0.2);
+        }
+
+        .page-item .page-link.disabled {
+            background: #f8fafc;
+            color: #cbd5e1;
+            pointer-events: none;
+        }
     </style>
 </head>
 
@@ -498,7 +535,7 @@
                 </div>
 
                 <div class="row g-4" id="vesselListContainer"></div>
-                <!-- <ul id="pagination" class="pagination justify-content-end mt-4"></ul> -->
+                <ul id="vesselPagination" class="pagination justify-content-end mt-4"></ul>
             </section>
 
             <!-- ASSIGN SECTION -->
@@ -693,7 +730,23 @@
                     </div>`;
             });
 
+            const pagination = document.getElementById('vesselPagination');
+            if (pagination) {
+                pagination.innerHTML = "";
+                for (let i = 1; i <= totalPages; i++) {
+                    const isActive = i === currentPage ? 'active' : '';
+                    pagination.innerHTML += `
+                        <li class="page-item ${isActive}">
+                            <button class="page-link ${isActive}" onclick="goPage(${i})">${i}</button>
+                        </li>`;
+                }
+            }
+        }
 
+        function goPage(p) {
+            console.log("Navigating to page:", p);
+            currentPage = Number(p);
+            renderVessels();
         }
 
         // --- ASSIGNMENT PAGE LOGIC ---
@@ -759,9 +812,13 @@
             const f = filter.toLowerCase();
 
             const assignments = JSON.parse(localStorage.getItem(ASSIGN_KEY)) || [];
+            const assignmentLogs = JSON.parse(localStorage.getItem('ASSIGNMENT_LOGS')) || [];
 
             // Check if Active Captain exists for this vessel
-            const hasActiveCaptain = assignments.some(a =>
+            const hasActiveCaptain = assignmentLogs.some(a =>
+                String(a.vesselId) === String(currentVesselId) &&
+                a.status === 'Active'
+            ) || assignments.some(a =>
                 String(a.vesselId) === String(currentVesselId) &&
                 a.status === 'Active' &&
                 (a.crewDesignation || '').toLowerCase() === 'captain'
@@ -899,6 +956,7 @@
         // --- HISTORY ---
         function renderHistory(boatId) {
             const allAssignments = JSON.parse(localStorage.getItem(ASSIGN_KEY)) || [];
+            const assignmentLogs = JSON.parse(localStorage.getItem('ASSIGNMENT_LOGS')) || [];
             const container = document.getElementById('historyList');
             const search = document.getElementById('historySearch').value.toLowerCase();
 
@@ -907,6 +965,23 @@
 
             // Filter ONLY Active
             boatAssigns = boatAssigns.filter(a => a.status === 'Active');
+
+            // Add Active Captain
+            const activeCaptainLogs = assignmentLogs.filter(a => a.vesselId === boatId && a.status === 'Active');
+            activeCaptainLogs.forEach(c => {
+                boatAssigns.push({
+                    id: c.id,
+                    vesselId: c.vesselId,
+                    crewId: c.captainId,
+                    crewName: c.captainName + ' (Captain)',
+                    crewDesignation: 'Captain',
+                    crewImage: 'https://via.placeholder.com/40',
+                    assignedDate: c.assignedDate || c.startDate || '',
+                    assignedAt: c.assignedAt || new Date(0).toISOString(),
+                    status: c.status,
+                    isCaptainLog: true
+                });
+            });
 
             // Filter search
             boatAssigns = boatAssigns.filter(a => a.crewName.toLowerCase().includes(search) || a.crewDesignation.toLowerCase().includes(search));
@@ -922,6 +997,13 @@
 
             boatAssigns.forEach(a => {
                 const statusClass = a.status === 'Active' ? 'status-active' : 'status-past';
+                const deleteBtn = a.isCaptainLog ? '' : `
+                             <button class="btn btn-sm btn-outline-danger border-0 p-1" onclick="deleteAssignment(${a.id})" title="Remove Crew">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+                                  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5Zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5Zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6Z"/>
+                                  <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1ZM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118ZM2.5 3h11V2h-11v1Z"/>
+                                </svg>
+                             </button>`;
                 container.innerHTML += `
                     <div class="history-item">
                         <img src="${a.crewImage || 'https://via.placeholder.com/40'}" alt="Crew">
@@ -932,12 +1014,7 @@
                         </div>
                         <div class="d-flex align-items-center gap-2">
                              <div class="history-status ${statusClass}">${a.status}</div>
-                             <button class="btn btn-sm btn-outline-danger border-0 p-1" onclick="deleteAssignment(${a.id})" title="Remove Crew">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
-                                  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5Zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5Zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6Z"/>
-                                  <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1ZM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118ZM2.5 3h11V2h-11v1Z"/>
-                                </svg>
-                             </button>
+                             ${deleteBtn}
                         </div>
                     </div>
                 `;

@@ -45,7 +45,6 @@ class _WebViewScreenState extends State<WebViewScreen> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onProgress: (int progress) {
-            // Update loading bar.
           },
           onPageStarted: (String url) {},
           onPageFinished: (String url) {
@@ -63,25 +62,19 @@ class _WebViewScreenState extends State<WebViewScreen> {
           },
         ),
       )
-      ..loadFlutterAsset('assets/www/login_selection.html'); // Entry point
+      ..loadFlutterAsset('assets/www/login_selection.html');
 
     if (controller.platform is AndroidWebViewController) {
        final AndroidWebViewController androidController =
           controller.platform as AndroidWebViewController;
        AndroidWebViewController.enableDebugging(true);
        androidController.setMediaPlaybackRequiresUserGesture(false);
-       
-       // Grant permissions specifically for WebView content access
        androidController.setOnPlatformPermissionRequest(
          (request) => request.grant(),
        );
-
-       // Handle file chooser (upload) requests
        androidController.setOnShowFileSelector((FileSelectorParams params) async {
           try {
-             // Basic implementation using file_picker
              final result = await FilePicker.platform.pickFiles(
-               // Map accept types if possible, but 'any' is safest fallback
                type: params.acceptTypes.any((type) => type.contains('image')) 
                    ? FileType.image 
                    : FileType.any,
