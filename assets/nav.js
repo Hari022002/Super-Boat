@@ -5,6 +5,11 @@ const navStyles = `
         padding-left: 0;
         transition: padding 0.3s;
     }
+    /* Fix for Flatpickr Readonly Background - respect transparent classes */
+    .flatpickr-input[readonly]:not(.bg-transparent) {
+        background-color: #fff !important;
+        cursor: pointer;
+    }
     .sidebar {
         display: none;
         position: fixed;
@@ -185,7 +190,7 @@ const menuItems = [
     { name: 'O-Dashboard', link: 'owner_dashboard.html', icon: '<path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/>' },
     { name: 'C-Dashboard', link: 'captain_dashboard.html', icon: '<path d="M8 1a2 2 0 0 1 2 2v2H5V3a2 2 0 0 1 2-2zm-5 6h10a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/>' },
     { name: 'Dev-Dashboard', link: 'backend_dev_dashboard.html', icon: '<path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115l.094-.319z"/>' },
-    { name: 'Category', link: 'category.html', icon: '<path d="M3 2v4.586l7 7L14.586 9l-7-7zM2 2a1 1 0 0 1 1-1h4.586a1 1 0 0 1 .707.293l7 7a1 1 0 0 1 0 1.414l-4.586 4.586a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 2 6.586z"/><path d="M5.5 5a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m0 1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M1 7.086a1 1 0 0 0 .293.707L8.75 15.25l-.043.043a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 0 7.586V3a1 1 0 0 1 1-1z"/>' },
+    { name: 'Spare Category', link: 'category.html', icon: '<path d="M3 2v4.586l7 7L14.586 9l-7-7zM2 2a1 1 0 0 1 1-1h4.586a1 1 0 0 1 .707.293l7 7a1 1 0 0 1 0 1.414l-4.586 4.586a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 2 6.586z"/><path d="M5.5 5a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m0 1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M1 7.086a1 1 0 0 0 .293.707L8.75 15.25l-.043.043a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 0 7.586V3a1 1 0 0 1 1-1z"/>' },
     { name: 'Spare', link: 'spare.html', icon: '<path d="M1 0 0 1l2.2 3.081a1 1 0 0 0 .815.419h.07a1 1 0 0 1 .708.293l2.675 2.675-2.617 2.654A3.003 3.003 0 0 0 0 13a3 3 0 1 0 5.878-.851l2.654-2.617.968.968-.305.914a1 1 0 0 0 .242 1.023l3.356 3.356a1 1 0 0 0 1.414 0l1.586-1.586a1 1 0 0 0 0-1.414l-3.356-3.356a1 1 0 0 0-1.023-.242L10.5 9.5l-.96-.96 2.68-2.643A3.005 3.005 0 0 0 16 3c0-.269-.035-.53-.102-.777l-2.14 2.141L12 4l-.364-1.757L13.777.102a3 3 0 0 0-3.675 3.68L7.462 6.46 4.793 3.793a1 1 0 0 1-.293-.707v-.071a1 1 0 0 0-.419-.814L1 0Zm9.646 10.646a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708M3 11l.471.242.529.026.287.445.445.287.026.529L5 13l-.242.471-.026.529-.445.287-.287.445-.529.026L3 15l-.471-.242L2 14.732l-.287-.445L1.268 14l-.026-.529L1 13l.242-.471.026-.529.445-.287.287-.445.529-.026L3 11Z"/>' },
     { name: 'Vessel', link: 'vessel.html', icon: '<path d="M.036 11.735a1 1 0 0 1-.72-1.135 7.7 7.7 0 0 1 1.59-3.843 7.7 7.7 0 0 1 3.518-2.529C5.36 3.868 6.577 3 8 3s2.64.868 3.576 1.228c1.378.528 2.628 1.413 3.518 2.53a7.7 7.7 0 0 1 1.59 3.842 1 1 0 0 1-.72 1.135c-.322.045-.644-.029-.93-.162-.97-.45-1.928-1.425-2.91-2.955-.544-.847-1.112-1.487-1.748-1.897-.62-.4-1.282-.52-1.966-.35-.632.158-1.21.65-1.751 1.055-.658.492-1.396 1.047-2.31 1.047-.914 0-1.653-.555-2.31-1.047-.541-.405-1.12-.897-1.751-1.055-.684-.17-1.346-.051-1.966.35-.636.41-1.204 1.05-1.748 1.897-.982 1.53-1.94 2.505-2.91 2.955-.286.133-.608.207-.93.162"/>' },
     { name: 'Assign Captain', link: 'assign_captain.html', icon: '<path d="M15.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L12.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0z"/><path d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>' },
@@ -223,14 +228,19 @@ function initNavigation() {
 
     menuItems.forEach(item => {
         let shouldShow = true;
+        // Modules strictly for Backend Dev
+        const backendOnlyLinks = ['news_blogs.html', 'owner_ads.html', 'owner_enquiries.html', 'owner_pfz_upload.html', 'backend_dev_dashboard.html'];
+
         if (currentRole === 'Owner') {
             if (item.link.startsWith('captain_')) shouldShow = false;
+            if (backendOnlyLinks.includes(item.link)) shouldShow = false;
         } else if (currentRole === 'Captain') {
-            // Only show modules starting with 'captain_'
             if (!item.link.startsWith('captain_')) shouldShow = false;
         } else if (currentRole === 'Developer') {
-            const allowedDevLinks = ['backend_dev_dashboard.html', 'news_blogs.html', 'owner_ads.html', 'owner_enquiries.html', 'owner_pfz_upload.html'];
-            if (!allowedDevLinks.includes(item.link)) shouldShow = false;
+            if (!backendOnlyLinks.includes(item.link)) shouldShow = false;
+        } else {
+            // Role is 'All' or unknown - Hide backend files from the default view
+            if (backendOnlyLinks.includes(item.link)) shouldShow = false;
         }
 
         if (shouldShow) {
@@ -265,7 +275,7 @@ function initNavigation() {
                     <option value="All" ${isAllSelected}>All</option>    
                     <option value="Owner" ${isOwnerSelected}>Owner</option>
                     <option value="Captain" ${isCaptainSelected}>Captain</option>
-                    <option value="Developer" ${isDeveloperSelected}>Backend Dev</option>
+                    ${currentRole === 'Owner' ? '' : `<option value="Developer" ${isDeveloperSelected}>Backend Dev</option>`}
                 </select>
             </div>
             ${sidebarLinks}
@@ -280,7 +290,7 @@ function initNavigation() {
                     <option value="All" ${isAllSelected}>All</option> 
                     <option value="Owner" ${isOwnerSelected}>Owner</option>
                     <option value="Captain" ${isCaptainSelected}>Captain</option>
-                    <option value="Developer" ${isDeveloperSelected}>Backend Dev</option>
+                    ${currentRole === 'Owner' ? '' : `<option value="Developer" ${isDeveloperSelected}>Backend Dev</option>`}
                 </select>
             </div>
         </nav>
@@ -330,8 +340,80 @@ function changeUserRole(role) {
     location.reload();
 }
 
+function initGlobalDatePickers() {
+    const applyFlatpickr = () => {
+        const dateInputs = document.querySelectorAll('input[type="date"]');
+        dateInputs.forEach(input => {
+            if (input.classList.contains('flatpickr-input')) return;
+
+            // Preserve existing attributes
+            const attrs = {
+                required: input.hasAttribute('required'),
+                placeholder: input.getAttribute('placeholder') || 'Select Date',
+                id: input.id
+            };
+
+            // Switch to text type to support placeholder and custom UI
+            input.type = 'text';
+            if (!input.getAttribute('placeholder')) {
+                input.placeholder = attrs.placeholder;
+            }
+
+            // Detect if it's a Date of Birth for maxDate: today
+            const isDOB = attrs.id.toLowerCase().includes('dob');
+
+            flatpickr(input, {
+                dateFormat: "Y-m-d",
+                disableMobile: true,
+                maxDate: isDOB ? "today" : null,
+                allowInput: true,
+                onChange: function (selectedDates, dateStr, instance) {
+                    // Trigger native change/input events for existing validation logic
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+
+                    // Specific fix for the clearError pattern used in many files
+                    if (typeof window.clearError === 'function') {
+                        window.clearError(input);
+                    }
+                }
+            });
+        });
+    };
+
+    // Load Flatpickr dynamically if not present
+    if (!window.flatpickr) {
+        // CSS
+        if (!document.querySelector('link[href*="flatpickr"]')) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css';
+            document.head.appendChild(link);
+        }
+
+        // JS
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/flatpickr';
+        script.onload = () => {
+            applyFlatpickr();
+            // Observe for new date inputs (dynamic content)
+            const observer = new MutationObserver(() => applyFlatpickr());
+            observer.observe(document.body, { childList: true, subtree: true });
+        };
+        document.body.appendChild(script);
+    } else {
+        applyFlatpickr();
+        const observer = new MutationObserver(() => applyFlatpickr());
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+}
+
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initNavigation);
+    document.addEventListener('DOMContentLoaded', () => {
+        initNavigation();
+        initGlobalDatePickers();
+    });
 } else {
     initNavigation();
+    initGlobalDatePickers();
 }

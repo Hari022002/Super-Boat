@@ -293,6 +293,7 @@ function initNavigation() {
         let shouldShow = true;
         if (currentRole === 'Owner') {
             if (item.link.startsWith('captain_')) shouldShow = false;
+            if (item.link === 'backend_dev_dashboard.html') shouldShow = false;
         } else if (currentRole === 'Captain') {
             // Only show modules starting with 'captain_'
             if (!item.link.startsWith('captain_')) shouldShow = false;

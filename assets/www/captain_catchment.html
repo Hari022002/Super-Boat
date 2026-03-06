@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="favicon.ico" type="image/png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <style>
         * {
             margin: 0;
@@ -794,7 +796,8 @@
                         class="d-flex gap-2 align-items-center w-100 w-md-auto justify-content-end flex-wrap">
 
                         <!-- Header Date Filter -->
-                        <input type="date" id="headerDateFilter" class="form-control" style="width: auto; height: 42px;"
+                        <input type="text" id="headerDateFilter" class="form-control" placeholder="Select Date"
+                            style="width: auto; height: 42px; background-color: white !important;"
                             onchange="onFilterChange()">
 
                         <!-- Filters Dropdown -->
@@ -816,7 +819,8 @@
                                 <!-- Date (Visible on Mobile only) -->
                                 <div class="mb-3 d-block d-md-none">
                                     <label class="form-label small text-muted mb-1">Date</label>
-                                    <input type="date" id="filterDate" class="form-control" onchange="onFilterChange()">
+                                    <input type="text" id="filterDate" class="form-control" placeholder="Select Date"
+                                        style="background-color: white !important;" onchange="onFilterChange()">
                                 </div>
 
                                 <!-- Vessel (Removed per request) -->
@@ -913,11 +917,11 @@
                             </div>
                         </div>
 
-                        <!-- <div class="form-group full">
+                        <div class="form-group full">
                             <label>Vessel</label>
                             <input type="text" id="vesselNameDisplay" class="form-control bg-light" readonly>
                             <input type="hidden" id="vesselId">
-                        </div> -->
+                        </div>
 
 
 
@@ -958,7 +962,8 @@
 
                         <div class="form-group">
                             <label>Date <span class="text-danger">*</span></label>
-                            <input type="date" id="captureDate" required oninput="clearError(this)">
+                            <input type="text" id="captureDate" placeholder="Select Date" required
+                                oninput="clearError(this)" style="background-color: white !important;">
                             <div class="error-message">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                                     class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
@@ -1089,7 +1094,8 @@
 
                         <div class="form-group">
                             <label>Date <span class="text-danger">*</span></label>
-                            <input type="date" id="editDate" required oninput="clearError(this)">
+                            <input type="text" id="editDate" placeholder="Select Date" required
+                                oninput="clearError(this)" style="background-color: white !important;">
                             <div class="error-message">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                                     class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
@@ -1327,6 +1333,18 @@
         let viewId = null;
         let deleteTargetId = null;
 
+        // Safe JSON Parse
+        function safeParse(key, fallback = []) {
+            try {
+                const val = localStorage.getItem(key);
+                if (!val || val === "undefined" || val === "null") return fallback;
+                return JSON.parse(val) || fallback;
+            } catch (e) {
+                console.error("Error parsing localStorage key:", key, e);
+                return fallback;
+            }
+        }
+
         function clearError(input) {
             if (input.classList.contains('upload-box')) {
                 input.style.borderColor = "#cbd5e1";
@@ -1384,10 +1402,11 @@
         }
 
         function openAdd() {
+            console.log("Opening Add Catchment section");
             // New Requirement: Block adding if no trip is active
             const activeTripStart = localStorage.getItem('TRIP_START_TIME');
             if (!activeTripStart) {
-                // Silently return (Button is visually disabled, so no need for alert)
+                console.warn("Cannot add catchment: No active trip");
                 return;
             }
 
@@ -1406,12 +1425,12 @@
                 img.src = "";
                 img.style.display = "none";
 
-                catId.value = "";
-                catSearch.value = "";
+                if (document.getElementById('catId')) document.getElementById('catId').value = "";
+                if (document.getElementById('catSearch')) document.getElementById('catSearch').value = "";
 
                 // Reset Unit Type to KGs
-                document.getElementById('unitType').value = "KGs";
-                document.getElementById('unitCaptured').value = "";
+                if (document.getElementById('unitType')) document.getElementById('unitType').value = "KGs";
+                if (document.getElementById('unitCaptured')) document.getElementById('unitCaptured').value = "";
 
                 // Auto-select assigned vessel
                 // Auto-select assigned vessel
@@ -1449,8 +1468,10 @@
                 const now = new Date();
                 const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
                 const timeInput = document.getElementById('captureTime');
-                timeInput.value = timeStr;
-                timeInput.setAttribute('readonly', true);
+                if (timeInput) {
+                    timeInput.value = timeStr;
+                    timeInput.setAttribute('readonly', true);
+                }
 
                 listSection.classList.add("hidden");
                 editSection.classList.add("hidden");
@@ -1484,9 +1505,8 @@
 
                 console.log("Opening Edit for:", item);
 
-                editId.value = item.id;
-                editCatchmentName.value = item.name;
-                editCatchmentName.value = item.name;
+                document.getElementById('editId').value = item.id;
+                document.getElementById('editCatchmentName').value = item.name;
                 document.getElementById("editUnitCaptured").value = item.unitCaptured || 0;
                 document.getElementById("editUnitType").value = item.unitType || "KGs";
                 document.getElementById("editDate").value = item.date || "";
@@ -1498,7 +1518,7 @@
                 editTimeInput.value = timeStr;
                 editTimeInput.setAttribute('readonly', true);
 
-                editCatchmentDesc.value = item.desc || "";
+                document.getElementById('editCatchmentDesc').value = item.desc || "";
 
                 // Restrict Date to Current Date Only
                 const today = new Date().toISOString().split('T')[0];
@@ -1506,16 +1526,16 @@
                 editDateInput.setAttribute('min', today);
                 editDateInput.setAttribute('max', today);
 
-                editCatId.value = item.categoryId;
-                editCatSearch.value = getCategoryName(item.categoryId);
+                document.getElementById('editCatId').value = item.categoryId;
+                document.getElementById('editCatSearch').value = getCategoryName(item.categoryId);
 
                 const vessels = JSON.parse(localStorage.getItem("VESSELS")) || [];
                 const v = vessels.find(x => x.id == item.vesselId);
                 if (v) {
-                    editVesselId.value = v.id;
+                    document.getElementById('editVesselId').value = v.id;
                     document.getElementById('editVesselNameDisplay').value = v.name;
                 } else {
-                    editVesselId.value = "";
+                    document.getElementById('editVesselId').value = "";
                     document.getElementById('editVesselNameDisplay').value = "Unknown";
                 }
 
@@ -1541,15 +1561,15 @@
 
             let valid = true;
             // Vessel is auto-assigned (hidden ID)
-            if (!validateField(catSearch)) valid = false;
+            if (!validateField(document.getElementById('catSearch'))) valid = false;
             // Trip ID optional? User said "show the last ended trip ID in that". 
             // It implies reference. Let's make it optional but good to have.
             // if (!validateField(document.getElementById('tripSearch'))) valid = false; 
 
-            if (!validateField(catchmentName)) valid = false;
-            if (!validateField(unitCaptured)) valid = false;
-            if (!validateField(captureDate)) valid = false;
-            if (!validateField(captureTime)) valid = false;
+            if (!validateField(document.getElementById('catchmentName'))) valid = false;
+            if (!validateField(document.getElementById('unitCaptured'))) valid = false;
+            if (!validateField(document.getElementById('captureDate'))) valid = false;
+            if (!validateField(document.getElementById('captureTime'))) valid = false;
 
             if (imgData) {
                 document.getElementById('addUploadBox').style.borderColor = "#cbd5e1";
@@ -1558,8 +1578,8 @@
 
             if (!valid) return;
 
-            const name = catchmentName.value.trim();
-            const cat = catId.value;
+            const name = document.getElementById('catchmentName').value.trim();
+            const cat = document.getElementById('catId').value;
             const uType = document.getElementById('unitType').value.trim();
 
             // Save custom unit if new
@@ -1570,15 +1590,14 @@
                 const newItem = {
                     id: Date.now(),
                     vesselId: document.getElementById('vesselId').value,
-                    vesselId: document.getElementById('vesselId').value,
                     tripId: determineTripId(document.getElementById('vesselId').value), // Auto-calculated
-                    categoryId: catId.value,
-                    name: catchmentName.value.trim(),
+                    categoryId: document.getElementById('catId').value,
+                    name: document.getElementById('catchmentName').value.trim(),
                     unitType: uType,
-                    unitCaptured: unitCaptured.value,
-                    date: captureDate.value,
-                    time: captureTime.value,
-                    desc: catchmentDesc.value.trim(),
+                    unitCaptured: document.getElementById('unitCaptured').value,
+                    date: document.getElementById('captureDate').value,
+                    time: document.getElementById('captureTime').value,
+                    desc: document.getElementById('catchmentDesc').value.trim(),
                     image: imgData
                 };
 
@@ -1612,9 +1631,9 @@
 
             if (!valid) return;
 
-            const id = Number(editId.value);
-            const name = editCatchmentName.value.trim();
-            const cat = editCatId.value;
+            const id = Number(document.getElementById('editId').value);
+            const name = document.getElementById('editCatchmentName').value.trim();
+            const cat = document.getElementById('editCatId').value;
             const uType = document.getElementById('editUnitType').value.trim();
 
             saveUnitOption(uType);
@@ -1632,7 +1651,7 @@
                     data[idx].unitCaptured = document.getElementById("editUnitCaptured").value;
                     data[idx].date = document.getElementById("editDate").value;
                     data[idx].time = document.getElementById("editTime").value;
-                    data[idx].desc = editCatchmentDesc.value;
+                    data[idx].desc = document.getElementById('editCatchmentDesc').value;
                     data[idx].image = editImgData;
 
                     localStorage.setItem(KEY_CATCHMENT, JSON.stringify(data));
@@ -1720,7 +1739,7 @@
         function viewItem(id) {
             showLoader();
             setTimeout(() => {
-                const data = JSON.parse(localStorage.getItem(KEY_CATCHMENT)) || [];
+                const data = safeParse(KEY_CATCHMENT);
                 const item = data.find(x => x.id === id);
 
                 if (item) {
@@ -1764,14 +1783,14 @@
         };
 
         function getCategoryImage(id) {
-            const cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+            const cats = safeParse(KEY_CAT_STORE);
             const cat = cats.find(c => String(c.id) === String(id));
             if (cat && cat.image) return cat.image;
             return "https://via.placeholder.com/40?text=?";
         }
 
         function getCategoryName(id) {
-            const cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+            const cats = safeParse(KEY_CAT_STORE);
             const cat = cats.find(c => String(c.id) === String(id));
             return cat ? cat.name : "Unknown";
         }
@@ -1799,7 +1818,7 @@
         const DEFAULT_UNITS = ["KGs", "Tons", "Crates", "Pcs"];
 
         function getUnitOptions() {
-            return JSON.parse(localStorage.getItem(UNIT_STORE_KEY)) || DEFAULT_UNITS;
+            return safeParse(UNIT_STORE_KEY, DEFAULT_UNITS);
         }
 
         function saveUnitOption(newUnit) {
@@ -1862,11 +1881,14 @@
 
         function renderList() {
             console.log("Rendering List... Page:", currentPage);
-            const data = JSON.parse(localStorage.getItem(KEY_CATCHMENT)) || [];
-            const cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+            const data = safeParse(KEY_CATCHMENT);
+            const cats = safeParse(KEY_CAT_STORE);
 
-            const searchVal = document.getElementById('searchTerm').value.toLowerCase();
-            const filterCat = document.getElementById('filterCatId').value;
+            const searchEl = document.getElementById('searchTerm');
+            const searchVal = searchEl ? searchEl.value.toLowerCase() : "";
+
+            const filterCatEl = document.getElementById('filterCatId');
+            const filterCat = filterCatEl ? filterCatEl.value : "";
             const filterIds = filterCat ? filterCat.split(',') : [];
 
             // Logic: Enforce Assigned Vessel & Selected Date
@@ -1876,7 +1898,7 @@
             const activeTripStart = localStorage.getItem('TRIP_START_TIME');
             const dateInput = document.getElementById('headerDateFilter');
             const filterDateInput = document.getElementById('filterDate');
-            let targetDate = dateInput.value || filterDateInput.value;
+            let targetDate = (dateInput ? dateInput.value : "") || (filterDateInput ? filterDateInput.value : "");
 
             // Basic setup: Defaults
             const today = new Date().toISOString().split('T')[0];
@@ -1884,15 +1906,19 @@
             if (activeTripStart) {
                 // ACTIVE TRIP MODE:
                 // Hide Date Input completely as it is irrelevant (Automatic filtering)
-                dateInput.type = "hidden";
-                dateInput.style.display = 'none';
+                if (dateInput) {
+                    dateInput.type = "hidden";
+                    dateInput.style.display = 'none';
+                }
             } else {
                 // STANDARD MODE (No Active Trip):
                 // User Request: If trip ends, show NO data.
 
                 // 1. Hide Date Input (No filtering allowed if no trip)
-                dateInput.type = "hidden";
-                dateInput.style.display = 'none';
+                if (dateInput) {
+                    dateInput.type = "hidden";
+                    dateInput.style.display = 'none';
+                }
             }
 
             // Toggle Add Button Visibility based on Active Trip
@@ -1912,7 +1938,9 @@
             }
 
             let filtered = data.filter(item => {
-                const matchName = item.name.toLowerCase().includes(searchVal);
+                if (!item) return false;
+                const nameStr = (item.name || "").toLowerCase();
+                const matchName = nameStr.includes(searchVal);
                 const matchCat = filterIds.length === 0 || filterIds.includes(String(item.categoryId));
 
                 // Vessel Check
@@ -2074,12 +2102,14 @@
             const input = document.getElementById(inputId);
             const hidden = document.getElementById(hiddenId);
             const list = document.getElementById(listId);
+            if (!input || !hidden || !list) return;
 
             const renderItems = (filter = "") => {
-                let cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+                let cats = safeParse(KEY_CAT_STORE);
+                console.log(`Dropdown [${inputId}] - Total Categories Found:`, cats.length);
 
                 if (filter) {
-                    cats = cats.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+                    cats = cats.filter(c => String(c.name || '').toLowerCase().includes(filter.toLowerCase()));
                 }
 
                 list.innerHTML = "";
@@ -2139,10 +2169,11 @@
             const input = document.getElementById(inputId);
             const hidden = document.getElementById(hiddenId);
             const list = document.getElementById(listId);
+            if (!input || !hidden || !list) return;
             let selectedIds = [];
 
             const updateInputDisplay = () => {
-                const cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+                const cats = safeParse(KEY_CAT_STORE);
                 if (selectedIds.length === 0) {
                     input.value = "";
                 } else {
@@ -2160,9 +2191,9 @@
             };
 
             const renderItems = (filter = "") => {
-                let cats = JSON.parse(localStorage.getItem(KEY_CAT_STORE)) || [];
+                let cats = safeParse(KEY_CAT_STORE);
                 if (filter) {
-                    cats = cats.filter(c => c.name.toLowerCase().includes(filter.toLowerCase()));
+                    cats = cats.filter(c => String(c.name || '').toLowerCase().includes(filter.toLowerCase()));
                 }
 
                 list.innerHTML = "";
@@ -2247,9 +2278,10 @@
             const input = document.getElementById(inputId);
             const hidden = document.getElementById(hiddenId);
             const list = document.getElementById(listId);
+            if (!input || !hidden || !list) return;
 
             const renderItems = (filter = "") => {
-                let vessels = JSON.parse(localStorage.getItem("VESSELS")) || [];
+                let vessels = safeParse("VESSELS");
                 const assignedId = localStorage.getItem('assignedVesselId');
 
                 // If not admin/filter and assignId exists, restrict (optional based on logic, but request implies list filter)
@@ -2298,18 +2330,60 @@
             document.addEventListener('click', (e) => { if (!input.contains(e.target) && !list.contains(e.target)) list.style.display = 'none'; });
         }
 
-        setupDropdown('catSearch', 'catId', 'catList');
-        setupDropdown('editCatSearch', 'editCatId', 'editCatList');
-        setupMultiSelectDropdown('filterCatInput', 'filterCatId', 'filterCatList');
+        // setupVesselDropdown('filterVesselInput', 'filterVesselId', 'filterVesselList', true); // Removed per request
 
-        // setupVesselDropdown('vesselSearch', 'vesselId', 'vesselList'); // Removed from UI
-        // setupVesselDropdown('editVesselSearch', 'editVesselId', 'editVesselList'); // Removed from Edit UI
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("DOM Content Loaded - Initializing Captain Catchment");
+            const fpConfig = { dateFormat: "Y-m-d", disableMobile: true };
+
+            // 1. Initialize Flatpickr safely
+            if (typeof flatpickr !== 'undefined') {
+                try {
+                    const hdf = document.getElementById('headerDateFilter');
+                    if (hdf) flatpickr(hdf, fpConfig);
+
+                    const fd = document.getElementById('filterDate');
+                    if (fd) flatpickr(fd, fpConfig);
+
+                    const cd = document.getElementById('captureDate');
+                    if (cd) flatpickr(cd, fpConfig);
+
+                    const ed = document.getElementById('editDate');
+                    if (ed) flatpickr(ed, fpConfig);
+                } catch (e) {
+                    console.error("Flatpickr init error:", e);
+                }
+            }
+
+            // 2. Setup Dropdowns
+            try {
+                setupDropdown('catSearch', 'catId', 'catList');
+                setupDropdown('editCatSearch', 'editCatId', 'editCatList');
+                setupMultiSelectDropdown('filterCatInput', 'filterCatId', 'filterCatList');
+            } catch (e) {
+                console.error("Dropdown setup error:", e);
+            }
+
+            // 3. Initialize Header
+            try {
+                initCaptainHeader();
+            } catch (e) {
+                console.error("Header init error:", e);
+            }
+
+            // 4. Initial Render
+            try {
+                renderList();
+            } catch (e) {
+                console.error("Initial render error:", e);
+            }
+        });
 
         // Initialize Header Badge for Captain's Vessel
         function initCaptainHeader() {
             const assignedId = localStorage.getItem('assignedVesselId');
             if (assignedId) {
-                const vessels = JSON.parse(localStorage.getItem("VESSELS")) || [];
+                const vessels = safeParse("VESSELS");
                 const v = vessels.find(x => x.id == assignedId);
                 if (v) {
                     const badge = document.getElementById('vesselBadge');
@@ -2321,10 +2395,6 @@
                 }
             }
         }
-        initCaptainHeader();
-        // setupVesselDropdown('filterVesselInput', 'filterVesselId', 'filterVesselList', true); // Removed per request
-
-        renderList();
 
     </script>
 </body>

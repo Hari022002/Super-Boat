@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Owner </title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -246,20 +248,29 @@
                 </div>
             </div>
 
-            <div class="row g-4 mb-5">
+            <div class="row g-4 mb-5 d-none">
                 <div class="col-12">
                     <div class="stat-card">
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <div>
                                 <h5 class="fw-bold mb-1">Captain Availability</h5>
-                                <p class="text-muted small mb-0">24-Hour detailed presence log</p>
                             </div>
                             <div class="d-flex align-items-center gap-3">
                                 <div class="bg-light p-1 rounded-3 border d-flex align-items-center"
-                                    style="height: 32px;">
-                                    <input type="date"
+                                    id="captainDateWrapper" style="height: 32px;">
+                                    <input type="text"
                                         class="form-control form-control-sm border-0 bg-transparent py-0 shadow-none"
-                                        id="captainDate" style="width: auto; font-size: 13px;">
+                                        id="captainDate" placeholder="Select Date"
+                                        style="width: 100px; font-size: 13px;" data-input>
+                                    <a class="p-1 d-flex align-items-center" style="cursor: pointer;" data-toggle>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+                                            class="bi bi-calendar3" viewBox="0 0 16 16">
+                                            <path
+                                                d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857V3.857z" />
+                                            <path
+                                                d="M6.5 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" />
+                                        </svg>
+                                    </a>
                                 </div>
                                 <div class="p-2 bg-light rounded-circle">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#3b82f6"
@@ -284,14 +295,23 @@
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <div>
                                 <h5 class="fw-bold mb-1">Engine Status</h5>
-                                <p class="text-muted small mb-0">Real-time engine activity monitoring</p>
                             </div>
                             <div class="d-flex align-items-center gap-3">
                                 <div class="bg-light p-1 rounded-3 border d-flex align-items-center"
-                                    style="height: 32px;">
-                                    <input type="date"
+                                    id="engineDateWrapper" style="height: 32px;">
+                                    <input type="text"
                                         class="form-control form-control-sm border-0 bg-transparent py-0 shadow-none"
-                                        id="engineDate" style="width: auto; font-size: 13px;">
+                                        id="engineDate" placeholder="Select Date" style="width: 100px; font-size: 13px;"
+                                        data-input>
+                                    <a class="p-1 d-flex align-items-center" style="cursor: pointer;" data-toggle>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#6c757d"
+                                            class="bi bi-calendar3" viewBox="0 0 16 16">
+                                            <path
+                                                d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857V3.857z" />
+                                            <path
+                                                d="M6.5 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-9 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm3 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" />
+                                        </svg>
+                                    </a>
                                 </div>
                                 <div class="p-2 bg-light rounded-circle">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#22c55e"
@@ -388,30 +408,42 @@
                 }, 1000);
             }
 
-            const today = new Date().toISOString().split('T')[0];
+            const todayRaw = new Date();
+            const todayISO = todayRaw.toISOString().split('T')[0];
+            const todayDisplay = `${String(todayRaw.getDate()).padStart(2, '0')}-${String(todayRaw.getMonth() + 1).padStart(2, '0')}-${todayRaw.getFullYear()}`;
 
             // Load Vessels into Dropdown
             loadVesselDropdown();
 
             // Captain Date Input
-            const captainDateInput = document.getElementById('captainDate');
-            if (captainDateInput) {
-                captainDateInput.value = today;
-                captainDateInput.max = today;
-                captainDateInput.addEventListener('change', (e) => initCaptainChart(e.target.value));
+            const captainDateWrapper = document.getElementById('captainDateWrapper');
+            if (captainDateWrapper) {
+                flatpickr(captainDateWrapper, {
+                    wrap: true,
+                    dateFormat: "d-m-Y",
+                    defaultDate: todayDisplay,
+                    maxDate: todayDisplay,
+                    disableMobile: true,
+                    onChange: (selectedDates, dateStr) => initCaptainChart(dateStr)
+                });
             }
 
             // Engine Date Input
-            const engineDateInput = document.getElementById('engineDate');
-            if (engineDateInput) {
-                engineDateInput.value = today;
-                engineDateInput.max = today;
-                engineDateInput.addEventListener('change', (e) => initEngineChart(e.target.value));
+            const engineDateWrapper = document.getElementById('engineDateWrapper');
+            if (engineDateWrapper) {
+                flatpickr(engineDateWrapper, {
+                    wrap: true,
+                    dateFormat: "d-m-Y",
+                    defaultDate: todayDisplay,
+                    maxDate: todayDisplay,
+                    disableMobile: true,
+                    onChange: (selectedDates, dateStr) => initEngineChart(dateStr)
+                });
             }
 
             loadDashboardData();
-            initCaptainChart(today);
-            initEngineChart(today);
+            // initCaptainChart(todayISO);
+            // initEngineChart(todayISO);
         });
 
         function loadVesselDropdown() {
@@ -431,11 +463,11 @@
             // Reload everything based on selection
             loadDashboardData();
 
-            const cDate = document.getElementById('captainDate').value;
-            const eDate = document.getElementById('engineDate').value;
+            // const cDate = document.getElementById('captainDate').value;
+            // const eDate = document.getElementById('engineDate').value;
 
-            initCaptainChart(cDate);
-            initEngineChart(eDate);
+            // initCaptainChart(cDate);
+            // initEngineChart(eDate);
         }
 
         function loadDashboardData() {
@@ -498,58 +530,14 @@
             }
         }
         const testCaptainData = [
-            { "c_avil": 1, "cb_date_time": "2024-01-05 00:03:12" },
-            { "c_avil": 2, "cb_date_time": "2023-11-18 01:27:45" },
-            { "c_avil": 1, "cb_date_time": "2022-06-09 02:59:59" },
-            { "c_avil": 2, "cb_date_time": "2025-03-21 03:14:08" },
-            { "c_avil": 1, "cb_date_time": "2021-09-12 04:45:30" },
-            { "c_avil": 2, "cb_date_time": "2024-02-28 05:06:41" },
-            { "c_avil": 1, "cb_date_time": "2023-07-04 06:33:19" },
-            { "c_avil": 2, "cb_date_time": "2022-10-15 07:58:02" },
-            { "c_avil": 1, "cb_date_time": "2025-01-30 08:21:55" },
-            { "c_avil": 2, "cb_date_time": "2021-12-01 09:44:10" },
-            { "c_avil": 1, "cb_date_time": "2024-04-16 10:10:10" },
-            { "c_avil": 2, "cb_date_time": "2023-08-23 11:59:59" },
-            { "c_avil": 1, "cb_date_time": "2022-03-19 12:00:00" },
-            { "c_avil": 2, "cb_date_time": "2025-05-08 13:26:48" },
-            { "c_avil": 1, "cb_date_time": "2021-07-27 14:52:36" },
-            { "c_avil": 2, "cb_date_time": "2024-06-14 15:15:15" },
-            { "c_avil": 1, "cb_date_time": "2023-09-09 16:40:22" },
-            { "c_avil": 2, "cb_date_time": "2022-11-02 17:33:09" },
-            { "c_avil": 1, "cb_date_time": "2025-02-17 18:18:18" },
-            { "c_avil": 2, "cb_date_time": "2021-10-20 19:57:44" },
-            { "c_avil": 1, "cb_date_time": "2024-07-31 20:05:05" },
-            { "c_avil": 2, "cb_date_time": "2023-05-11 21:42:50" },
-            { "c_avil": 1, "cb_date_time": "2022-01-25 22:22:22" },
-            { "c_avil": 2, "cb_date_time": "2025-06-03 23:11:01" },
-            { "c_avil": 1, "cb_date_time": "2021-08-08 23:59:59" },
-            { "c_avil": 2, "cb_date_time": "2024-09-19 00:45:33" },
-            { "c_avil": 1, "cb_date_time": "2023-12-28 02:18:07" },
-            { "c_avil": 2, "cb_date_time": "2022-04-06 06:06:06" },
-            { "c_avil": 1, "cb_date_time": "2025-08-14 12:34:56" },
-            { "c_avil": 2, "cb_date_time": "2021-03-03 18:49:29" },
-            // Added Today's default data
-            { "c_avil": 1, "cb_date_time": "2026-02-18 08:30:00" },
-            { "c_avil": 2, "cb_date_time": "2026-02-18 12:45:00" },
-            { "c_avil": 1, "cb_date_time": "2026-02-18 16:15:00" }
+            { "c_avil": 1, "cb_date_time": "2026-02-18 08:30:00" }
+
         ].sort((a, b) => new Date(a.cb_date_time) - new Date(b.cb_date_time));
 
 
         const testEngineData = [
-            { "status": 0, "timestamp": "2026-01-03T00:00:00" },
-            { "status": 1, "timestamp": "2026-01-03T05:30:00" },
-            { "status": 1, "timestamp": "2026-01-03T06:00:00" },
-            { "status": 0, "timestamp": "2026-01-03T09:15:00" },
-            { "status": 1, "timestamp": "2026-01-03T10:00:00" },
-            { "status": 0, "timestamp": "2026-01-03T13:00:00" },
-            { "status": 1, "timestamp": "2026-01-03T14:30:00" },
-            { "status": 1, "timestamp": "2026-01-03T16:00:00" },
-            { "status": 0, "timestamp": "2026-01-03T19:45:00" },
-            // Added Today's default data
-            { "status": 1, "timestamp": "2026-02-18T06:00:00" },
-            { "status": 0, "timestamp": "2026-02-18T09:30:00" },
-            { "status": 1, "timestamp": "2026-02-18T14:00:00" },
-            { "status": 0, "timestamp": "2026-02-18T18:45:00" }
+            { "status": 1, "timestamp": "2026-02-18T06:00:00" }
+
         ].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
         let captainChartInstance = null;
@@ -557,7 +545,14 @@
 
 
         function generateChartData(dateString, type) {
-            const selectedDate = dateString ? new Date(dateString) : new Date();
+            let selectedDate;
+            if (dateString && dateString.includes('-') && dateString.split('-')[0].length === 2) {
+                // Handle d-m-Y format
+                const [d, m, y] = dateString.split('-');
+                selectedDate = new Date(y, m - 1, d);
+            } else {
+                selectedDate = dateString ? new Date(dateString) : new Date();
+            }
             const labels = [];
             const data = [];
             const vesselId = document.getElementById('vesselSelect').value || 0;
@@ -653,40 +648,39 @@
                                 }
                             }
                         }
-                    }
-                },
-                plugins: {
-                    legend: {
-                        display: true,
-                        position: 'top',
-                        align: 'end',
-                        labels: {
-                            usePointStyle: true,
-                            generateLabels: function (chart) {
-                                return [
-                                    { text: 'Active', fillStyle: '#22c55e', strokeStyle: '#22c55e', pointStyle: 'circle', hidden: false },
-                                    { text: 'Inactive', fillStyle: '#ef4444', strokeStyle: '#ef4444', pointStyle: 'circle', hidden: false }
-                                ];
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            align: 'end',
+                            labels: {
+                                usePointStyle: true,
+                                generateLabels: function (chart) {
+                                    return [
+                                        { text: 'Active', fillStyle: '#22c55e', strokeStyle: '#22c55e', pointStyle: 'circle', hidden: false },
+                                        { text: 'Inactive', fillStyle: '#ef4444', strokeStyle: '#ef4444', pointStyle: 'circle', hidden: false }
+                                    ];
+                                }
                             }
-                        }
-                    },
-                    title: {
-                        display: true,
-                        text: 'Status on ' + dateLabel,
-                        font: { size: 14, weight: 'normal' },
-                        align: 'start',
-                        padding: { bottom: 10 }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            title: (tooltipItems) => `${tooltipItems[0].label}`,
-                            label: (context) => context.raw === 2 ? 'Status: Active' : 'Status: Inactive'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Status on ' + dateLabel,
+                            font: { size: 14, weight: 'normal' },
+                            align: 'start',
+                            padding: { bottom: 10 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: (tooltipItems) => `${tooltipItems[0].label}`,
+                                label: (context) => context.raw === 2 ? 'Status: Active' : 'Status: Inactive'
+                            }
                         }
                     }
                 }
-            }
             });
-        captainChartInstance.config._selectedDateStr = dateString;
+            captainChartInstance.config._selectedDateStr = dateString;
         }
 
         function initEngineChart(dateString) {
